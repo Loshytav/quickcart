@@ -13,18 +13,15 @@ window.QC_ADSENSE_CLIENT = "ca-pub-6690631833633580";
 (function () {
   if (!window.QC_ADSENSE_CLIENT) return; // not configured yet — ad slots stay blank, no errors
 
-  // Load the AdSense script once per page. The enable_page_level_ads push
-  // below turns on Auto ads for this publisher ID.
+  // Load the AdSense script once per page. Including ?client=... in the script URL
+  // (Google's standard auto-ads snippet) already enables Auto ads for this publisher
+  // ID — no separate enable_page_level_ads push is needed (and pushing one errors
+  // with "Only one enable_page_level_ads allowed per page").
   var s = document.createElement("script");
   s.async = true;
   s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + window.QC_ADSENSE_CLIENT;
   s.crossOrigin = "anonymous";
   document.head.appendChild(s);
-
-  (window.adsbygoogle = window.adsbygoogle || []).push({
-    google_ad_client: window.QC_ADSENSE_CLIENT,
-    enable_page_level_ads: true
-  });
 
   // Activate any manual ad slot placeholders that have a real data-ad-slot ID set.
   // Slots left with an empty data-ad-slot (the default right now) are skipped —
