@@ -1,0 +1,76 @@
+/* QuickCart brand system — colours and type lifted directly from img/logo-mark.png:
+   deep navy canvas, green-gradient cart mark, amber→coral speed chevron, white wheel accents. */
+:root{
+  --navy:#0B1120;--navy2:#141B2E;--navy3:#1B2338;
+  --green:#1EDB7A;--greenDeep:#0FA85C;--greenPale:#D9FBE8;
+  --amber:#FFB347;--coral:#FF6A4D;
+  --ink:#0B1120;--paper:#F7F8F4;--line:#D8DCD1;--muted:#5B6472;--muted-dark:#9AA3B5;
+  --display:"Space Grotesk","Arial Narrow",Arial,sans-serif;--body:"Inter",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+img{max-width:100%}
+:focus-visible{outline:3px solid var(--greenDeep);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Site header ---------- */
+.qc-top{position:sticky;top:0;z-index:40;background:var(--navy);color:var(--paper);border-bottom:3px solid var(--greenDeep)}
+.qc-top-in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.qc-brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:.01em;color:var(--paper);text-decoration:none}
+.qc-brand img{width:34px;height:34px;border-radius:9px;display:block}
+.qc-brand .q{color:var(--paper)}
+.qc-brand .c{color:var(--green)}
+.qc-nav{display:flex;gap:4px 14px;margin-left:10px;flex-wrap:wrap}
+.qc-nav a{color:#C7CEDD;text-decoration:none;font-weight:600;font-size:14.5px;padding:7px 2px;border-bottom:2px solid transparent}
+.qc-nav a:hover,.qc-nav a.active{color:var(--paper);border-color:var(--amber)}
+.qc-actions{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qc-btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border-radius:99px;padding:9px 18px;font-weight:700;font-size:14.5px;border:2px solid transparent;transition:transform .12s,box-shadow .12s}
+.qc-btn.primary{background:linear-gradient(90deg,var(--green),var(--greenDeep));color:#06281a;box-shadow:0 4px 0 var(--greenDeep)}
+.qc-btn.primary:hover{transform:translateY(-1px)}
+.qc-btn.ghost{background:transparent;color:var(--paper);border-color:#2A3350}
+.qc-btn.ghost:hover{border-color:var(--amber);color:var(--amber)}
+.qc-btn.coral{background:linear-gradient(90deg,var(--coral),#ff8a6e);color:#2a0e06}
+.qc-cart-count{background:rgba(255,255,255,.18);border-radius:99px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px}
+
+/* ---------- Footer ---------- */
+.qc-foot{background:var(--navy);color:#C7CEDD;margin-top:60px}
+.qc-foot-in{max-width:1180px;margin:0 auto;padding:44px 16px 36px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:28px}
+.qc-foot h4{font-family:var(--display);color:var(--paper);font-size:16px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px}
+.qc-foot a{color:#C7CEDD;text-decoration:none;display:block;margin-bottom:8px;font-size:14.5px}
+.qc-foot a:hover{color:var(--amber)}
+.qc-foot-brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:800;font-size:19px;color:var(--paper);margin-bottom:10px}
+.qc-foot-brand img{width:30px;height:30px;border-radius:8px}
+.qc-foot p.tag{max-width:36ch;color:#8d97af;font-size:14.5px;margin:0}
+.qc-foot-bottom{border-top:1px solid #222b45;text-align:center;padding:18px;font-size:13.5px;color:#6b7591}
+
+/* ---------- Shared bits ---------- */
+.qc-sec{max-width:1180px;margin:0 auto;padding:56px 16px}
+.qc-sec.tight{padding-top:28px}
+.qc-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--body);font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--greenDeep);background:var(--greenPale);border-radius:99px;padding:6px 14px;margin-bottom:16px}
+.qc-pill{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;padding:5px 13px;border-radius:99px}
+.qc-pill.green{background:var(--greenPale);color:var(--greenDeep)}
+.qc-pill.amber{background:#FFF1DC;color:#9a5b0a}
+.qc-pill.coral{background:#FFE3DB;color:#b23d22}
+.qc-card{background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.qc-card:hover{transform:translateY(-3px);box-shadow:5px 5px 0 var(--greenDeep)}
+.qc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.qc-input,.qc-select,.qc-textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:11px 13px}
+.qc-textarea{min-height:90px;resize:vertical}
+.qc-field{display:grid;gap:6px;margin-bottom:14px}
+.qc-field label{font-weight:700;font-size:14.5px}
+.qc-form{max-width:480px}
+.qc-note{color:var(--muted);font-size:14.5px}
+.qc-section-title{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.qc-section-title h2{font-size:clamp(28px,4.4vw,44px);text-transform:uppercase}
+.qc-callout{background:var(--navy);color:var(--paper);border-radius:20px;padding:36px 30px}
+.qc-callout h2{color:var(--paper)}
+.qc-callout .accent{color:var(--green)}
+
+/* Whatsapp CTA button used across product cards and modals */
+.qc-wa-btn{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#06281a;border:2px solid var(--ink);border-radius:10px;padding:10px 18px;font-weight:800;box-shadow:3px 3px 0 var(--ink);text-decoration:none;transition:transform .12s,box-shadow .12s}
+.qc-wa-btn:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}

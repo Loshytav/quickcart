@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title id="pageTitle">Category — QuickCart</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.page-hero{background:var(--navy);color:var(--paper);padding:40px 16px}
+.page-hero-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.page-hero .ic{font-size:40px}
+.page-hero h1{font-size:clamp(26px,4.2vw,40px);text-transform:uppercase}
+.prod-card{display:flex;flex-direction:column}
+.prod-shot{aspect-ratio:4/5;background:#222;border-bottom:2px solid var(--ink);overflow:hidden}
+.prod-shot img{width:100%;height:100%;object-fit:cover}
+.prod-body{padding:15px 16px 17px;display:flex;flex-direction:column;gap:8px;flex:1}
+.prod-body h3{font-size:17px;text-transform:uppercase}
+.prod-body p{margin:0;color:var(--muted);font-size:14px}
+.prod-meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:8px}
+.prod-price{font-weight:800;font-family:var(--display)}
+.store-tag{font-size:13px;color:var(--greenDeep);text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<section class="page-hero"><div class="page-hero-in">
+  <span class="ic" id="catIcon">📦</span>
+  <div><h1 id="catName">Category</h1><p class="qc-note" style="color:#C7CEDD" id="catMeta"></p></div>
+</div></section>
+
+<section class="qc-sec">
+  <div class="qc-grid" id="prodGrid"></div>
+</section>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+function waLink(num, text){ return "https://wa.me/"+num+"?text="+encodeURIComponent(text); }
+
+waitForClient(async function(){
+  var client = window.qc.client;
+  var params = new URLSearchParams(location.search);
+  var slug = params.get("slug");
+  if(!slug){ document.getElementById("catName").textContent = "Category not found"; return; }
+
+  var { data: cat } = await client.from("qc_categories").select("*").eq("slug", slug).single();
+  if(!cat){ document.getElementById("catName").textContent = "Category not found"; return; }
+
+  document.getElementById("pageTitle").textContent = cat.name + " — QuickCart";
+  document.getElementById("catIcon").textContent = cat.icon || "📦";
+  document.getElementById("catName").textContent = cat.name;
+  document.getElementById("catMeta").textContent = cat.kind === "service" ? "Services" : "Products";
+
+  var { data: products } = await client.from("qc_products")
+    .select("*, qc_stores(name, slug, whatsapp_number)")
+    .eq("category_id", cat.id).eq("in_stock", true).order("created_at",{ascending:false});
+
+  products = products || [];
+  document.getElementById("prodGrid").innerHTML = products.length ? products.map(function(p){
+    var store = p.qc_stores || {};
+    var img = (p.images && p.images[0]) || "";
+    var msg = "Hi! I'm interested in \""+p.name+"\" on QuickCart"+(store.name?" from "+store.name:"")+". Is it still available?";
+    var wa = store.whatsapp_number ? waLink(store.whatsapp_number, msg) : "#";
+    return '<article class="qc-card prod-card">'
+      +'<div class="prod-shot">'+(img?'<img src="'+img+'" alt="'+p.name+'">':'')+'</div>'
+      +'<div class="prod-body"><h3>'+p.name+'</h3>'
+      +(store.slug ? '<a class="store-tag" href="store.html?slug='+store.slug+'">'+store.name+'</a>' : '')
+      +'<p>'+(p.description||"")+'</p>'
+      +'<div class="prod-meta"><span class="prod-price">'+(p.price!=null ? p.currency+' '+p.price : 'Ask price')+'</span>'
+      +'<a class="qc-wa-btn" target="_blank" rel="noopener" href="'+wa+'">💬 WhatsApp</a></div></div></article>';
+  }).join("") : '<p class="qc-note">No listings in this category yet.</p>';
+});
+</script>
+</body>
+</html>

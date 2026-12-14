@@ -3,458 +3,173 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QuickCart — Bulawayo Online Shop</title>
+<title>QuickCart — Zimbabwe's marketplace for local businesses</title>
+<meta name="description" content="QuickCart connects local sellers across Zimbabwe directly with customers on WhatsApp. Browse stores, find products and services, and chat with sellers instantly — no payments required to get started.">
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-16.png" type="image/png" sizes="16x16">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
 <style>
-/* QuickCart 2050: deep-space ink, neon aqua + magenta glow, holographic glass panels. */
-:root{
-  --bg:#05060f;--bg2:#0a0e1f;--panel:rgba(16,22,46,.62);--panelSolid:#0e1430;
-  --ink:#eef2ff;--muted:#93a0c9;--line:rgba(130,160,255,.22);
-  --cy:#00f0ff;--mag:#ff2ed1;--vio:#7b5cff;--go:#1EDB7A;--amber:#ffb347;
-  --display:"Orbitron","Space Grotesk",sans-serif;--mono:"Space Grotesk",monospace;--body:"Inter",system-ui,sans-serif;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:
-  radial-gradient(1100px 650px at 85% -10%, rgba(123,92,255,.35), transparent 60%),
-  radial-gradient(900px 600px at 10% 0%, rgba(0,240,255,.18), transparent 55%),
-  radial-gradient(800px 900px at 50% 120%, rgba(255,46,209,.14), transparent 60%),
-  var(--bg);
-  color:var(--ink);font:400 17px/1.6 var(--body);overflow-x:hidden;position:relative}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
-  background-image:
-    linear-gradient(rgba(130,160,255,.07) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(130,160,255,.07) 1px,transparent 1px);
-  background-size:42px 42px;mask-image:radial-gradient(circle at 50% 20%,#000 0%,transparent 75%)}
-h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
-button{font:inherit;cursor:pointer}
-img{max-width:100%}
-a{color:var(--cy)}
-:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radius:4px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy) 60%,var(--navy2) 100%);color:var(--paper);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(30,219,122,.25),transparent 70%)}
+.hero::before{content:"";position:absolute;left:-100px;bottom:-140px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,77,.2),transparent 70%)}
+.hero-in{max-width:1180px;margin:0 auto;padding:68px 16px 56px;display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center;position:relative}
+.hero h1{font-size:clamp(38px,6vw,68px);text-transform:uppercase}
+.hero h1 .accent{color:var(--green)}
+.hero p{max-width:50ch;font-size:19px;margin:20px 0 28px;color:#C7CEDD}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}
+.hero-stats div{display:flex;flex-direction:column}
+.hero-stats b{font-family:var(--display);font-size:26px;color:var(--green)}
+.hero-stats span{font-size:13px;color:#8d97af}
+.hero-card{background:var(--navy3);border:1px solid #2A3350;border-radius:20px;padding:26px;position:relative}
+.hero-card .wa-demo{background:#111b2e;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.wa-bubble{background:#1f2c45;border-radius:12px;padding:10px 13px;font-size:14px;max-width:85%}
+.wa-bubble.me{background:var(--greenDeep);color:#fff;align-self:flex-end}
+.search-bar{background:#fff;border-radius:99px;display:flex;align-items:center;padding:6px 6px 6px 20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);margin-top:30px;max-width:560px}
+.search-bar input{flex:1;border:0;outline:0;font:inherit;padding:10px 0;color:var(--ink)}
+.search-bar button{background:var(--green);color:#06281a;border:0;border-radius:99px;padding:11px 22px;font-weight:800}
 
-.glass{background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-.glow{box-shadow:0 0 0 1px rgba(0,240,255,.25), 0 10px 40px -8px rgba(0,240,255,.25)}
-.gradient-text{background:linear-gradient(90deg,var(--cy),var(--vio) 45%,var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(0,240,255,.35))}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.how-card{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:26px 22px;position:relative}
+.how-card .num{font-family:var(--display);font-weight:800;font-size:38px;color:var(--coral);display:block;margin-bottom:10px}
+.how-card h3{font-size:20px;text-transform:uppercase;margin-bottom:8px}
+.how-card p{margin:0;color:var(--muted);font-size:15px}
+@media(max-width:860px){.hero-in{grid-template-columns:1fr}.how-grid{grid-template-columns:1fr}}
+
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.cat-chip{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:18px 14px;text-align:center;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.cat-chip:hover{transform:translateY(-3px);box-shadow:4px 4px 0 var(--green)}
+.cat-chip .ic{font-size:30px;display:block;margin-bottom:8px}
+.cat-chip b{font-size:14.5px;display:block}
+
+.store-card{display:flex;flex-direction:column;gap:0}
+.store-cover{aspect-ratio:16/9;background:linear-gradient(135deg,var(--greenPale),#fff);display:flex;align-items:center;justify-content:center;border-bottom:2px solid var(--ink);overflow:hidden}
+.store-cover img{width:100%;height:100%;object-fit:cover}
+.store-body{padding:16px 18px 18px}
+.store-body h3{font-size:19px;text-transform:uppercase;margin-bottom:4px}
+.store-body p{margin:0 0 10px;color:var(--muted);font-size:14px}
+
+.join-split{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.join-card{border:2px solid var(--ink);border-radius:18px;padding:28px 26px;background:#fff}
+.join-card.seller{background:var(--navy);color:var(--paper);border-color:var(--navy)}
+.join-card h3{font-size:24px;text-transform:uppercase;margin-bottom:10px}
+.join-card.seller h3{color:var(--green)}
+.join-card p{color:var(--muted);margin:0 0 20px}
+.join-card.seller p{color:#C7CEDD}
+@media(max-width:800px){.join-split{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<style>
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.top{position:sticky;top:0;z-index:20}
-.top-in{max-width:1180px;margin:14px auto 0;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:900;font-size:20px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
-.brand .ring{position:relative;width:38px;height:38px;flex:none;border-radius:50%;background:conic-gradient(from 0deg,var(--cy),var(--vio),var(--mag),var(--cy));padding:2px;animation:spin 6s linear infinite}
-.brand .ring img{width:100%;height:100%;border-radius:50%;display:block;background:var(--bg2);object-fit:cover}
-@keyframes spin{to{transform:rotate(360deg)}}
-.brand span.q{color:var(--ink)}
-.brand span.c{background:linear-gradient(90deg,var(--cy),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
-.nav{display:flex;gap:4px 6px;margin-left:10px;flex-wrap:wrap}
-.nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;padding:8px 13px;border-radius:99px;transition:all .2s;border:1px solid transparent}
-.nav a:hover{color:var(--ink);border-color:var(--line);background:rgba(130,160,255,.08)}
-.cartbtn{margin-left:auto;background:linear-gradient(90deg,var(--mag),var(--vio));color:#fff;border:0;border-radius:99px;padding:11px 20px;font-weight:700;display:flex;gap:9px;align-items:center;box-shadow:0 6px 24px -6px rgba(255,46,209,.55);transition:transform .15s}
-.cartbtn:hover{transform:translateY(-1px)}
-.cartbtn b{background:rgba(255,255,255,.22);border-radius:99px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px}
-</style>
-<header class="top">
-  <div class="top-in glass" style="padding:10px 18px">
-    <a class="brand" href="#top">
-      <span class="ring"><img src="img/logo-mark.png" alt=""></span>
-      <span class="q">Quick</span><span class="c">Cart</span>
-    </a>
-    <nav class="nav" aria-label="Sections">
-      <a href="#instock">Spices</a><a href="#soon">More categories</a><a href="#recipes">Recipes</a><a href="#range">Full range</a><a href="#how">How to order</a>
-    </nav>
-    <button class="cartbtn" id="openCart" type="button">Your order <b id="cartCount">0</b></button>
-  </div>
-</header>
+<div id="qc-header"></div>
 
-<style>
-@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
-@keyframes drift{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(-20px,24px) rotate(6deg)}}
-.hero{position:relative;padding:74px 16px 30px;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
-  radial-gradient(500px 300px at 15% 20%, rgba(0,240,255,.18), transparent 65%),
-  radial-gradient(500px 340px at 88% 75%, rgba(255,46,209,.16), transparent 65%)}
-.orb{position:absolute;border-radius:50%;filter:blur(2px);animation:drift 10s ease-in-out infinite alternate;z-index:-1}
-.hero-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;position:relative}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cy);border:1px solid var(--line);padding:6px 14px;border-radius:99px;background:rgba(0,240,255,.06);margin-bottom:22px}
-.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px 2px var(--cy);animation:pulse 1.6s ease-in-out infinite}
-.hero h1{font-size:clamp(42px,7.4vw,92px);text-transform:uppercase;letter-spacing:.01em}
-.hero h1 .l1{display:block;color:var(--ink)}
-.hero h1 .l2{display:block}
-.hero p{max-width:50ch;font-size:18px;margin:20px 0 28px;color:var(--muted)}
-.cta{display:flex;gap:14px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border-radius:99px;padding:14px 26px;font-weight:700;font-size:15px;transition:transform .15s,box-shadow .15s;border:1px solid transparent}
-.btn.primary{background:linear-gradient(90deg,var(--cy),var(--vio));color:#02040a;box-shadow:0 10px 32px -8px rgba(0,240,255,.55)}
-.btn.primary:hover{transform:translateY(-2px);box-shadow:0 14px 38px -8px rgba(0,240,255,.7)}
-.btn.alt{background:rgba(255,255,255,.03);color:var(--ink);border-color:var(--line)}
-.btn.alt:hover{border-color:var(--cy);color:var(--cy);transform:translateY(-2px)}
-.stamp{padding:22px 24px;position:relative;animation:floaty 5s ease-in-out infinite}
-.stamp .corner{position:absolute;top:-1px;right:-1px;width:42px;height:42px;border-radius:0 18px 0 18px;background:linear-gradient(135deg,var(--cy),var(--mag));opacity:.9}
-.stamp h2{font-size:21px;text-transform:uppercase;margin-bottom:14px;color:var(--cy)}
-.stamp ul{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:15.5px;color:var(--ink)}
-.stamp li{display:flex;gap:11px}
-.stamp li::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;background:var(--mag);border-radius:50%;box-shadow:0 0 8px 1px var(--mag)}
-@media(max-width:800px){.hero-in{grid-template-columns:1fr}}
-</style>
-<section class="hero" id="top">
-  <span class="orb" style="width:260px;height:260px;left:-80px;top:40px;background:radial-gradient(circle,rgba(0,240,255,.35),transparent 70%)"></span>
-  <span class="orb" style="width:320px;height:320px;right:-100px;bottom:-40px;background:radial-gradient(circle,rgba(255,46,209,.3),transparent 70%)"></span>
+<section class="hero">
   <div class="hero-in">
     <div>
-      <span class="eyebrow"><i></i>Bulawayo CBD &middot; Live now</span>
-      <h1><span class="l1">Everything.</span><span class="l2 gradient-text">Delivered.</span></h1>
-      <p>QuickCart is Bulawayo's online shop for groceries, spices, accessories and gadgets. We are starting with our full spice range at R10 a sachet, with more categories on the way — all delivered inside Bulawayo CBD.</p>
+      <span class="qc-eyebrow" style="background:rgba(30,219,122,.15);color:var(--green)">🇿🇼 Built for Zimbabwe's local businesses</span>
+      <h1>Find it nearby.<br><span class="accent">WhatsApp them direct.</span></h1>
+      <p>QuickCart connects customers with local sellers across Zimbabwe — spices, groceries, fashion, repairs and more. Browse a store's catalogue, then message the seller's WhatsApp Business straight away. No accounts needed to shop, no payments required to start.</p>
       <div class="cta">
-        <a class="btn primary" href="#instock">⚡ Shop what is in stock</a>
-        <a class="btn alt" href="#recipes">Find a recipe</a>
+        <a class="qc-btn primary" href="categories.html">Start shopping</a>
+        <a class="qc-btn ghost" href="seller-register.html">Sell on QuickCart — it's free</a>
+      </div>
+      <div class="hero-stats">
+        <div><b id="statStores">—</b><span>Stores live</span></div>
+        <div><b id="statProducts">—</b><span>Products &amp; services</span></div>
+        <div><b>12</b><span>Categories</span></div>
       </div>
     </div>
-    <aside class="stamp glass glow" aria-label="How we deliver">
-      <span class="corner"></span>
-      <h2>Bulawayo CBD only</h2>
-      <ul>
-        <li>Delivery inside the CBD</li>
-        <li>Send your order on WhatsApp, we confirm stock and delivery time</li>
-        <li>Spices live now &middot; groceries, accessories and gadgets coming soon</li>
-      </ul>
-    </aside>
-  </div>
-</section>
-
-<style>
-.sec{max-width:1180px;margin:0 auto;padding:64px 16px 8px;position:relative}
-.sec-h{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:30px}
-.sec-h h2{font-size:clamp(30px,4.4vw,48px);text-transform:uppercase}
-.tag{font-family:var(--mono);font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;padding:7px 15px;border-radius:99px;border:1px solid var(--line)}
-.tag.stock{background:rgba(30,219,122,.12);color:var(--go);border-color:rgba(30,219,122,.4)}
-.tag.ask{background:rgba(123,92,255,.12);color:#b7a7ff;border-color:rgba(123,92,255,.4)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
-.grid.sm{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
-.card{border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:transform .25s,box-shadow .25s;isolation:isolate}
-.card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(0,240,255,.5),rgba(255,46,209,.5));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.35;transition:opacity .25s}
-.card:hover{transform:translateY(-6px);box-shadow:0 18px 50px -14px rgba(0,240,255,.35)}
-.card:hover::before{opacity:1}
-.shot{position:relative;display:block;width:100%;padding:0;border:0;border-bottom:1px solid var(--line);background:#060914;aspect-ratio:4/5;overflow:hidden}
-.shot img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;transition:transform .4s}
-.shot:hover img{transform:scale(1.06)}
-.shot span{position:absolute;right:10px;bottom:10px;background:rgba(5,6,16,.75);backdrop-filter:blur(6px);color:var(--cy);font-size:12.5px;font-weight:700;border-radius:99px;padding:5px 13px;border:1px solid var(--line)}
-.card-b{padding:17px 18px 19px;display:flex;flex-direction:column;gap:10px;flex:1;background:var(--panel);backdrop-filter:blur(18px)}
-.card h3{font-size:19px;text-transform:uppercase;letter-spacing:.01em}
-.sm .card-b{padding:13px 14px 15px;gap:8px}
-.sm .card h3{font-size:16px}
-.card p{margin:0;color:var(--muted);font-size:14.5px}
-.meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:10px;padding-top:8px;flex-wrap:wrap}
-.price{font-weight:800;font-size:16px;font-family:var(--mono);color:var(--cy)}
-.add{background:linear-gradient(90deg,var(--mag),var(--vio));color:#fff;border:0;border-radius:99px;padding:9px 17px;font-weight:700;font-size:14px;transition:transform .15s,box-shadow .15s;box-shadow:0 6px 18px -6px rgba(255,46,209,.5)}
-.sm .add{padding:7px 13px;font-size:13px}
-.add:hover{transform:translateY(-1px)}
-.add.done{background:linear-gradient(90deg,var(--go),#0fa85c);box-shadow:0 6px 18px -6px rgba(30,219,122,.5)}
-.link{background:none;border:0;padding:0;color:var(--cy);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-align:left}
-.catn{font-family:var(--mono);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mag);margin:34px 0 14px}
-</style>
-<section class="sec" id="instock">
-  <div class="sec-h">
-    <h2>Spices — <span class="gradient-text">in stock now</span></h2>
-    <span class="tag stock">● Ready for delivery</span>
-  </div>
-  <div class="grid" id="stockGrid"></div>
-</section>
-
-<style>
-.soon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
-.soon-card{border-radius:18px;padding:24px 20px;display:flex;flex-direction:column;gap:9px;position:relative;border:1px dashed var(--line);background:rgba(16,22,46,.35)}
-.soon-card .ic{font-size:32px;line-height:1;filter:drop-shadow(0 0 10px rgba(0,240,255,.5))}
-.soon-card h3{font-size:19px;text-transform:uppercase}
-.soon-card p{margin:0;color:var(--muted);font-size:14.5px}
-.soon-card .tag{align-self:flex-start;margin-top:4px}
-</style>
-<section class="sec" id="soon">
-  <div class="sec-h">
-    <h2>More categories</h2>
-    <span class="tag ask">◆ Coming soon</span>
-  </div>
-  <p class="note">QuickCart is growing into a one-stop online shop. Spices are live today; these categories are next. Tell us what you want to see first using the form below and we will prioritise stocking it.</p>
-  <div class="soon-grid">
-    <div class="soon-card"><span class="ic">🛒</span><h3>Groceries</h3><p>Everyday pantry staples, oils, rice, sugar and household basics.</p><span class="tag ask">Coming soon</span></div>
-    <div class="soon-card"><span class="ic">🎧</span><h3>Accessories</h3><p>Phone cases, chargers, bags, jewellery and everyday accessories.</p><span class="tag ask">Coming soon</span></div>
-    <div class="soon-card"><span class="ic">🔌</span><h3>Gadgets</h3><p>Small electronics, phone and home gadgets, and useful tech.</p><span class="tag ask">Coming soon</span></div>
-  </div>
-</section>
-
-<style>
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
-.chip{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:99px;padding:8px 18px;font-weight:600;font-size:14.5px;color:var(--muted);transition:all .2s}
-.chip.on{background:linear-gradient(90deg,var(--cy),var(--vio));color:#02040a;border-color:transparent}
-.chip:hover:not(.on){border-color:var(--cy);color:var(--ink)}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.rc{display:flex;gap:12px;align-items:center;text-align:left;border-radius:14px;padding:9px;width:100%;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);transition:all .2s}
-.rc img{width:62px;height:78px;object-fit:cover;object-position:center top;border-radius:9px;flex:none}
-.rc b{display:block;font-family:var(--display);font-weight:700;font-size:16.5px;line-height:1.15}
-.rc small{color:var(--muted);font-size:13.5px}
-.rc:hover{border-color:var(--cy);box-shadow:0 8px 26px -10px rgba(0,240,255,.4);transform:translateY(-2px)}
-.more-btn{margin-top:22px}
-.note{max-width:62ch;color:var(--muted);margin:0 0 26px}
-</style>
-<section class="sec" id="recipes">
-  <div class="sec-h"><h2>Cook with <span class="gradient-text">QuickCart</span></h2><span class="tag ask" id="rCount"></span></div>
-  <p class="note">Every spice comes with recipes. Tap one to see the ingredients and steps, and add the spice to your order.</p>
-  <div class="chips" id="rChips" role="group" aria-label="Recipe type"></div>
-  <div class="rgrid" id="rGrid"></div>
-  <button class="btn alt more-btn" id="rMore" type="button">Show all recipes</button>
-</section>
-
-<section class="sec" id="range">
-  <div class="sec-h"><h2>The full range</h2><span class="tag ask">We source it on request</span></div>
-  <p class="note">These blends are part of the QuickCart spice range. Add what you want to your order and we confirm the wait time on WhatsApp. Your requests also tell us what to stock next.</p>
-  <div id="rangeWrap"></div>
-</section>
-
-<style>
-.more{margin:64px 16px 0;max-width:1180px;margin-left:auto;margin-right:auto;border-radius:24px;overflow:hidden;position:relative}
-.more::before{content:"";position:absolute;inset:0;z-index:-1;background:
-  radial-gradient(500px 300px at 10% 0%, rgba(0,240,255,.18), transparent 60%),
-  radial-gradient(500px 300px at 90% 100%, rgba(255,46,209,.18), transparent 60%)}
-.more-in{padding:48px 32px;display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
-.more h2{font-size:clamp(28px,4vw,44px);text-transform:uppercase}
-.more p{margin:14px 0 0;max-width:44ch;color:var(--muted)}
-.ask-form{display:grid;gap:12px}
-.ask-form textarea,.field input,.field textarea{width:100%;font:inherit;color:var(--ink);background:rgba(5,6,16,.5);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.ask-form textarea{min-height:92px;resize:vertical}
-.ask-form textarea:focus,.field input:focus,.field textarea:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 3px rgba(0,240,255,.15)}
-.ask-form .btn{justify-content:center}
-@media(max-width:800px){.more-in{grid-template-columns:1fr}}
-</style>
-<section class="more glass">
-  <div class="more-in" id="more">
-    <div>
-      <h2>Need something <span class="gradient-text">else?</span></h2>
-      <p>QuickCart is becoming a one-stop shop for groceries, accessories and gadgets, not just spices. Tell us what you are looking for and we will get back to you.</p>
-    </div>
-    <div class="ask-form">
-      <label for="wish" style="font-weight:700">What are you looking for?</label>
-      <textarea id="wish" placeholder="For example: 5kg bag of rice, cooking oil, a specific spice"></textarea>
-      <a class="btn primary" id="wishLink" href="#more" target="_blank" rel="noopener">Ask us on WhatsApp</a>
+    <div class="hero-card">
+      <p class="qc-note" style="color:#8d97af;margin-bottom:12px">How buying works</p>
+      <div class="wa-demo">
+        <div class="wa-bubble">Hi! Is the Aroma Choma King spice still in stock? 🌶️</div>
+        <div class="wa-bubble me">Yes! R10 a sachet. Where in Bulawayo CBD are you? 📍</div>
+        <div class="wa-bubble">Sent straight from the product page — no app, no signup.</div>
+      </div>
     </div>
   </div>
 </section>
 
-<style>
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;padding:0;list-style:none;margin:0}
-.steps li{position:relative;padding:22px 18px 18px;border-radius:16px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px)}
-.steps li b.num{font-family:var(--display);font-weight:900;font-size:40px;line-height:1;background:linear-gradient(90deg,var(--cy),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:8px}
-.steps h3{font-size:19px;text-transform:uppercase;margin:4px 0}
-.steps p{margin:0;color:var(--muted);font-size:15px}
-footer{max-width:1180px;margin:64px auto 0;padding:32px 16px 54px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
-footer b{font-family:var(--display);font-size:20px;text-transform:uppercase;color:var(--cy)}
-footer p{margin:6px 0 0;color:var(--muted)}
-</style>
-<section class="sec" id="how">
-  <div class="sec-h"><h2>How ordering works</h2></div>
-  <ol class="steps">
-    <li><b class="num">01</b><h3>Pick your spices</h3><p>Add spices to your order from the in-stock shelf or the full range. More categories are coming soon.</p></li>
-    <li><b class="num">02</b><h3>Send it on WhatsApp</h3><p>Enter your name and CBD address. Your order opens in WhatsApp ready to send.</p></li>
-    <li><b class="num">03</b><h3>We confirm and deliver</h3><p>We confirm stock and a delivery time. Delivery is inside Bulawayo CBD only.</p></li>
-  </ol>
+<section class="qc-sec">
+  <div class="qc-section-title"><h2>How QuickCart works</h2></div>
+  <div class="how-grid">
+    <div class="how-card"><span class="num">01</span><h3>Browse a category or store</h3><p>Explore products and services from verified local sellers, organised by category.</p></div>
+    <div class="how-card"><span class="num">02</span><h3>Message the seller</h3><p>Tap "Ask on WhatsApp" on any listing to chat directly with that seller's WhatsApp Business number.</p></div>
+    <div class="how-card"><span class="num">03</span><h3>Agree and collect</h3><p>Confirm price, stock and delivery with the seller yourself — QuickCart just makes the introduction.</p></div>
+  </div>
 </section>
-<footer>
-  <div><b>QuickCart</b><p>Online shop based in Bulawayo — groceries, spices, accessories and gadgets.<br>Delivery within Bulawayo CBD only.</p></div>
-  <div><b>Contact</b><p>WhatsApp: <span id="waText"></span><br>Facebook: QuickCart</p></div>
-</footer>
 
-<style>
-.scrim{position:fixed;inset:0;background:rgba(2,3,8,.7);backdrop-filter:blur(2px);z-index:30;display:none}
-.scrim.on{display:block}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg2);z-index:31;border-left:1px solid var(--line);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px -20px rgba(0,240,255,.15)}
-.drawer.on{transform:none}
-.d-h{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);background:rgba(123,92,255,.08)}
-.d-h h2{font-size:24px;text-transform:uppercase}
-.x{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:36px;height:36px;font-size:19px}
-.x:hover{border-color:var(--cy);color:var(--cy)}
-.d-b{overflow:auto;padding:18px 20px;flex:1}
-.empty{color:var(--muted)}
-.li{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.li div{flex:1}
-.li b{display:block;font-weight:700}
-.li small{color:var(--muted)}
-.qty{display:flex;align-items:center;gap:8px}
-.qty button{width:30px;height:30px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:9px;font-weight:700}
-.qty button:hover{border-color:var(--cy)}
-.qty span{min-width:22px;text-align:center;font-weight:700;font-family:var(--mono)}
-.field{display:grid;gap:5px;margin-top:14px}
-.field label{font-weight:700;font-size:14.5px;color:var(--muted)}
-.chk{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14.5px;color:var(--muted)}
-.chk input{margin-top:4px;width:18px;height:18px;accent-color:var(--mag)}
-.d-f{padding:16px 20px;border-top:1px solid var(--line);background:rgba(5,6,16,.4)}
-.send{display:block;text-align:center;text-decoration:none;background:linear-gradient(90deg,var(--go),#0fa85c);color:#02140a;font-weight:800;border-radius:99px;padding:13px;box-shadow:0 8px 26px -8px rgba(30,219,122,.5)}
-.send.off{background:rgba(255,255,255,.06);color:var(--muted);pointer-events:none;box-shadow:none}
-.hint{margin:9px 0 0;font-size:13.5px;color:var(--muted)}
-</style>
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="Your order" aria-hidden="true">
-  <div class="d-h"><h2>Your <span class="gradient-text">order</span></h2><button class="x" id="closeCart" type="button" aria-label="Close order">&times;</button></div>
-  <div class="d-b">
-    <div id="lines"></div>
-    <div id="checkout">
-      <div class="field"><label for="cName">Your name</label><input id="cName" autocomplete="name"></div>
-      <div class="field"><label for="cPhone">Phone number</label><input id="cPhone" inputmode="tel" autocomplete="tel" placeholder="07..."></div>
-      <div class="field"><label for="cAddr">Delivery address in the CBD</label><textarea id="cAddr" rows="2" placeholder="Building, street and avenue, floor or shop number"></textarea></div>
-      <div class="field"><label for="cNote">Notes (optional)</label><input id="cNote" placeholder="Best time to deliver"></div>
-      <label class="chk"><input type="checkbox" id="cCbd"> <span>My delivery address is inside Bulawayo CBD.</span></label>
+<section class="qc-sec">
+  <div class="qc-section-title"><h2>Shop by category</h2><a class="qc-btn ghost" href="categories.html">View all</a></div>
+  <div class="cat-grid" id="catGrid"></div>
+</section>
+
+<section class="qc-sec">
+  <div class="qc-section-title"><h2>Featured stores</h2><a class="qc-btn ghost" href="stores.html">View all stores</a></div>
+  <div class="qc-grid" id="storeGrid"></div>
+</section>
+
+<section class="qc-sec">
+  <div class="join-split">
+    <div class="join-card">
+      <h3>Shopping?</h3>
+      <p>No account needed. Browse any store's catalogue and message sellers directly — it's that simple.</p>
+      <a class="qc-btn primary" href="categories.html">Browse categories</a>
+    </div>
+    <div class="join-card seller">
+      <h3>Selling?</h3>
+      <p>Register your store in minutes, add your products or services, and let customers find you by category and location.</p>
+      <a class="qc-btn primary" href="seller-register.html">Register your store</a>
     </div>
   </div>
-  <div class="d-f">
-    <p id="total" style="margin:0 0 12px;font-family:var(--display);font-weight:800;font-size:22px;color:var(--cy)"></p>
-    <a class="send off" id="sendLink" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
-    <p class="hint" id="hint">Add something to your order to continue.</p>
+</section>
+
+<section class="qc-sec">
+  <div class="qc-callout">
+    <h2>Give every local business, great or small, <span class="accent">a simple platform to connect with customers.</span></h2>
+    <p style="color:#C7CEDD;max-width:60ch;margin-top:14px">That's the whole idea behind QuickCart — built in Bulawayo, for Zimbabwean sellers and shoppers.</p>
+    <div style="margin-top:20px;display:flex;gap:14px;flex-wrap:wrap">
+      <a class="qc-btn primary" href="about.html">Read our story</a>
+      <a class="qc-btn ghost" href="donate.html">Support the platform</a>
+    </div>
   </div>
-</aside>
+</section>
 
-<style>
-.modal{position:fixed;inset:0;z-index:40;background:rgba(2,3,8,.85);backdrop-filter:blur(4px);display:none;overflow:auto;padding:24px 12px}
-.modal.on{display:block}
-.sheet{position:relative;max-width:900px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 30px 90px -20px rgba(0,240,255,.25)}
-.sheet .x{position:absolute;top:12px;right:12px;z-index:2;background:rgba(5,6,16,.7);color:var(--ink);border:1px solid var(--line)}
-.sheet-in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
-.pics{background:#060914;display:grid;gap:8px;align-content:start;padding:8px}
-.pics img{width:100%;display:block;border-radius:10px}
-.info{padding:28px 24px 28px}
-.info h2{font-size:clamp(26px,4vw,38px);text-transform:uppercase;padding-right:44px}
-.badges{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
-.badge{font-family:var(--mono);font-size:12.5px;font-weight:700;border-radius:99px;padding:5px 14px;border:1px solid var(--line);color:var(--muted)}
-.badge.g{background:rgba(30,219,122,.12);color:var(--go);border-color:rgba(30,219,122,.4)}
-.badge.y{background:rgba(0,240,255,.1);color:var(--cy);border-color:rgba(0,240,255,.35)}
-.info p{margin:0 0 10px}
-.good{font-size:14.5px;color:var(--muted)}
-.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 24px}
-.wa{display:inline-block;text-decoration:none;color:var(--ink);font-weight:700;border:1px solid var(--line);border-radius:99px;padding:9px 18px;font-size:14.5px}
-.wa:hover{border-color:var(--cy);color:var(--cy)}
-.info h3{font-size:21px;text-transform:uppercase;margin:8px 0 12px;border-top:1px solid var(--line);padding-top:18px}
-details.rec{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);margin-bottom:10px}
-details.rec summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
-details.rec summary::-webkit-details-marker{display:none}
-details.rec summary::after{content:"+";font-size:20px;line-height:1;color:var(--cy)}
-details.rec[open] summary::after{content:"\2212"}
-details.rec summary small{font-weight:500;color:var(--muted);display:block}
-.rec-b{padding:0 16px 16px}
-.rec-b h4{margin:10px 0 4px;font-family:var(--mono);font-size:14px;text-transform:uppercase;color:var(--mag)}
-.rec-b ul{margin:0;padding-left:20px}
-.rec-b ol{margin:0;padding-left:22px;display:grid;gap:4px}
-@media(max-width:720px){.sheet-in{grid-template-columns:1fr}.pics{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}}
-</style>
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Spice details">
-  <div class="sheet"><button class="x" id="modalX" type="button" aria-label="Close">&times;</button><div class="sheet-in" id="sheet"></div></div>
-</div>
+<div id="qc-footer"></div>
 
-<script src="data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
 <script>
-/* ===== Edit these ===== */
-var WA_NUMBER = "263775141194";      // WhatsApp number, international format, no + or spaces
-var WA_DISPLAY = "+263 77 514 1194";
-var PRICE = 10;                      // rand (R) per sachet
-/* ===== Shop ===== */
-var BY = {}, cart = {};
-PRODUCTS.forEach(function(p){BY[p.id]=p;p.stock=!!p.stock});
-try{var saved=JSON.parse(localStorage.getItem("quickcart-byo-cart")||"{}");Object.keys(saved).forEach(function(k){if(BY[k]&&saved[k]>0)cart[k]=saved[k]})}catch(e){}
-function $(id){return document.getElementById(id)}
-function save(){try{localStorage.setItem("quickcart-byo-cart",JSON.stringify(cart))}catch(e){}}
-function waLink(t){return "https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(t)}
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 
-$("stockGrid").innerHTML=PRODUCTS.filter(function(p){return p.stock}).map(function(p){
-  return '<article class="card"><button class="shot" type="button" data-open="'+p.id+'" aria-label="Recipes and details for '+p.name+'"><img src="'+p.imgs[0]+'" alt="'+p.name+' '+p.size+' pouch" loading="lazy"><span>Recipes and details</span></button><div class="card-b"><h3>'+p.name+'</h3><p>'+p.size+' &middot; '+p.desc+'</p><div class="meta"><span class="price">R'+PRICE+'</span><button class="add" type="button" data-add="'+p.id+'">Add to order</button></div></div></article>';
-}).join("");
+waitForClient(async function(){
+  var client = window.qc.client;
 
-$("rangeWrap").innerHTML=CATS.map(function(c,ci){
-  var items=PRODUCTS.filter(function(p){return !p.stock&&p.cat===ci});
-  if(!items.length)return "";
-  return '<div class="catn">'+c+'</div><div class="grid sm">'+items.map(function(p){
-    return '<article class="card"><button class="shot" type="button" data-open="'+p.id+'" aria-label="Recipes and details for '+p.name+'"><img src="'+p.imgs[0]+'" alt="'+p.name+' '+p.size+' pouch" loading="lazy"><span>Recipes</span></button><div class="card-b"><h3>'+p.name+'</h3><p>'+p.size+' &middot; R'+PRICE+'</p><div class="meta"><button class="add" type="button" data-add="'+p.id+'">Request</button></div></div></article>';
-  }).join("")+'</div>';
-}).join("");
+  var { data: cats } = await client.from("qc_categories").select("*").order("sort_order");
+  cats = cats || [];
+  document.getElementById("catGrid").innerHTML = cats.slice(0,12).map(function(c){
+    return '<a class="cat-chip" href="category.html?slug='+c.slug+'"><span class="ic">'+(c.icon||"📦")+'</span><b>'+c.name+'</b></a>';
+  }).join("");
 
-/* Recipes browser */
-var ALLREC=[];PRODUCTS.forEach(function(p){(RECIPES[p.id]||[]).forEach(function(r,i){ALLREC.push({p:p,i:i,r:r})})});
-var rCat=-1,rAll=false,R_LIMIT=12;
-$("rChips").innerHTML='<button class="chip on" type="button" data-rcat="-1">All</button>'+CATS.map(function(c,i){return '<button class="chip" type="button" data-rcat="'+i+'">'+c+'</button>'}).join("");
-function renderRecipes(){
-  var list=ALLREC.filter(function(x){return rCat<0||x.p.cat===rCat});
-  var shown=rAll?list:list.slice(0,R_LIMIT);
-  $("rGrid").innerHTML=shown.map(function(x){return '<button class="rc" type="button" data-open="'+x.p.id+'" data-rec="'+x.i+'"><img src="'+x.p.imgs[0]+'" alt="" loading="lazy"><span><b>'+x.r[0]+'</b><small>'+x.r[1]+' &middot; uses '+x.p.name+'</small></span></button>'}).join("");
-  $("rCount").textContent=list.length+" recipes";
-  $("rMore").style.display=(!rAll&&list.length>R_LIMIT)?"inline-block":"none";
-  document.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",+c.dataset.rcat===rCat)});
-}
+  var { data: stores } = await client.from("qc_stores").select("*").eq("status","active").order("created_at",{ascending:false}).limit(6);
+  stores = stores || [];
+  document.getElementById("storeGrid").innerHTML = stores.length ? stores.map(function(s){
+    return '<a class="qc-card store-card" href="store.html?slug='+s.slug+'" style="text-decoration:none;color:inherit">'
+      +'<div class="store-cover">'+(s.cover_url?'<img src="'+s.cover_url+'" alt="">':'<span style="font-size:40px">🏪</span>')+'</div>'
+      +'<div class="store-body"><h3>'+s.name+'</h3><p>'+(s.location||"Zimbabwe")+'</p><span class="qc-pill green">Visit store</span></div></a>';
+  }).join("") : '<p class="qc-note">Stores will appear here as sellers join QuickCart. <a href="seller-register.html">Be the first</a>.</p>';
 
-/* Product sheet */
-function openProduct(id,rec){
-  var p=BY[id],rs=RECIPES[id]||[];
-  $("sheet").innerHTML='<div class="pics">'+p.imgs.map(function(s){return '<img src="'+s+'" alt="'+p.name+'">'}).join("")+'</div><div class="info"><h2>'+p.name+'</h2><div class="badges"><span class="badge y">'+p.size+'</span><span class="badge y">R'+PRICE+' a sachet</span><span class="badge '+(p.stock?'g':'')+'">'+(p.stock?'In stock':'On request')+'</span></div><p>'+p.desc+'</p><p class="good"><b>Good for:</b> '+p.uses+'</p><div class="acts"><button class="add" type="button" data-add="'+p.id+'">'+(p.stock?"Add to order":"Request")+'</button><a class="wa" target="_blank" rel="noopener" href="'+waLink("Hi QuickCart, I have a question about "+p.name+" ("+p.size+").")+'">Ask on WhatsApp</a></div><h3>Recipes</h3>'+rs.map(function(r,i){
-    return '<details class="rec"'+(i===rec?' open':'')+'><summary><span>'+r[0]+'<small>'+r[1]+'</small></span></summary><div class="rec-b"><h4>Ingredients</h4><ul>'+r[2].split(";").map(function(s){return '<li>'+s.trim()+'</li>'}).join("")+'</ul><h4>Method</h4><ol>'+r[3].split("|").map(function(s){return '<li>'+s.trim()+'</li>'}).join("")+'</ol></div></details>';
-  }).join("")+'</div>';
-  $("modal").classList.add("on");$("modal").scrollTop=0;
-  render();
-}
-function closeModal(){$("modal").classList.remove("on")}
-
-function count(){return Object.keys(cart).reduce(function(a,k){return a+cart[k]},0)}
-function render(){
-  $("cartCount").textContent=count();
-  var keys=Object.keys(cart);
-  $("lines").innerHTML=keys.length?keys.map(function(k){var c=BY[k];
-    return '<div class="li"><div><b>'+c.name+'</b><small>'+c.size+' &middot; '+(c.stock?'In stock':'On request')+' &middot; R'+PRICE+' each</small></div><div class="qty"><button type="button" data-dec="'+k+'" aria-label="Fewer">&minus;</button><span>'+cart[k]+'</span><button type="button" data-inc="'+k+'" aria-label="More">+</button></div></div>'}).join(""):'<p class="empty">Your order is empty. Add spices from the shop.</p>';
-  $("checkout").style.display=keys.length?"block":"none";
-  document.querySelectorAll("[data-add]").forEach(function(b){var n=cart[b.dataset.add]||0,p=BY[b.dataset.add];b.classList.toggle("done",n>0);b.textContent=n>0?("Added ("+n+")"):(p.stock?"Add to order":"Request")});
-  link();save();
-}
-function message(){
-  var st=[],rq=[],tot=0;
-  Object.keys(cart).forEach(function(k){var c=BY[k],l="- "+cart[k]+" x "+c.name+" ("+c.size+")";tot+=PRICE*cart[k];(c.stock?st:rq).push(l)});
-  var m="Hi QuickCart, I would like to order.\n";
-  if(st.length)m+="\nIn stock:\n"+st.join("\n")+"\n";
-  if(rq.length)m+="\nOn request:\n"+rq.join("\n")+"\n";
-  m+="\nEstimated total: R"+tot+"\n";
-  m+="\nName: "+$("cName").value.trim()+"\nPhone: "+$("cPhone").value.trim()+"\nDelivery (Bulawayo CBD): "+$("cAddr").value.trim();
-  if($("cNote").value.trim())m+="\nNotes: "+$("cNote").value.trim();
-  return m;
-}
-function link(){
-  var a=$("sendLink"),ok=count()>0&&$("cName").value.trim()&&$("cPhone").value.trim()&&$("cAddr").value.trim()&&$("cCbd").checked;
-  a.classList.toggle("off",!ok);
-  a.href=ok?waLink(message()):"#";
-  $("total").textContent=count()?("Estimated total: R"+(count()*PRICE)):"";
-  $("hint").textContent=count()==0?"Add something to your order to continue.":(ok?"WhatsApp opens with your order ready to send. We reply to confirm delivery.":"Fill in your name, phone, CBD address and tick the delivery box.");
-}
-function openCart(on){$("drawer").classList.toggle("on",on);$("scrim").classList.toggle("on",on);$("drawer").setAttribute("aria-hidden",on?"false":"true");if(on)link()}
-document.addEventListener("click",function(e){
-  var t=e.target.closest("button");if(!t)return;
-  if(t.dataset.rcat!==undefined){rCat=+t.dataset.rcat;rAll=false;renderRecipes()}
-  else if(t.dataset.open){openProduct(t.dataset.open,t.dataset.rec!==undefined?+t.dataset.rec:-1)}
-  else if(t.dataset.add){cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;render()}
-  else if(t.dataset.inc){cart[t.dataset.inc]++;render()}
-  else if(t.dataset.dec){cart[t.dataset.dec]--;if(cart[t.dataset.dec]<=0)delete cart[t.dataset.dec];render()}
+  var { count: storeCount } = await client.from("qc_stores").select("*",{count:"exact",head:true}).eq("status","active");
+  var { count: productCount } = await client.from("qc_products").select("*",{count:"exact",head:true});
+  document.getElementById("statStores").textContent = storeCount || 0;
+  document.getElementById("statProducts").textContent = productCount || 0;
 });
-$("rMore").onclick=function(){rAll=true;renderRecipes()};
-$("openCart").onclick=function(){openCart(true)};
-$("closeCart").onclick=function(){openCart(false)};
-$("scrim").onclick=function(){openCart(false)};
-$("modalX").onclick=closeModal;
-$("modal").addEventListener("click",function(e){if(e.target===$("modal"))closeModal()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){openCart(false);closeModal()}});
-["cName","cPhone","cAddr","cNote","cCbd"].forEach(function(id){$(id).addEventListener("input",link);$(id).addEventListener("change",link)});
-$("waText").textContent=WA_DISPLAY;
-function wish(){$("wishLink").href=waLink("Hi QuickCart, I am looking for: "+($("wish").value.trim()||"(tell us what you need)"))}
-$("wish").addEventListener("input",wish);wish();
-renderRecipes();render();
 </script>
 </body>
 </html>

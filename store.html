@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title id="pageTitle">Store — QuickCart</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.store-hero{background:var(--navy);color:var(--paper)}
+.store-hero-cover{aspect-ratio:21/6;background:linear-gradient(135deg,#1B2338,#0B1120);overflow:hidden}
+.store-hero-cover img{width:100%;height:100%;object-fit:cover}
+.store-hero-in{max-width:1180px;margin:0 auto;padding:0 16px 30px;display:flex;align-items:end;gap:18px;margin-top:-40px;position:relative}
+.store-logo{width:92px;height:92px;border-radius:18px;background:#fff;border:4px solid var(--navy);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:40px;flex:none}
+.store-logo img{width:100%;height:100%;object-fit:cover}
+.store-hero-meta h1{font-size:clamp(24px,4vw,36px);text-transform:uppercase}
+.store-hero-meta p{color:#C7CEDD;margin:4px 0 0}
+.report-link{margin-left:auto;align-self:center}
+.prod-card{display:flex;flex-direction:column}
+.prod-shot{aspect-ratio:4/5;background:#222;border-bottom:2px solid var(--ink);overflow:hidden}
+.prod-shot img{width:100%;height:100%;object-fit:cover}
+.prod-body{padding:15px 16px 17px;display:flex;flex-direction:column;gap:8px;flex:1}
+.prod-body h3{font-size:17px;text-transform:uppercase}
+.prod-body p{margin:0;color:var(--muted);font-size:14px}
+.prod-meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:8px}
+.prod-price{font-weight:800;font-family:var(--display)}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<section class="store-hero">
+  <div class="store-hero-cover" id="storeCover"></div>
+  <div class="store-hero-in">
+    <div class="store-logo" id="storeLogo">🏪</div>
+    <div class="store-hero-meta"><h1 id="storeName">Loading…</h1><p id="storeLoc"></p></div>
+    <a class="qc-btn ghost report-link" id="reportLink" href="report.html">⚠ Report this store</a>
+  </div>
+</section>
+
+<section class="qc-sec tight">
+  <p class="qc-note" id="storeDesc" style="max-width:70ch;margin-bottom:30px"></p>
+  <div class="qc-section-title"><h2>Catalogue</h2></div>
+  <div class="qc-grid" id="prodGrid"></div>
+</section>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+function waLink(num, text){ return "https://wa.me/"+num+"?text="+encodeURIComponent(text); }
+
+waitForClient(async function(){
+  var client = window.qc.client;
+  var params = new URLSearchParams(location.search);
+  var slug = params.get("slug");
+  if(!slug){ document.getElementById("storeName").textContent = "Store not found"; return; }
+
+  var { data: store } = await client.from("qc_stores").select("*").eq("slug", slug).single();
+  if(!store){ document.getElementById("storeName").textContent = "Store not found"; return; }
+
+  document.getElementById("pageTitle").textContent = store.name + " — QuickCart";
+  document.getElementById("storeName").textContent = store.name;
+  document.getElementById("storeLoc").textContent = store.location || "Zimbabwe";
+  document.getElementById("storeDesc").textContent = store.description || "";
+  document.getElementById("reportLink").href = "report.html?store=" + encodeURIComponent(store.id) + "&name=" + encodeURIComponent(store.name);
+  if(store.cover_url) document.getElementById("storeCover").innerHTML = '<img src="'+store.cover_url+'" alt="">';
+  if(store.logo_url) document.getElementById("storeLogo").innerHTML = '<img src="'+store.logo_url+'" alt="">';
+
+  var { data: products } = await client.from("qc_products").select("*").eq("store_id", store.id).order("created_at",{ascending:false});
+  products = products || [];
+  document.getElementById("prodGrid").innerHTML = products.length ? products.map(function(p){
+    var img = (p.images && p.images[0]) || "";
+    var msg = "Hi! I'm interested in \""+p.name+"\" from "+store.name+" on QuickCart. Is it still available?";
+    var wa = waLink(store.whatsapp_number, msg);
+    var stockTag = p.in_stock ? '<span class="qc-pill green">In stock</span>' : '<span class="qc-pill amber">On request</span>';
+    return '<article class="qc-card prod-card">'
+      +'<div class="prod-shot">'+(img?'<img src="'+img+'" alt="'+p.name+'">':'')+'</div>'
+      +'<div class="prod-body"><h3>'+p.name+'</h3>'+stockTag
+      +'<p>'+(p.description||"")+'</p>'
+      +'<div class="prod-meta"><span class="prod-price">'+(p.price!=null ? p.currency+' '+p.price : 'Ask price')+'</span>'
+      +'<a class="qc-wa-btn" target="_blank" rel="noopener" href="'+wa+'">💬 WhatsApp</a></div></div></article>';
+  }).join("") : '<p class="qc-note">This store hasn\'t added any products yet.</p>';
+});
+</script>
+</body>
+</html>

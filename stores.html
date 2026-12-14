@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stores — QuickCart</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.page-hero{background:var(--navy);color:var(--paper);padding:44px 16px}
+.page-hero-in{max-width:1180px;margin:0 auto}
+.page-hero h1{font-size:clamp(28px,4.6vw,44px);text-transform:uppercase}
+.page-hero p{color:#C7CEDD;margin-top:10px}
+.store-cover{aspect-ratio:16/9;background:linear-gradient(135deg,var(--greenPale),#fff);border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.store-cover img{width:100%;height:100%;object-fit:cover}
+.store-body{padding:16px 18px 18px}
+.store-body h3{font-size:19px;text-transform:uppercase;margin-bottom:4px}
+.store-body p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filters select{border:2px solid var(--ink);border-radius:99px;padding:8px 14px;font-weight:700;font:inherit;background:#fff}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<section class="page-hero"><div class="page-hero-in">
+  <h1>All stores</h1>
+  <p>Every store on QuickCart — tap one to see its full catalogue.</p>
+</div></section>
+
+<section class="qc-sec">
+  <div class="filters">
+    <select id="catFilter"><option value="">All categories</option></select>
+  </div>
+  <div class="qc-grid" id="storeGridFull"></div>
+</section>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+var allStores = [];
+
+function render(catId){
+  var list = catId ? allStores.filter(function(s){return String(s.category_id)===String(catId)}) : allStores;
+  document.getElementById("storeGridFull").innerHTML = list.length ? list.map(function(s){
+    return '<a class="qc-card" href="store.html?slug='+s.slug+'" style="text-decoration:none;color:inherit">'
+      +'<div class="store-cover">'+(s.cover_url?'<img src="'+s.cover_url+'" alt="">':'<span style="font-size:40px">🏪</span>')+'</div>'
+      +'<div class="store-body"><h3>'+s.name+'</h3><p>'+(s.location||"Zimbabwe")+'</p>'
+      +'<span class="qc-pill green">'+(s.categoryName||"General")+'</span></div></a>';
+  }).join("") : '<p class="qc-note">No stores match this filter yet.</p>';
+}
+
+waitForClient(async function(){
+  var client = window.qc.client;
+  var { data: cats } = await client.from("qc_categories").select("*").order("sort_order");
+  cats = cats || [];
+  var catFilter = document.getElementById("catFilter");
+  cats.forEach(function(c){ var o=document.createElement("option"); o.value=c.id; o.textContent=c.name; catFilter.appendChild(o); });
+  var catById = {}; cats.forEach(function(c){ catById[c.id]=c.name; });
+
+  var { data: stores } = await client.from("qc_stores").select("*").eq("status","active").order("created_at",{ascending:false});
+  allStores = stores || [];
+  allStores.forEach(function(s){ s.categoryName = catById[s.category_id]; });
+
+  render("");
+  catFilter.addEventListener("change", function(){ render(catFilter.value); });
+});
+</script>
+</body>
+</html>

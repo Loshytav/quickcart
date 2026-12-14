@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seller login — QuickCart</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.page-hero{background:var(--navy);color:var(--paper);padding:44px 16px}
+.page-hero-in{max-width:1180px;margin:0 auto}
+.page-hero h1{font-size:clamp(26px,4.4vw,40px);text-transform:uppercase}
+.reg-wrap{max-width:460px;margin:0 auto}
+.reg-card{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:30px 28px}
+.oauth-btn{display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--ink);border-radius:12px;padding:12px;font-weight:700;background:#fff;width:100%;margin-bottom:18px}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:18px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<section class="page-hero"><div class="page-hero-in">
+  <h1>Seller login</h1>
+</div></section>
+
+<section class="qc-sec reg-wrap">
+  <div class="reg-card">
+    <button class="oauth-btn" id="googleBtn" type="button">🔵 Continue with Google</button>
+    <div class="divider">or log in with your details</div>
+    <form id="loginForm">
+      <div class="qc-field"><label for="identifier">Username, phone or email</label><input class="qc-input" id="identifier" required></div>
+      <div class="qc-field"><label for="password">Password</label><input class="qc-input" id="password" type="password" required></div>
+      <button class="qc-btn primary" type="submit" style="width:100%;justify-content:center">Log in</button>
+      <p class="qc-note" id="formMsg" style="margin-top:12px"></p>
+    </form>
+    <p class="qc-note" style="margin-top:16px;text-align:center">New seller? <a href="seller-register.html" style="color:var(--greenDeep);font-weight:700">Register your store</a></p>
+  </div>
+</section>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+
+waitForClient(function(){
+  var client = window.qc.client;
+
+  document.getElementById("googleBtn").addEventListener("click", async function(){
+    await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname.replace("seller-login.html","seller-dashboard.html") } });
+  });
+
+  document.getElementById("loginForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var msg = document.getElementById("formMsg");
+    var idRaw = document.getElementById("identifier").value.trim();
+    var password = document.getElementById("password").value;
+    msg.textContent = "Logging in…";
+
+    var loginEmail = idRaw;
+    // If it's a username (not an email, not a phone), look up the seller's email first.
+    if (!idRaw.includes("@") && !/^\+?[0-9]{7,15}$/.test(idRaw)) {
+      var { data: seller } = await client.from("qc_sellers").select("email, phone").eq("username", idRaw).maybeSingle();
+      if (!seller) { msg.textContent = "No seller found with that username."; return; }
+      loginEmail = seller.email;
+      if (!loginEmail && seller.phone) {
+        var { error } = await client.auth.signInWithPassword({ phone: seller.phone, password: password });
+        if (error) { msg.textContent = error.message; return; }
+        location.href = "seller-dashboard.html"; return;
+      }
+    }
+
+    var authFn = /^\+?[0-9]{7,15}$/.test(idRaw) ? { phone: idRaw } : { email: loginEmail };
+    var { error } = await client.auth.signInWithPassword(Object.assign({ password: password }, authFn));
+    if (error) { msg.textContent = error.message; return; }
+    location.href = "seller-dashboard.html";
+  });
+});
+</script>
+</body>
+</html>

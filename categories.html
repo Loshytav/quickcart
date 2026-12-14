@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Categories — QuickCart</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.page-hero{background:var(--navy);color:var(--paper);padding:44px 16px}
+.page-hero-in{max-width:1180px;margin:0 auto}
+.page-hero h1{font-size:clamp(28px,4.6vw,44px);text-transform:uppercase}
+.page-hero p{color:#C7CEDD;margin-top:10px;max-width:60ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.tab{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:7px 18px;font-weight:700;font-size:14.5px;text-decoration:none;color:var(--ink)}
+.tab.on{background:var(--ink);color:var(--paper)}
+.cat-grid-full{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.cat-tile{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:26px 22px;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:8px}
+.cat-tile:hover{transform:translateY(-3px);box-shadow:5px 5px 0 var(--coral)}
+.cat-tile .ic{font-size:36px}
+.cat-tile h3{font-size:19px;text-transform:uppercase}
+.cat-tile span.count{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<section class="page-hero"><div class="page-hero-in">
+  <h1>Browse categories</h1>
+  <p>Find products and services from sellers across Zimbabwe, organised by what they offer.</p>
+</div></section>
+
+<section class="qc-sec">
+  <div class="tabs" id="kindTabs">
+    <a class="tab on" data-kind="all" href="#">All</a>
+    <a class="tab" data-kind="product" href="#">Products</a>
+    <a class="tab" data-kind="service" href="#">Services</a>
+  </div>
+  <div class="cat-grid-full" id="catGridFull"></div>
+</section>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+var allCats = [];
+
+function render(kind){
+  var list = kind==="all" ? allCats : allCats.filter(function(c){return c.kind===kind});
+  document.getElementById("catGridFull").innerHTML = list.map(function(c){
+    return '<a class="cat-tile" href="category.html?slug='+c.slug+'"><span class="ic">'+(c.icon||"📦")+'</span><h3>'+c.name+'</h3>'
+      +'<span class="count">'+(c.product_count||0)+' listing'+(c.product_count===1?"":"s")+'</span></a>';
+  }).join("") || '<p class="qc-note">No categories yet.</p>';
+}
+
+waitForClient(async function(){
+  var client = window.qc.client;
+  var { data: cats } = await client.from("qc_categories").select("*").order("sort_order");
+  allCats = cats || [];
+
+  // get rough counts per category
+  var { data: prodCats } = await client.from("qc_products").select("category_id");
+  var counts = {};
+  (prodCats||[]).forEach(function(p){ counts[p.category_id] = (counts[p.category_id]||0)+1; });
+  allCats.forEach(function(c){ c.product_count = counts[c.id]||0; });
+
+  render("all");
+
+  document.getElementById("kindTabs").addEventListener("click", function(e){
+    var t = e.target.closest(".tab"); if(!t) return;
+    e.preventDefault();
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on")});
+    t.classList.add("on");
+    render(t.dataset.kind);
+  });
+});
+</script>
+</body>
+</html>

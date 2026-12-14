@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — QuickCart</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.page-hero{background:var(--navy);color:var(--paper);padding:34px 16px}
+.page-hero-in{max-width:1180px;margin:0 auto}
+.page-hero h1{font-size:clamp(24px,4vw,34px);text-transform:uppercase}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:34px}
+.stat-box{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:18px 20px}
+.stat-box b{display:block;font-family:var(--display);font-size:28px}
+.stat-box span{color:var(--muted);font-size:13.5px}
+.admin-row{display:flex;gap:14px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.admin-row .meta{flex:1}
+.admin-row .meta b{display:block}
+.admin-row .meta span{color:var(--muted);font-size:13.5px}
+.gate{max-width:420px;margin:60px auto;text-align:center}
+@media(max-width:800px){.stat-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<div id="gateWrap" class="qc-sec gate">
+  <h2 style="margin-bottom:14px">Admin access</h2>
+  <p class="qc-note" style="margin-bottom:16px">Log in with your seller/admin account to view the admin dashboard.</p>
+  <a class="qc-btn primary" href="seller-login.html">Log in</a>
+</div>
+
+<div id="adminWrap" style="display:none">
+<section class="page-hero"><div class="page-hero-in"><h1>Admin dashboard</h1></div></section>
+<section class="qc-sec">
+  <div class="stat-row">
+    <div class="stat-box"><b id="statSellers">—</b><span>Sellers</span></div>
+    <div class="stat-box"><b id="statStores">—</b><span>Stores</span></div>
+    <div class="stat-box"><b id="statProducts">—</b><span>Products</span></div>
+    <div class="stat-box"><b id="statReports">—</b><span>Open reports</span></div>
+  </div>
+
+  <div class="qc-section-title"><h2>Scam reports</h2></div>
+  <div id="reportList"></div>
+</section>
+</div>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+
+// Admin is restricted to this one seller account's WhatsApp number (Lotuence), since full admin
+// review of reports (which are insert-only for the public) needs the Supabase service role in
+// a real backend — this page is a lightweight owner view, not a full moderation console.
+var ADMIN_WHATSAPP = "263"; // placeholder prefix guard; real gate is admin username below
+var ADMIN_USERNAMES = ["lotuence","admin"];
+
+waitForClient(async function(){
+  var client = window.qc.client;
+  var { data: { user } } = await client.auth.getUser();
+  if (!user) return;
+
+  var { data: seller } = await client.from("qc_sellers").select("*").eq("id", user.id).maybeSingle();
+  if (!seller || ADMIN_USERNAMES.indexOf((seller.username||"").toLowerCase()) === -1) return;
+
+  document.getElementById("gateWrap").style.display = "none";
+  document.getElementById("adminWrap").style.display = "block";
+
+  var { count: sellerCount } = await client.from("qc_sellers").select("*",{count:"exact",head:true});
+  var { count: storeCount } = await client.from("qc_stores").select("*",{count:"exact",head:true});
+  var { count: productCount } = await client.from("qc_products").select("*",{count:"exact",head:true});
+  document.getElementById("statSellers").textContent = sellerCount || 0;
+  document.getElementById("statStores").textContent = storeCount || 0;
+  document.getElementById("statProducts").textContent = productCount || 0;
+
+  // Note: qc_reports has no public SELECT policy (admin-only by design), so this read
+  // only succeeds once a service-role-backed admin API exists. For now it will show empty.
+  var { data: reports } = await client.from("qc_reports").select("*").order("created_at",{ascending:false});
+  reports = reports || [];
+  document.getElementById("statReports").textContent = reports.filter(function(r){return r.status==="open"}).length;
+  document.getElementById("reportList").innerHTML = reports.length ? reports.map(function(r){
+    return '<div class="admin-row"><div class="meta"><b>'+(r.reason||"Report")+'</b><span>'+(r.details||"")+'</span></div>'
+      +'<span class="qc-pill '+(r.status==="open"?"coral":"green")+'">'+r.status+'</span></div>';
+  }).join("") : '<p class="qc-note">No reports to show here yet (reports require admin API access to read).</p>';
+});
+</script>
+</body>
+</html>

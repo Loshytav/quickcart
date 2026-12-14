@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register as a seller — QuickCart</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.page-hero{background:var(--navy);color:var(--paper);padding:44px 16px}
+.page-hero-in{max-width:1180px;margin:0 auto}
+.page-hero h1{font-size:clamp(26px,4.4vw,40px);text-transform:uppercase}
+.page-hero p{color:#C7CEDD;margin-top:10px;max-width:60ch}
+.reg-wrap{max-width:540px;margin:0 auto}
+.reg-card{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:30px 28px}
+.oauth-row{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.oauth-btn{display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--ink);border-radius:12px;padding:12px;font-weight:700;background:#fff}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:18px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<section class="page-hero"><div class="page-hero-in">
+  <h1>Register your store</h1>
+  <p>Create your seller account, then set up your store and start adding products or services. It's free.</p>
+</div></section>
+
+<section class="qc-sec reg-wrap">
+  <div class="reg-card">
+    <div class="oauth-row">
+      <button class="oauth-btn" id="googleBtn" type="button">🔵 Continue with Google</button>
+    </div>
+    <div class="divider">or register with your details</div>
+
+    <form id="registerForm">
+      <div class="row2">
+        <div class="qc-field"><label for="name">First name *</label><input class="qc-input" id="name" required></div>
+        <div class="qc-field"><label for="surname">Surname *</label><input class="qc-input" id="surname" required></div>
+      </div>
+      <div class="qc-field"><label for="username">Choose a username *</label><input class="qc-input" id="username" required placeholder="e.g. leonaskitchen"></div>
+      <div class="row2">
+        <div class="qc-field"><label for="email">Email</label><input class="qc-input" id="email" type="email" placeholder="you@example.com"></div>
+        <div class="qc-field"><label for="phone">Phone number</label><input class="qc-input" id="phone" type="tel" placeholder="077..."></div>
+      </div>
+      <div class="qc-field"><label for="whatsapp">WhatsApp Business number *</label><input class="qc-input" id="whatsapp" required placeholder="263775141194 (international format, no + or spaces)"></div>
+      <div class="qc-field"><label for="location">Location / city *</label><input class="qc-input" id="location" required placeholder="e.g. Bulawayo"></div>
+      <div class="qc-field"><label for="idnumber">National ID number</label><input class="qc-input" id="idnumber" placeholder="For verification — kept private"></div>
+      <div class="qc-field"><label for="password">Password *</label><input class="qc-input" id="password" type="password" required minlength="6"></div>
+      <button class="qc-btn primary" type="submit" style="width:100%;justify-content:center">Create seller account</button>
+      <p class="qc-note" id="formMsg" style="margin-top:12px"></p>
+    </form>
+    <p class="qc-note" style="margin-top:16px;text-align:center">Already have an account? <a href="seller-login.html" style="color:var(--greenDeep);font-weight:700">Log in</a></p>
+  </div>
+</section>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+
+waitForClient(function(){
+  var client = window.qc.client;
+
+  document.getElementById("googleBtn").addEventListener("click", async function(){
+    await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname.replace("seller-register.html","seller-onboarding.html") } });
+  });
+
+  document.getElementById("registerForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var msg = document.getElementById("formMsg");
+    var email = document.getElementById("email").value.trim();
+    var phone = document.getElementById("phone").value.trim();
+    var password = document.getElementById("password").value;
+    var whatsapp = document.getElementById("whatsapp").value.trim().replace(/[^0-9]/g,"");
+
+    if(!email && !phone){ msg.textContent = "Please provide an email or phone number."; return; }
+    if(!whatsapp){ msg.textContent = "WhatsApp Business number is required."; return; }
+
+    msg.textContent = "Creating your account…";
+
+    var authResult;
+    if (email) {
+      authResult = await client.auth.signUp({ email: email, password: password });
+    } else {
+      authResult = await client.auth.signUp({ phone: phone, password: password });
+    }
+
+    if (authResult.error) { msg.textContent = authResult.error.message; return; }
+    var user = authResult.data.user;
+    if (!user) { msg.textContent = "Check your email/phone to confirm your account, then log in."; return; }
+
+    var { error: profileErr } = await client.from("qc_sellers").insert({
+      id: user.id,
+      username: document.getElementById("username").value.trim(),
+      name: document.getElementById("name").value.trim(),
+      surname: document.getElementById("surname").value.trim(),
+      email: email || null,
+      phone: phone || null,
+      whatsapp_number: whatsapp,
+      id_number: document.getElementById("idnumber").value.trim() || null,
+      location: document.getElementById("location").value.trim()
+    });
+
+    if (profileErr) { msg.textContent = "Account created, but profile save failed: " + profileErr.message; return; }
+    location.href = "seller-dashboard.html";
+  });
+});
+</script>
+</body>
+</html>

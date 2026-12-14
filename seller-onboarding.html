@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complete your seller profile — QuickCart</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.page-hero{background:var(--navy);color:var(--paper);padding:44px 16px}
+.page-hero-in{max-width:1180px;margin:0 auto}
+.page-hero h1{font-size:clamp(26px,4.4vw,40px);text-transform:uppercase}
+.reg-wrap{max-width:540px;margin:0 auto}
+.reg-card{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:30px 28px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<section class="page-hero"><div class="page-hero-in">
+  <h1>Just a few more details</h1>
+</div></section>
+
+<section class="qc-sec reg-wrap">
+  <div class="reg-card">
+    <form id="onboardForm">
+      <div class="row2">
+        <div class="qc-field"><label for="name">First name *</label><input class="qc-input" id="name" required></div>
+        <div class="qc-field"><label for="surname">Surname *</label><input class="qc-input" id="surname" required></div>
+      </div>
+      <div class="qc-field"><label for="username">Choose a username *</label><input class="qc-input" id="username" required></div>
+      <div class="qc-field"><label for="whatsapp">WhatsApp Business number *</label><input class="qc-input" id="whatsapp" required placeholder="263775141194"></div>
+      <div class="qc-field"><label for="location">Location / city *</label><input class="qc-input" id="location" required></div>
+      <div class="qc-field"><label for="idnumber">National ID number</label><input class="qc-input" id="idnumber"></div>
+      <button class="qc-btn primary" type="submit" style="width:100%;justify-content:center">Finish setting up</button>
+      <p class="qc-note" id="formMsg" style="margin-top:12px"></p>
+    </form>
+  </div>
+</section>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+
+waitForClient(async function(){
+  var client = window.qc.client;
+  var { data: { user } } = await client.auth.getUser();
+  if (!user) { location.href = "seller-login.html"; return; }
+
+  var { data: existing } = await client.from("qc_sellers").select("id").eq("id", user.id).maybeSingle();
+  if (existing) { location.href = "seller-dashboard.html"; return; }
+
+  var meta = user.user_metadata || {};
+  if (meta.full_name) {
+    var parts = meta.full_name.split(" ");
+    document.getElementById("name").value = parts[0] || "";
+    document.getElementById("surname").value = parts.slice(1).join(" ") || "";
+  }
+
+  document.getElementById("onboardForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var msg = document.getElementById("formMsg");
+    msg.textContent = "Saving…";
+    var { error } = await client.from("qc_sellers").insert({
+      id: user.id,
+      username: document.getElementById("username").value.trim(),
+      name: document.getElementById("name").value.trim(),
+      surname: document.getElementById("surname").value.trim(),
+      email: user.email || null,
+      phone: user.phone || null,
+      whatsapp_number: document.getElementById("whatsapp").value.trim().replace(/[^0-9]/g,""),
+      id_number: document.getElementById("idnumber").value.trim() || null,
+      location: document.getElementById("location").value.trim()
+    });
+    if (error) { msg.textContent = error.message; return; }
+    location.href = "seller-dashboard.html";
+  });
+});
+</script>
+</body>
+</html>

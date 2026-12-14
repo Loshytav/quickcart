@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support QuickCart — Donate</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.page-hero{background:var(--navy);color:var(--paper);padding:52px 16px}
+.page-hero-in{max-width:760px;margin:0 auto;text-align:center}
+.page-hero h1{font-size:clamp(28px,4.6vw,44px);text-transform:uppercase}
+.page-hero p{color:#C7CEDD;margin-top:12px}
+.donate-card{max-width:520px;margin:0 auto;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:30px 28px;text-align:center}
+.donate-card .ic{font-size:44px}
+.ecocash-box{background:var(--greenPale);border:2px dashed var(--greenDeep);border-radius:14px;padding:18px;margin:20px 0;text-align:left}
+.ecocash-box b{display:block;font-family:var(--display);font-size:22px;letter-spacing:.02em}
+.ecocash-box span{color:var(--muted);font-size:14.5px}
+.copy-btn{margin-top:10px}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<section class="page-hero"><div class="page-hero-in">
+  <h1>Support QuickCart</h1>
+  <p>QuickCart is free for every seller and customer. If it's helped your business, or you just want more local shops to get online, a contribution keeps the lights on.</p>
+</div></section>
+
+<section class="qc-sec">
+  <div class="donate-card">
+    <span class="ic">💚</span>
+    <h3 style="font-size:22px;text-transform:uppercase;margin:12px 0 6px">Donate via EcoCash</h3>
+    <p class="qc-note">Send any amount directly via EcoCash to:</p>
+    <div class="ecocash-box">
+      <span>EcoCash number</span>
+      <b id="ecoNumber">+263 77 514 1194</b>
+      <span>Account name</span>
+      <b style="font-size:17px">Leona Maambire</b>
+    </div>
+    <button class="qc-btn primary copy-btn" id="copyBtn" type="button">📋 Copy EcoCash number</button>
+    <p class="qc-note" style="margin-top:18px">Every contribution goes toward hosting, WhatsApp integrations, and bringing more sellers onto the platform — thank you 🙏</p>
+  </div>
+</section>
+
+<div id="qc-footer"></div>
+<script src="js/chrome.js"></script>
+<script>
+document.getElementById("copyBtn").addEventListener("click", function(){
+  navigator.clipboard.writeText("0775141194").then(function(){
+    var b = document.getElementById("copyBtn");
+    var old = b.textContent;
+    b.textContent = "✅ Copied!";
+    setTimeout(function(){ b.textContent = old; }, 1800);
+  });
+});
+</script>
+</body>
+</html>
