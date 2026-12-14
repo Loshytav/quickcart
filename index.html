@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QuickCart Byo — Bulawayo Online Shop</title>
+<title>QuickCart — Bulawayo Online Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ img{max-width:100%}
 </style>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="#top">QuickCart <span style="color:var(--chilli)">Byo</span></a>
+    <a class="brand" href="#top">Quick<span style="color:var(--chilli)">Cart</span></a>
     <nav class="nav" aria-label="Sections">
       <a href="#instock">Spices</a><a href="#soon">More categories</a><a href="#recipes">Recipes</a><a href="#range">Full range</a><a href="#how">How to order</a>
     </nav>
@@ -66,7 +66,7 @@ img{max-width:100%}
   <div class="hero-in">
     <div>
       <h1>Everything.<span>Delivered.</span></h1>
-      <p>QuickCart Byo is Bulawayo’s online shop for groceries, spices, accessories and gadgets. We are starting with our full spice range at R10 a sachet, with more categories on the way — all delivered inside Bulawayo CBD.</p>
+      <p>QuickCart is Bulawayo’s online shop for groceries, spices, accessories and gadgets. We are starting with our full spice range at R10 a sachet, with more categories on the way — all delivered inside Bulawayo CBD.</p>
       <div class="cta">
         <a class="btn" href="#instock">Shop what is in stock</a>
         <a class="btn alt" href="#recipes">Find a recipe</a>
@@ -132,7 +132,7 @@ img{max-width:100%}
     <h2>More categories</h2>
     <span class="tag ask">Coming soon</span>
   </div>
-  <p class="note">QuickCart Byo is growing into a one-stop online shop. Spices are live today; these categories are next. Tell us what you want to see first using the form below and we will prioritise stocking it.</p>
+  <p class="note">QuickCart is growing into a one-stop online shop. Spices are live today; these categories are next. Tell us what you want to see first using the form below and we will prioritise stocking it.</p>
   <div class="soon-grid">
     <div class="soon-card"><span class="ic">🛒</span><h3>Groceries</h3><p>Everyday pantry staples, oils, rice, sugar and household basics.</p><span class="tag">Coming soon</span></div>
     <div class="soon-card"><span class="ic">🎧</span><h3>Accessories</h3><p>Phone cases, chargers, bags, jewellery and everyday accessories.</p><span class="tag">Coming soon</span></div>
@@ -163,7 +163,7 @@ img{max-width:100%}
 
 <section class="sec" id="range">
   <div class="sec-h"><h2>The full range</h2><span class="tag ask">Not on the shelf, we source it</span></div>
-  <p class="note">These blends are part of the QuickCart Byo spice range. Add what you want to your order and we confirm the wait time on WhatsApp. Your requests also tell us what to stock next.</p>
+  <p class="note">These blends are part of the QuickCart spice range. Add what you want to your order and we confirm the wait time on WhatsApp. Your requests also tell us what to stock next.</p>
   <div id="rangeWrap"></div>
 </section>
 
@@ -182,7 +182,7 @@ img{max-width:100%}
   <div class="more-in">
     <div>
       <h2>Need something else?</h2>
-      <p>QuickCart Byo is becoming a one-stop shop for groceries, accessories and gadgets, not just spices. Tell us what you are looking for and we will get back to you.</p>
+      <p>QuickCart is becoming a one-stop shop for groceries, accessories and gadgets, not just spices. Tell us what you are looking for and we will get back to you.</p>
     </div>
     <div class="ask-form">
       <label for="wish" style="font-weight:700">What are you looking for?</label>
@@ -211,8 +211,8 @@ footer p{margin:4px 0 0;color:var(--muted)}
   </ol>
 </section>
 <footer>
-  <div><b>QuickCart Byo</b><p>Online shop based in Bulawayo — groceries, spices, accessories and gadgets.<br>Delivery within Bulawayo CBD only.</p></div>
-  <div><b>Contact</b><p>WhatsApp: <span id="waText"></span><br>Facebook: QuickCart Byo</p></div>
+  <div><b>QuickCart</b><p>Online shop based in Bulawayo — groceries, spices, accessories and gadgets.<br>Delivery within Bulawayo CBD only.</p></div>
+  <div><b>Contact</b><p>WhatsApp: <span id="waText"></span><br>Facebook: QuickCart</p></div>
 </footer>
 
 <style>
@@ -339,7 +339,7 @@ function renderRecipes(){
 /* Product sheet */
 function openProduct(id,rec){
   var p=BY[id],rs=RECIPES[id]||[];
-  $("sheet").innerHTML='<div class="pics">'+p.imgs.map(function(s){return '<img src="'+s+'" alt="'+p.name+'">'}).join("")+'</div><div class="info"><h2>'+p.name+'</h2><div class="badges"><span class="badge y">'+p.size+'</span><span class="badge y">R'+PRICE+' a sachet</span><span class="badge '+(p.stock?'g':'')+'">'+(p.stock?'In stock':'On request')+'</span></div><p>'+p.desc+'</p><p class="good"><b>Good for:</b> '+p.uses+'</p><div class="acts"><button class="add" type="button" data-add="'+p.id+'">'+(p.stock?"Add to order":"Request")+'</button><a class="wa" target="_blank" rel="noopener" href="'+waLink("Hi QuickCart Byo, I have a question about "+p.name+" ("+p.size+").")+'">Ask on WhatsApp</a></div><h3>Recipes</h3>'+rs.map(function(r,i){
+  $("sheet").innerHTML='<div class="pics">'+p.imgs.map(function(s){return '<img src="'+s+'" alt="'+p.name+'">'}).join("")+'</div><div class="info"><h2>'+p.name+'</h2><div class="badges"><span class="badge y">'+p.size+'</span><span class="badge y">R'+PRICE+' a sachet</span><span class="badge '+(p.stock?'g':'')+'">'+(p.stock?'In stock':'On request')+'</span></div><p>'+p.desc+'</p><p class="good"><b>Good for:</b> '+p.uses+'</p><div class="acts"><button class="add" type="button" data-add="'+p.id+'">'+(p.stock?"Add to order":"Request")+'</button><a class="wa" target="_blank" rel="noopener" href="'+waLink("Hi QuickCart, I have a question about "+p.name+" ("+p.size+").")+'">Ask on WhatsApp</a></div><h3>Recipes</h3>'+rs.map(function(r,i){
     return '<details class="rec"'+(i===rec?' open':'')+'><summary><span>'+r[0]+'<small>'+r[1]+'</small></span></summary><div class="rec-b"><h4>Ingredients</h4><ul>'+r[2].split(";").map(function(s){return '<li>'+s.trim()+'</li>'}).join("")+'</ul><h4>Method</h4><ol>'+r[3].split("|").map(function(s){return '<li>'+s.trim()+'</li>'}).join("")+'</ol></div></details>';
   }).join("")+'</div>';
   $("modal").classList.add("on");$("modal").scrollTop=0;
@@ -360,7 +360,7 @@ function render(){
 function message(){
   var st=[],rq=[],tot=0;
   Object.keys(cart).forEach(function(k){var c=BY[k],l="- "+cart[k]+" x "+c.name+" ("+c.size+")";tot+=PRICE*cart[k];(c.stock?st:rq).push(l)});
-  var m="Hi QuickCart Byo, I would like to order.\n";
+  var m="Hi QuickCart, I would like to order.\n";
   if(st.length)m+="\nIn stock:\n"+st.join("\n")+"\n";
   if(rq.length)m+="\nOn request:\n"+rq.join("\n")+"\n";
   m+="\nEstimated total: R"+tot+"\n";
@@ -393,7 +393,7 @@ $("modal").addEventListener("click",function(e){if(e.target===$("modal"))closeMo
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){openCart(false);closeModal()}});
 ["cName","cPhone","cAddr","cNote","cCbd"].forEach(function(id){$(id).addEventListener("input",link);$(id).addEventListener("change",link)});
 $("waText").textContent=WA_DISPLAY;
-function wish(){$("wishLink").href=waLink("Hi QuickCart Byo, I am looking for: "+($("wish").value.trim()||"(tell us what you need)"))}
+function wish(){$("wishLink").href=waLink("Hi QuickCart, I am looking for: "+($("wish").value.trim()||"(tell us what you need)"))}
 $("wish").addEventListener("input",wish);wish();
 renderRecipes();render();
 </script>
