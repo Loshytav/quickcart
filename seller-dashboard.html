@@ -33,6 +33,12 @@
 .modal-bg.on{display:flex}
 .modal-box{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:26px 24px;max-width:480px;width:100%}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:26px}
+.stat-card{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:16px 18px}
+.stat-card b{display:block;font-family:var(--display);font-size:28px}
+.stat-card span{color:var(--muted);font-size:13px}
+.analytics-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:8px;font-size:14.5px}
+.analytics-row b{font-family:var(--display)}
 </style>
 </head>
 <body>
@@ -48,6 +54,7 @@
   <div class="dash-tabs">
     <button class="dash-tab on" data-tab="stores">My stores</button>
     <button class="dash-tab" data-tab="products">My products</button>
+    <button class="dash-tab" data-tab="analytics">Analytics</button>
   </div>
 
   <div class="dash-panel on" id="panel-stores">
@@ -60,13 +67,21 @@
     <p class="qc-note" id="noStoreMsg" style="display:none">Create a store first before adding products.</p>
     <div id="productList"></div>
   </div>
+
+  <div class="dash-panel" id="panel-analytics">
+    <div class="qc-section-title"><h2>Store performance</h2></div>
+    <div class="stat-grid" id="statGrid"></div>
+    <h3 style="margin:18px 0 10px">By product</h3>
+    <div id="productStats"></div>
+  </div>
 </section>
 
 <!-- Store modal -->
 <div class="modal-bg" id="storeModal">
   <div class="modal-box">
-    <h3 style="margin-bottom:16px">New store</h3>
+    <h3 style="margin-bottom:16px" id="storeModalTitle">New store</h3>
     <form id="storeForm">
+      <input type="hidden" id="sEditId" value="">
       <div class="qc-field"><label>Store name *</label><input class="qc-input" id="sName" required></div>
       <div class="qc-field"><label>Description</label><textarea class="qc-textarea" id="sDesc"></textarea></div>
       <div class="qc-field"><label>Category *</label><select class="qc-select" id="sCat" required></select></div>
@@ -84,8 +99,9 @@
 <!-- Product modal -->
 <div class="modal-bg" id="productModal">
   <div class="modal-box">
-    <h3 style="margin-bottom:16px">New product / service</h3>
+    <h3 style="margin-bottom:16px" id="productModalTitle">New product / service</h3>
     <form id="productForm">
+      <input type="hidden" id="pEditId" value="">
       <div class="qc-field"><label>Store *</label><select class="qc-select" id="pStore" required></select></div>
       <div class="qc-field"><label>Name *</label><input class="qc-input" id="pName" required></div>
       <div class="qc-field"><label>Description</label><textarea class="qc-textarea" id="pDesc"></textarea></div>
@@ -128,12 +144,28 @@ async function loadStores(){
   myStores = data || [];
   document.getElementById("storeList").innerHTML = myStores.length ? myStores.map(function(s){
     return '<div class="store-row"><img src="'+(s.logo_url||"img/logo-mark.png")+'" alt="">'
-      +'<div class="meta"><b>'+s.name+'</b><span class="qc-note">'+(s.location||"")+' · <a href="store.html?slug='+s.slug+'" target="_blank">View live page</a></span></div></div>';
+      +'<div class="meta"><b>'+s.name+'</b><span class="qc-note">'+(s.location||"")+' · <a href="store.html?slug='+s.slug+'" target="_blank">View live page</a></span></div>'
+      +'<button class="small-btn" data-edit-store="'+s.id+'">Edit</button></div>';
   }).join("") : '<p class="qc-note">You haven\'t created a store yet.</p>';
 
   var pStoreSel = document.getElementById("pStore");
   pStoreSel.innerHTML = myStores.map(function(s){return '<option value="'+s.id+'">'+s.name+'</option>'}).join("");
   document.getElementById("noStoreMsg").style.display = myStores.length ? "none" : "block";
+
+  document.querySelectorAll("[data-edit-store]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var s = myStores.find(function(x){return x.id===btn.dataset.editStore});
+      if (!s) return;
+      document.getElementById("storeModalTitle").textContent = "Edit store";
+      document.getElementById("sEditId").value = s.id;
+      document.getElementById("sName").value = s.name;
+      document.getElementById("sDesc").value = s.description || "";
+      document.getElementById("sCat").value = s.category_id || "";
+      document.getElementById("sLoc").value = s.location || "";
+      document.getElementById("sWa").value = s.whatsapp_number || "";
+      document.getElementById("storeModal").classList.add("on");
+    });
+  });
 }
 
 async function loadProducts(){
@@ -141,9 +173,11 @@ async function loadProducts(){
   var storeIds = myStores.map(function(s){return s.id});
   var { data } = await client.from("qc_products").select("*").in("store_id", storeIds).order("created_at",{ascending:false});
   var products = data || [];
+  window._myProducts = products;
   document.getElementById("productList").innerHTML = products.length ? products.map(function(p){
     return '<div class="prod-admin-row"><img src="'+((p.images&&p.images[0])||"")+'" alt="">'
       +'<div class="meta"><b>'+p.name+'</b><span>'+(p.price!=null?p.currency+" "+p.price:"No price set")+' · '+(p.in_stock?"In stock":"Hidden")+'</span></div>'
+      +'<button class="small-btn" data-edit="'+p.id+'">Edit</button>'
       +'<button class="small-btn danger" data-del="'+p.id+'">Delete</button></div>';
   }).join("") : '<p class="qc-note">No products yet.</p>';
 
@@ -154,6 +188,54 @@ async function loadProducts(){
       loadProducts();
     });
   });
+  document.querySelectorAll("[data-edit]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var p = products.find(function(x){return x.id===btn.dataset.edit});
+      if (!p) return;
+      document.getElementById("productModalTitle").textContent = "Edit product / service";
+      document.getElementById("pEditId").value = p.id;
+      document.getElementById("pStore").value = p.store_id;
+      document.getElementById("pName").value = p.name;
+      document.getElementById("pDesc").value = p.description || "";
+      document.getElementById("pCat").value = p.category_id || "";
+      document.getElementById("pSize").value = p.size || "";
+      document.getElementById("pPrice").value = p.price != null ? p.price : "";
+      document.getElementById("pCurrency").value = p.currency || "ZAR";
+      document.getElementById("pImage").value = (p.images && p.images[0]) || "";
+      document.getElementById("pStock").checked = !!p.in_stock;
+      document.getElementById("productModal").classList.add("on");
+    });
+  });
+}
+
+async function loadAnalytics(){
+  if (!myStores.length) { document.getElementById("statGrid").innerHTML = '<p class="qc-note">Create a store to see analytics.</p>'; document.getElementById("productStats").innerHTML = ""; return; }
+  var storeIds = myStores.map(function(s){return s.id});
+  var products = window._myProducts || [];
+  var productIds = products.map(function(p){return p.id});
+
+  var { data: events } = await client.from("qc_events").select("kind,store_id,product_id").in("store_id", storeIds);
+  events = events || [];
+  var storeViews = events.filter(function(e){return e.kind==="store_view"}).length;
+  var waClicks = events.filter(function(e){return e.kind==="whatsapp_click"}).length;
+  var productViews = events.filter(function(e){return e.kind==="product_view"}).length;
+
+  var { data: posts } = await client.from("qc_posts").select("like_count,comment_count").in("store_id", storeIds);
+  var likes = (posts||[]).reduce(function(a,p){return a+p.like_count},0);
+  var comments = (posts||[]).reduce(function(a,p){return a+p.comment_count},0);
+
+  document.getElementById("statGrid").innerHTML =
+    '<div class="stat-card"><b>'+storeViews+'</b><span>Store page views</span></div>'
+    +'<div class="stat-card"><b>'+waClicks+'</b><span>WhatsApp clicks</span></div>'
+    +'<div class="stat-card"><b>'+productViews+'</b><span>Product views</span></div>'
+    +'<div class="stat-card"><b>'+likes+'</b><span>Feed likes</span></div>'
+    +'<div class="stat-card"><b>'+comments+'</b><span>Feed comments</span></div>';
+
+  document.getElementById("productStats").innerHTML = products.length ? products.map(function(p){
+    var clicks = events.filter(function(e){return e.product_id===p.id && e.kind==="whatsapp_click"}).length;
+    var views = events.filter(function(e){return e.product_id===p.id && e.kind==="product_view"}).length;
+    return '<div class="analytics-row"><b>'+p.name+'</b><span>'+views+' views · '+clicks+' WhatsApp clicks</span></div>';
+  }).join("") : '<p class="qc-note">Add products to see per-product stats.</p>';
 }
 
 waitForClient(async function(){
@@ -174,40 +256,61 @@ waitForClient(async function(){
   await loadStores();
   await loadProducts();
 
-  document.querySelectorAll(".dash-tab").forEach(function(t){ t.addEventListener("click", function(){ switchTab(t.dataset.tab); }); });
+  document.querySelectorAll(".dash-tab").forEach(function(t){ t.addEventListener("click", function(){ switchTab(t.dataset.tab); if (t.dataset.tab==="analytics") loadAnalytics(); }); });
 
   document.getElementById("logoutBtn").addEventListener("click", async function(){ await client.auth.signOut(); location.href = "index.html"; });
 
-  document.getElementById("newStoreBtn").addEventListener("click", function(){ document.getElementById("storeModal").classList.add("on"); });
+  function resetStoreModal(){
+    document.getElementById("storeModalTitle").textContent = "New store";
+    document.getElementById("sEditId").value = "";
+    document.getElementById("storeForm").reset();
+  }
+  function resetProductModal(){
+    document.getElementById("productModalTitle").textContent = "New product / service";
+    document.getElementById("pEditId").value = "";
+    document.getElementById("productForm").reset();
+  }
+
+  document.getElementById("newStoreBtn").addEventListener("click", function(){ resetStoreModal(); document.getElementById("storeModal").classList.add("on"); });
   document.getElementById("storeCancelBtn").addEventListener("click", function(){ document.getElementById("storeModal").classList.remove("on"); });
   document.getElementById("storeForm").addEventListener("submit", async function(e){
     e.preventDefault();
     var msg = document.getElementById("storeMsg");
+    var editId = document.getElementById("sEditId").value;
     var name = document.getElementById("sName").value.trim();
-    var slug = slugify(name) + "-" + Math.random().toString(36).slice(2,6);
-    var { error } = await client.from("qc_stores").insert({
-      seller_id: user.id, slug: slug, name: name,
+    var payload = {
+      name: name,
       description: document.getElementById("sDesc").value.trim(),
       category_id: document.getElementById("sCat").value,
       location: document.getElementById("sLoc").value.trim(),
       whatsapp_number: document.getElementById("sWa").value.trim().replace(/[^0-9]/g,"")
-    });
+    };
+    var error;
+    if (editId) {
+      ({ error } = await client.from("qc_stores").update(payload).eq("id", editId));
+    } else {
+      payload.seller_id = user.id;
+      payload.slug = slugify(name) + "-" + Math.random().toString(36).slice(2,6);
+      ({ error } = await client.from("qc_stores").insert(payload));
+    }
     if (error) { msg.textContent = error.message; return; }
     document.getElementById("storeModal").classList.remove("on");
-    document.getElementById("storeForm").reset();
+    resetStoreModal();
     await loadStores();
   });
 
   document.getElementById("newProductBtn").addEventListener("click", function(){
     if (!myStores.length) { alert("Create a store first."); return; }
+    resetProductModal();
     document.getElementById("productModal").classList.add("on");
   });
   document.getElementById("productCancelBtn").addEventListener("click", function(){ document.getElementById("productModal").classList.remove("on"); });
   document.getElementById("productForm").addEventListener("submit", async function(e){
     e.preventDefault();
     var msg = document.getElementById("productMsg");
+    var editId = document.getElementById("pEditId").value;
     var img = document.getElementById("pImage").value.trim();
-    var { error } = await client.from("qc_products").insert({
+    var payload = {
       store_id: document.getElementById("pStore").value,
       category_id: document.getElementById("pCat").value || null,
       name: document.getElementById("pName").value.trim(),
@@ -217,10 +320,16 @@ waitForClient(async function(){
       currency: document.getElementById("pCurrency").value.trim() || "ZAR",
       images: img ? [img] : [],
       in_stock: document.getElementById("pStock").checked
-    });
+    };
+    var error;
+    if (editId) {
+      ({ error } = await client.from("qc_products").update(payload).eq("id", editId));
+    } else {
+      ({ error } = await client.from("qc_products").insert(payload));
+    }
     if (error) { msg.textContent = error.message; return; }
     document.getElementById("productModal").classList.remove("on");
-    document.getElementById("productForm").reset();
+    resetProductModal();
     await loadProducts();
   });
 });
