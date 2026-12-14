@@ -201,8 +201,17 @@ waitForClient(async function(){
   var { data: reports } = await client.from("qc_reports").select("*").order("created_at",{ascending:false});
   reports = reports || [];
   document.getElementById("statReports").textContent = reports.filter(function(r){return r.status==="open"}).length;
+
+  var reporterIds = Array.from(new Set(reports.map(function(r){return r.reporter_id}).filter(Boolean)));
+  var reporterNames = {};
+  if (reporterIds.length) {
+    var { data: reporters } = await client.from("qc_accounts").select("id,name,surname,username").in("id", reporterIds);
+    (reporters||[]).forEach(function(a){ reporterNames[a.id] = (a.name+" "+(a.surname||"")).trim() || a.username || "User"; });
+  }
+
   document.getElementById("reportList").innerHTML = reports.length ? reports.map(function(r){
-    return '<div class="admin-row"><div class="meta"><b>'+(r.reason||"Report")+'</b><span>'+(r.details||"")+'</span></div>'
+    return '<div class="admin-row"><div class="meta"><b>'+(r.reason||"Report")+'</b><span>'+(r.details||"")
+      +'<br><i>Reported by: '+(reporterNames[r.reporter_id] || "Unknown")+(r.reporter_contact ? " · "+r.reporter_contact : "")+'</i></span></div>'
       +'<span class="qc-pill '+(r.status==="open"?"coral":"green")+'">'+r.status+'</span></div>';
   }).join("") : '<p class="qc-note">No scam reports yet.</p>';
 

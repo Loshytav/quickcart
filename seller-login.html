@@ -52,8 +52,11 @@ function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTime
 waitForClient(function(){
   var client = window.qc.client;
 
+  var nextPage = new URLSearchParams(location.search).get("next") || "seller-dashboard.html";
+  if (!/^[a-zA-Z0-9_-]+\.html$/.test(nextPage)) nextPage = "seller-dashboard.html"; // guard against open-redirect
+
   document.getElementById("googleBtn").addEventListener("click", async function(){
-    await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname.replace("seller-login.html","seller-dashboard.html") } });
+    await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname.replace("seller-login.html", nextPage) } });
   });
 
   document.getElementById("loginForm").addEventListener("submit", async function(e){
@@ -66,20 +69,20 @@ waitForClient(function(){
     var loginEmail = idRaw;
     // If it's a username (not an email, not a phone), look up the seller's email first.
     if (!idRaw.includes("@") && !/^\+?[0-9]{7,15}$/.test(idRaw)) {
-      var { data: seller } = await client.from("qc_sellers").select("email, phone").eq("username", idRaw).maybeSingle();
-      if (!seller) { msg.textContent = "No seller found with that username."; return; }
+      var { data: seller } = await client.from("qc_accounts").select("email, phone").eq("username", idRaw).maybeSingle();
+      if (!seller) { msg.textContent = "No account found with that username."; return; }
       loginEmail = seller.email;
       if (!loginEmail && seller.phone) {
         var { error } = await client.auth.signInWithPassword({ phone: seller.phone, password: password });
         if (error) { msg.textContent = error.message; return; }
-        location.href = "seller-dashboard.html"; return;
+        location.href = nextPage; return;
       }
     }
 
     var authFn = /^\+?[0-9]{7,15}$/.test(idRaw) ? { phone: idRaw } : { email: loginEmail };
     var { error } = await client.auth.signInWithPassword(Object.assign({ password: password }, authFn));
     if (error) { msg.textContent = error.message; return; }
-    location.href = "seller-dashboard.html";
+    location.href = nextPage;
   });
 });
 </script>

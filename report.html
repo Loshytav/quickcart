@@ -28,7 +28,13 @@
 </div></section>
 
 <section class="qc-sec">
-  <form class="report-box" id="reportForm">
+  <div class="report-box" id="loginGate" style="display:none">
+    <h3 style="margin-bottom:10px">Log in to file a report</h3>
+    <p class="qc-note" style="margin-bottom:16px">To stop fake or spam reports, you need a QuickCart account to report a business. It only takes a minute.</p>
+    <a class="qc-btn primary" id="loginGateLink" href="seller-login.html?next=report.html">Log in or sign up</a>
+  </div>
+
+  <form class="report-box" id="reportForm" style="display:none">
     <div class="qc-field"><label for="storeName">Store or seller name</label><input class="qc-input" id="storeName" required></div>
     <div class="qc-field"><label for="reason">What happened? *</label>
       <select class="qc-select" id="reason" required>
@@ -41,7 +47,6 @@
       </select>
     </div>
     <div class="qc-field"><label for="details">Details</label><textarea class="qc-textarea" id="details" placeholder="What happened, when, and any evidence you have"></textarea></div>
-    <div class="qc-field"><label for="reporterName">Your name (optional)</label><input class="qc-input" id="reporterName"></div>
     <div class="qc-field"><label for="reporterContact">Your phone or email (optional, in case we need to follow up)</label><input class="qc-input" id="reporterContact"></div>
     <button class="qc-btn coral" type="submit" style="width:100%;justify-content:center">Submit report</button>
     <p class="qc-note" id="formMsg" style="margin-top:10px"></p>
@@ -60,20 +65,36 @@
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 
-waitForClient(function(){
+waitForClient(async function(){
+  var client = window.qc.client;
   var params = new URLSearchParams(location.search);
   var prefillName = params.get("name");
   var prefillStore = params.get("store");
+
+  var { data: { user } } = await client.auth.getUser();
+  if (!user) {
+    document.getElementById("loginGate").style.display = "block";
+    return;
+  }
+
+  var { data: account } = await client.from("qc_accounts").select("id,name,email,phone").eq("id", user.id).maybeSingle();
+  if (!account) {
+    await client.from("qc_accounts").insert({ id: user.id, name: (user.user_metadata||{}).full_name || "QuickCart user", surname: "", email: user.email, is_seller: false });
+  }
+
+  document.getElementById("reportForm").style.display = "block";
   if (prefillName) document.getElementById("storeName").value = prefillName;
+  if (account && (account.phone || account.email)) {
+    document.getElementById("reporterContact").value = account.phone || account.email;
+  }
 
   document.getElementById("reportForm").addEventListener("submit", async function(e){
     e.preventDefault();
-    var client = window.qc.client;
     var msg = document.getElementById("formMsg");
     msg.textContent = "Submitting…";
     var { error } = await client.from("qc_reports").insert({
       store_id: prefillStore || null,
-      reporter_name: document.getElementById("reporterName").value.trim() || null,
+      reporter_id: user.id,
       reporter_contact: document.getElementById("reporterContact").value.trim() || null,
       reason: document.getElementById("reason").value,
       details: (document.getElementById("storeName").value.trim() ? "Store/seller: "+document.getElementById("storeName").value.trim()+"\n\n" : "") + document.getElementById("details").value.trim()
