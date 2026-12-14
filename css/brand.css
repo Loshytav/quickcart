@@ -29,13 +29,23 @@ img{max-width:100%}
 .qc-nav a{color:#C7CEDD;text-decoration:none;font-weight:600;font-size:14.5px;padding:7px 2px;border-bottom:2px solid transparent}
 .qc-nav a:hover,.qc-nav a.active{color:var(--paper);border-color:var(--amber)}
 .qc-actions{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.qc-btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border-radius:99px;padding:9px 18px;font-weight:700;font-size:14.5px;border:2px solid transparent;transition:transform .12s,box-shadow .12s}
+.qc-btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border-radius:99px;padding:9px 18px;font-weight:700;font-size:14.5px;border:2px solid transparent;transition:transform .12s,box-shadow .12s;white-space:nowrap}
 .qc-btn.primary{background:linear-gradient(90deg,var(--green),var(--greenDeep));color:#06281a;box-shadow:0 4px 0 var(--greenDeep)}
 .qc-btn.primary:hover{transform:translateY(-1px)}
 .qc-btn.ghost{background:transparent;color:var(--paper);border-color:#2A3350}
 .qc-btn.ghost:hover{border-color:var(--amber);color:var(--amber)}
 .qc-btn.coral{background:linear-gradient(90deg,var(--coral),#ff8a6e);color:#2a0e06}
 .qc-cart-count{background:rgba(255,255,255,.18);border-radius:99px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px}
+
+/* Hamburger toggle — hidden on desktop, shown only under the mobile breakpoint below */
+.qc-burger{display:none;appearance:none;background:transparent;border:2px solid #2A3350;border-radius:10px;width:42px;height:38px;padding:0;margin-left:auto;cursor:pointer;position:relative;flex:none}
+.qc-burger span,.qc-burger span::before,.qc-burger span::after{content:"";position:absolute;left:9px;right:9px;height:2px;background:var(--paper);border-radius:2px;transition:transform .15s,opacity .15s}
+.qc-burger span{top:50%;transform:translateY(-1px)}
+.qc-burger span::before{top:-9px}
+.qc-burger span::after{top:9px}
+.qc-burger.on span{background:transparent}
+.qc-burger.on span::before{transform:translateY(9px) rotate(45deg)}
+.qc-burger.on span::after{transform:translateY(-9px) rotate(-45deg)}
 
 /* ---------- Footer ---------- */
 .qc-foot{background:var(--navy);color:#C7CEDD;margin-top:60px}
@@ -47,6 +57,49 @@ img{max-width:100%}
 .qc-foot-brand img{width:30px;height:30px;border-radius:8px}
 .qc-foot p.tag{max-width:36ch;color:#8d97af;font-size:14.5px;margin:0}
 .qc-foot-bottom{border-top:1px solid #222b45;text-align:center;padding:18px;font-size:13.5px;color:#6b7591}
+
+/* =====================================================================
+   Mobile layout — phones & small tablets (≤ 840px)
+   The header becomes a slim bar + slide-down menu; the footer collapses
+   to a single readable column; section/type/spacing scale down so
+   nothing feels cramped or oversized on a small screen.
+   ===================================================================== */
+@media (max-width:840px){
+  .qc-top-in{padding:10px 14px;gap:10px}
+  .qc-burger{display:inline-block}
+
+  /* Nav + actions become a slide-down panel, collapsed by default */
+  .qc-nav,.qc-actions{
+    flex-basis:100%;margin-left:0;
+    display:grid;grid-template-columns:1fr;gap:2px;
+    max-height:0;overflow:hidden;opacity:0;
+    transition:max-height .22s ease,opacity .18s ease;
+  }
+  .qc-top.menu-open .qc-nav,.qc-top.menu-open .qc-actions{max-height:600px;opacity:1}
+  .qc-nav{order:3;padding-top:8px;border-top:1px solid #222b45;margin-top:8px}
+  .qc-nav a{padding:11px 4px;font-size:15.5px;border-bottom:1px solid #1c2338}
+  .qc-actions{order:4;padding-bottom:6px}
+  .qc-actions .qc-btn{justify-content:center;width:100%;padding:12px 16px}
+
+  /* Footer: one clean column, no cramped 4-up grid */
+  .qc-foot-in{grid-template-columns:1fr;gap:26px;padding:36px 20px 28px;text-align:left}
+  .qc-foot p.tag{max-width:none}
+
+  /* Section rhythm + type scale down a notch so phones don't feel like
+     a zoomed-out desktop page */
+  .qc-sec{padding:34px 16px}
+  .qc-section-title h2{font-size:clamp(24px,7vw,32px)}
+  .qc-callout{padding:26px 20px;border-radius:16px}
+  .qc-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .qc-form{max-width:none}
+
+  body{font-size:16px}
+}
+
+@media (max-width:420px){
+  .qc-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .qc-btn{padding:9px 14px;font-size:14px}
+}
 
 /* ---------- Shared bits ---------- */
 .qc-sec{max-width:1180px;margin:0 auto;padding:56px 16px}

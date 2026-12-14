@@ -12,6 +12,7 @@
     '<header class="qc-top"><div class="qc-top-in">' +
     '<a class="qc-brand" href="index.html"><img src="img/logo-mark.png" alt="">' +
     '<span class="q">Quick</span><span class="c">Cart</span></a>' +
+    '<button class="qc-burger" id="qc-burger" type="button" aria-label="Menu" aria-expanded="false"><span></span></button>' +
     '<nav class="qc-nav" aria-label="Main">' +
     nav("categories.html", "Categories") +
     nav("stores.html", "Stores") +
@@ -55,6 +56,34 @@
     if (f) f.outerHTML = footer;
     var y = document.getElementById("qc-year");
     if (y) y.textContent = new Date().getFullYear();
+
+    // Mobile hamburger: toggles the slide-down nav/actions panel (see brand.css
+    // @media max-width:840px). No-op visually above that breakpoint.
+    var burger = document.getElementById("qc-burger");
+    var topBar = document.querySelector(".qc-top");
+    if (burger && topBar) {
+      burger.addEventListener("click", function () {
+        var isOpen = topBar.classList.toggle("menu-open");
+        burger.classList.toggle("on", isOpen);
+        burger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+      // Close the menu after tapping a link inside it, and if the viewport
+      // is resized past the mobile breakpoint while it's open.
+      topBar.addEventListener("click", function (e) {
+        if (e.target.closest("a") && topBar.classList.contains("menu-open")) {
+          topBar.classList.remove("menu-open");
+          burger.classList.remove("on");
+          burger.setAttribute("aria-expanded", "false");
+        }
+      });
+      window.addEventListener("resize", function () {
+        if (window.innerWidth > 840 && topBar.classList.contains("menu-open")) {
+          topBar.classList.remove("menu-open");
+          burger.classList.remove("on");
+          burger.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
 
     // Load the support-chat bubble site-wide (skips itself if already present, e.g. on admin.html).
     if (!document.getElementById("qc-support-bubble") && !window.qcNoSupportWidget) {
