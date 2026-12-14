@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aroma Spices Bulawayo</title>
+<title>QuickCart Byo — Bulawayo Online Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
@@ -36,9 +36,9 @@ img{max-width:100%}
 </style>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="#top">Aroma Spices</a>
+    <a class="brand" href="#top">QuickCart <span style="color:var(--chilli)">Byo</span></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#instock">In stock</a><a href="#recipes">Recipes</a><a href="#range">Full range</a><a href="#how">How to order</a>
+      <a href="#instock">Spices</a><a href="#soon">More categories</a><a href="#recipes">Recipes</a><a href="#range">Full range</a><a href="#how">How to order</a>
     </nav>
     <button class="cartbtn" id="openCart" type="button">Your order <b id="cartCount">0</b></button>
   </div>
@@ -65,8 +65,8 @@ img{max-width:100%}
 <section class="hero" id="top">
   <div class="hero-in">
     <div>
-      <h1>Scented.<span>Delicious.</span></h1>
-      <p>Braai, chicken, fish, chips and everyday spices at R10 a sachet. Pick a spice, get the recipes, and we deliver inside Bulawayo CBD.</p>
+      <h1>Everything.<span>Delivered.</span></h1>
+      <p>QuickCart Byo is Bulawayo’s online shop for groceries, spices, accessories and gadgets. We are starting with our full spice range at R10 a sachet, with more categories on the way — all delivered inside Bulawayo CBD.</p>
       <div class="cta">
         <a class="btn" href="#instock">Shop what is in stock</a>
         <a class="btn alt" href="#recipes">Find a recipe</a>
@@ -77,7 +77,7 @@ img{max-width:100%}
       <ul>
         <li>Delivery inside the CBD</li>
         <li>Send your order on WhatsApp, we confirm stock and delivery time</li>
-        <li>R10 a sachet, 26 spices to choose from</li>
+        <li>Spices live now &middot; groceries, accessories and gadgets coming soon</li>
       </ul>
     </aside>
   </div>
@@ -113,10 +113,31 @@ img{max-width:100%}
 </style>
 <section class="sec" id="instock">
   <div class="sec-h">
-    <h2>In stock now</h2>
+    <h2>Spices — in stock now</h2>
     <span class="tag stock">Ready for delivery</span>
   </div>
   <div class="grid" id="stockGrid"></div>
+</section>
+
+<style>
+.soon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.soon-card{background:#fff;border:2.5px dashed var(--ink);border-radius:14px;padding:20px 18px;display:flex;flex-direction:column;gap:8px;opacity:.9}
+.soon-card .ic{font-size:30px;line-height:1}
+.soon-card h3{font-size:20px;text-transform:uppercase}
+.soon-card p{margin:0;color:var(--muted);font-size:14.5px}
+.soon-card .tag{align-self:flex-start;background:var(--ink);color:var(--turmeric);margin-top:4px}
+</style>
+<section class="sec" id="soon">
+  <div class="sec-h">
+    <h2>More categories</h2>
+    <span class="tag ask">Coming soon</span>
+  </div>
+  <p class="note">QuickCart Byo is growing into a one-stop online shop. Spices are live today; these categories are next. Tell us what you want to see first using the form below and we will prioritise stocking it.</p>
+  <div class="soon-grid">
+    <div class="soon-card"><span class="ic">🛒</span><h3>Groceries</h3><p>Everyday pantry staples, oils, rice, sugar and household basics.</p><span class="tag">Coming soon</span></div>
+    <div class="soon-card"><span class="ic">🎧</span><h3>Accessories</h3><p>Phone cases, chargers, bags, jewellery and everyday accessories.</p><span class="tag">Coming soon</span></div>
+    <div class="soon-card"><span class="ic">🔌</span><h3>Gadgets</h3><p>Small electronics, phone and home gadgets, and useful tech.</p><span class="tag">Coming soon</span></div>
+  </div>
 </section>
 
 <style>
@@ -133,7 +154,7 @@ img{max-width:100%}
 .note{max-width:62ch;color:var(--muted);margin:0 0 24px}
 </style>
 <section class="sec" id="recipes">
-  <div class="sec-h"><h2>Cook with Aroma</h2><span class="tag ask" id="rCount"></span></div>
+  <div class="sec-h"><h2>Cook with QuickCart</h2><span class="tag ask" id="rCount"></span></div>
   <p class="note">Every spice comes with recipes. Tap one to see the ingredients and steps, and add the spice to your order.</p>
   <div class="chips" id="rChips" role="group" aria-label="Recipe type"></div>
   <div class="rgrid" id="rGrid"></div>
@@ -142,7 +163,7 @@ img{max-width:100%}
 
 <section class="sec" id="range">
   <div class="sec-h"><h2>The full range</h2><span class="tag ask">Not on the shelf, we source it</span></div>
-  <p class="note">These blends are part of the Aroma Spices range. Add what you want to your order and we confirm the wait time on WhatsApp. Your requests also tell us what to stock next.</p>
+  <p class="note">These blends are part of the QuickCart Byo spice range. Add what you want to your order and we confirm the wait time on WhatsApp. Your requests also tell us what to stock next.</p>
   <div id="rangeWrap"></div>
 </section>
 
@@ -161,7 +182,7 @@ img{max-width:100%}
   <div class="more-in">
     <div>
       <h2>Need something else?</h2>
-      <p>We are starting with spices, but we can source other products too. Tell us what you are looking for and we will get back to you.</p>
+      <p>QuickCart Byo is becoming a one-stop shop for groceries, accessories and gadgets, not just spices. Tell us what you are looking for and we will get back to you.</p>
     </div>
     <div class="ask-form">
       <label for="wish" style="font-weight:700">What are you looking for?</label>
@@ -184,14 +205,14 @@ footer p{margin:4px 0 0;color:var(--muted)}
 <section class="sec" id="how">
   <div class="sec-h"><h2>How ordering works</h2></div>
   <ol class="steps">
-    <li><h3>Pick your spices</h3><p>Add sachets to your order from the in-stock shelf or the full range.</p></li>
+    <li><h3>Pick your spices</h3><p>Add spices to your order from the in-stock shelf or the full range. More categories are coming soon.</p></li>
     <li><h3>Send it on WhatsApp</h3><p>Enter your name and CBD address. Your order opens in WhatsApp ready to send.</p></li>
     <li><h3>We confirm and deliver</h3><p>We confirm stock and a delivery time. Delivery is inside Bulawayo CBD only.</p></li>
   </ol>
 </section>
 <footer>
-  <div><b>Aroma Spices</b><p>Online shop based in Bulawayo.<br>Delivery within Bulawayo CBD only.</p></div>
-  <div><b>Contact</b><p>WhatsApp: <span id="waText"></span><br>Facebook page coming soon</p></div>
+  <div><b>QuickCart Byo</b><p>Online shop based in Bulawayo — groceries, spices, accessories and gadgets.<br>Delivery within Bulawayo CBD only.</p></div>
+  <div><b>Contact</b><p>WhatsApp: <span id="waText"></span><br>Facebook: QuickCart Byo</p></div>
 </footer>
 
 <style>
@@ -285,9 +306,9 @@ var PRICE = 10;                      // rand (R) per sachet
 /* ===== Shop ===== */
 var BY = {}, cart = {};
 PRODUCTS.forEach(function(p){BY[p.id]=p;p.stock=!!p.stock});
-try{var saved=JSON.parse(localStorage.getItem("aroma-cart")||"{}");Object.keys(saved).forEach(function(k){if(BY[k]&&saved[k]>0)cart[k]=saved[k]})}catch(e){}
+try{var saved=JSON.parse(localStorage.getItem("quickcart-byo-cart")||"{}");Object.keys(saved).forEach(function(k){if(BY[k]&&saved[k]>0)cart[k]=saved[k]})}catch(e){}
 function $(id){return document.getElementById(id)}
-function save(){try{localStorage.setItem("aroma-cart",JSON.stringify(cart))}catch(e){}}
+function save(){try{localStorage.setItem("quickcart-byo-cart",JSON.stringify(cart))}catch(e){}}
 function waLink(t){return "https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(t)}
 
 $("stockGrid").innerHTML=PRODUCTS.filter(function(p){return p.stock}).map(function(p){
@@ -318,7 +339,7 @@ function renderRecipes(){
 /* Product sheet */
 function openProduct(id,rec){
   var p=BY[id],rs=RECIPES[id]||[];
-  $("sheet").innerHTML='<div class="pics">'+p.imgs.map(function(s){return '<img src="'+s+'" alt="'+p.name+'">'}).join("")+'</div><div class="info"><h2>'+p.name+'</h2><div class="badges"><span class="badge y">'+p.size+'</span><span class="badge y">R'+PRICE+' a sachet</span><span class="badge '+(p.stock?'g':'')+'">'+(p.stock?'In stock':'On request')+'</span></div><p>'+p.desc+'</p><p class="good"><b>Good for:</b> '+p.uses+'</p><div class="acts"><button class="add" type="button" data-add="'+p.id+'">'+(p.stock?"Add to order":"Request")+'</button><a class="wa" target="_blank" rel="noopener" href="'+waLink("Hi Aroma Spices, I have a question about "+p.name+" ("+p.size+").")+'">Ask on WhatsApp</a></div><h3>Recipes</h3>'+rs.map(function(r,i){
+  $("sheet").innerHTML='<div class="pics">'+p.imgs.map(function(s){return '<img src="'+s+'" alt="'+p.name+'">'}).join("")+'</div><div class="info"><h2>'+p.name+'</h2><div class="badges"><span class="badge y">'+p.size+'</span><span class="badge y">R'+PRICE+' a sachet</span><span class="badge '+(p.stock?'g':'')+'">'+(p.stock?'In stock':'On request')+'</span></div><p>'+p.desc+'</p><p class="good"><b>Good for:</b> '+p.uses+'</p><div class="acts"><button class="add" type="button" data-add="'+p.id+'">'+(p.stock?"Add to order":"Request")+'</button><a class="wa" target="_blank" rel="noopener" href="'+waLink("Hi QuickCart Byo, I have a question about "+p.name+" ("+p.size+").")+'">Ask on WhatsApp</a></div><h3>Recipes</h3>'+rs.map(function(r,i){
     return '<details class="rec"'+(i===rec?' open':'')+'><summary><span>'+r[0]+'<small>'+r[1]+'</small></span></summary><div class="rec-b"><h4>Ingredients</h4><ul>'+r[2].split(";").map(function(s){return '<li>'+s.trim()+'</li>'}).join("")+'</ul><h4>Method</h4><ol>'+r[3].split("|").map(function(s){return '<li>'+s.trim()+'</li>'}).join("")+'</ol></div></details>';
   }).join("")+'</div>';
   $("modal").classList.add("on");$("modal").scrollTop=0;
@@ -339,7 +360,7 @@ function render(){
 function message(){
   var st=[],rq=[],tot=0;
   Object.keys(cart).forEach(function(k){var c=BY[k],l="- "+cart[k]+" x "+c.name+" ("+c.size+")";tot+=PRICE*cart[k];(c.stock?st:rq).push(l)});
-  var m="Hi Aroma Spices, I would like to order.\n";
+  var m="Hi QuickCart Byo, I would like to order.\n";
   if(st.length)m+="\nIn stock:\n"+st.join("\n")+"\n";
   if(rq.length)m+="\nOn request:\n"+rq.join("\n")+"\n";
   m+="\nEstimated total: R"+tot+"\n";
@@ -372,7 +393,7 @@ $("modal").addEventListener("click",function(e){if(e.target===$("modal"))closeMo
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){openCart(false);closeModal()}});
 ["cName","cPhone","cAddr","cNote","cCbd"].forEach(function(id){$(id).addEventListener("input",link);$(id).addEventListener("change",link)});
 $("waText").textContent=WA_DISPLAY;
-function wish(){$("wishLink").href=waLink("Hi Aroma Spices, I am looking for: "+($("wish").value.trim()||"(tell us what you need)"))}
+function wish(){$("wishLink").href=waLink("Hi QuickCart Byo, I am looking for: "+($("wish").value.trim()||"(tell us what you need)"))}
 $("wish").addEventListener("input",wish);wish();
 renderRecipes();render();
 </script>
