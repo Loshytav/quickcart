@@ -11,19 +11,20 @@
 <link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Plan: painted market-stall signage. Turmeric yellow + ink black, chilli red for action, coriander green for stock.
-   Layout: sign-board hero, photo cards on a shelf grid, recipe browser, product sheet with recipes. */
-:root{--turmeric:#F5B301;--ink:#1B1410;--chilli:#C8261B;--leaf:#1F6B43;--paper:#FBF7EC;--line:#E4DAC3;--muted:#5E5446;
---display:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;--body:"Figtree",system-ui,sans-serif;color-scheme:light}
+/* QuickCart brand system: navy ink, go-green for stock/action, coral + amber as accents.
+   Layout unchanged from the original build — sign-board hero, photo card shelf, recipe browser, product sheet. */
+:root{--go:#1EDB7A;--goPale:#D9FBE8;--ink:#0B1120;--ink2:#141B2E;--coral:#FF6A4D;--goDeep:#0FA85C;--amber:#FFB347;--paper:#F7F8F4;--line:#D8DCD1;--muted:#5B6472;
+--turmeric:var(--goPale);--chilli:var(--coral);--leaf:var(--goDeep);
+--display:"Space Grotesk","Arial Narrow",Arial,sans-serif;--body:"Inter",system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--body)}
-h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.01em}
 button{font:inherit;cursor:pointer}
 img{max-width:100%}
-:focus-visible{outline:3px solid var(--chilli);outline-offset:2px}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -222,7 +223,7 @@ footer p{margin:4px 0 0;color:var(--muted)}
 </footer>
 
 <style>
-.scrim{position:fixed;inset:0;background:rgba(27,20,16,.55);z-index:30;display:none}
+.scrim{position:fixed;inset:0;background:rgba(11,17,32,.55);z-index:30;display:none}
 .scrim.on{display:block}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--paper);z-index:31;border-left:4px solid var(--ink);transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column}
 .drawer.on{transform:none}
@@ -268,9 +269,9 @@ footer p{margin:4px 0 0;color:var(--muted)}
 </aside>
 
 <style>
-.modal{position:fixed;inset:0;z-index:40;background:rgba(27,20,16,.8);display:none;overflow:auto;padding:24px 12px}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(11,17,32,.8);display:none;overflow:auto;padding:24px 12px}
 .modal.on{display:block}
-.sheet{position:relative;max-width:900px;margin:0 auto;background:var(--paper);border:3px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:8px 8px 0 var(--turmeric)}
+.sheet{position:relative;max-width:900px;margin:0 auto;background:var(--paper);border:3px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:8px 8px 0 var(--go)}
 .sheet .x{position:absolute;top:10px;right:10px;z-index:2;background:var(--turmeric);color:var(--ink);border:2px solid var(--ink)}
 .sheet-in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
 .pics{background:#222;display:grid;gap:8px;align-content:start;padding:8px}
