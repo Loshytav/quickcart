@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed — QuickCart</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.feed-wrap{max-width:620px;margin:0 auto;padding:30px 16px}
+.composer{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:18px;margin-bottom:24px}
+.composer textarea{width:100%;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;font:inherit;min-height:70px;resize:vertical}
+.composer .row{display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.composer select,.composer input[type=text]{border:2px solid var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px}
+.post-card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:18px;margin-bottom:18px}
+.post-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.post-avatar{width:40px;height:40px;border-radius:50%;background:var(--greenPale);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--greenDeep)}
+.post-head b{display:block;font-size:14.5px}
+.post-head span{font-size:12.5px;color:var(--muted)}
+.post-content{font-size:15.5px;margin:0 0 10px;white-space:pre-wrap}
+.post-content img{width:100%;border-radius:12px;margin:8px 0}
+.post-link{display:inline-flex;gap:8px;align-items:center;background:var(--greenPale);border-radius:10px;padding:8px 12px;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:700;margin-bottom:10px}
+.post-actions{display:flex;gap:16px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.post-actions button{background:none;border:0;font-weight:700;color:var(--muted);display:flex;gap:6px;align-items:center;font-size:14px}
+.post-actions button.liked{color:var(--coral)}
+.comments{margin-top:12px;display:none}
+.comments.on{display:block}
+.comment-row{display:flex;gap:8px;margin-bottom:8px;font-size:14px}
+.comment-row b{font-weight:700}
+.comment-form{display:flex;gap:8px;margin-top:8px}
+.comment-form input{flex:1;border:2px solid var(--line);border-radius:99px;padding:7px 14px;font:inherit;font-size:13.5px}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<section style="background:var(--navy);color:var(--paper);padding:34px 16px">
+  <div style="max-width:1180px;margin:0 auto"><h1 style="font-size:clamp(24px,4vw,34px);text-transform:uppercase;font-family:var(--display)">QuickCart Feed</h1>
+  <p style="color:#C7CEDD;margin-top:6px">Sellers share what's new. Ask questions, show love.</p></div>
+</section>
+
+<div class="feed-wrap">
+  <div class="composer" id="composer" style="display:none">
+    <textarea id="postContent" placeholder="What's new in your store? Share an update, a new product, or anything else…"></textarea>
+    <div class="row">
+      <select id="postStore"><option value="">Not linked to a store</option></select>
+      <input type="text" id="postImage" placeholder="Image URL (optional)">
+      <button class="qc-btn primary" id="postBtn" type="button" style="margin-left:auto">Post</button>
+    </div>
+  </div>
+  <p class="qc-note" id="loginPrompt" style="display:none">Want to post? <a href="seller-login.html" style="color:var(--greenDeep);font-weight:700">Log in</a> first.</p>
+
+  <div id="postList"><p class="qc-note">Loading feed…</p></div>
+</div>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+function initials(name){ return (name||"?").trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join("").toUpperCase(); }
+function timeAgo(iso){
+  var d = Math.round((Date.now() - new Date(iso).getTime())/1000);
+  if (d<60) return "just now";
+  if (d<3600) return Math.floor(d/60)+"m ago";
+  if (d<86400) return Math.floor(d/3600)+"h ago";
+  return Math.floor(d/86400)+"d ago";
+}
+
+var client, me, myAccounts = {}, myStores = [];
+
+async function loadFeed(){
+  var { data: posts } = await client.from("qc_posts").select("*").order("created_at",{ascending:false}).limit(50);
+  posts = posts || [];
+  var authorIds = Array.from(new Set(posts.map(function(p){return p.author_id})));
+  var storeIds = Array.from(new Set(posts.map(function(p){return p.store_id}).filter(Boolean)));
+
+  var authors = {}, stores = {};
+  if (authorIds.length) { var { data: a } = await client.from("qc_accounts").select("id,name,surname").in("id",authorIds); (a||[]).forEach(function(x){authors[x.id]=x.name+" "+(x.surname||"")}); }
+  if (storeIds.length) { var { data: s } = await client.from("qc_stores").select("id,name,slug").in("id",storeIds); (s||[]).forEach(function(x){stores[x.id]=x}); }
+
+  var myLikes = {};
+  if (me) {
+    var { data: likes } = await client.from("qc_post_likes").select("post_id").eq("account_id", me.id);
+    (likes||[]).forEach(function(l){ myLikes[l.post_id]=true; });
+  }
+
+  document.getElementById("postList").innerHTML = posts.length ? posts.map(function(p){
+    var store = stores[p.store_id];
+    return '<article class="post-card" data-post="'+p.id+'">'
+      +'<div class="post-head"><div class="post-avatar">'+initials(authors[p.author_id])+'</div>'
+      +'<div><b>'+(authors[p.author_id]||"QuickCart seller")+'</b><span>'+timeAgo(p.created_at)+'</span></div></div>'
+      +'<p class="post-content">'+p.content.replace(/</g,"&lt;")+'</p>'
+      +(p.image_url?'<img src="'+p.image_url+'" alt="">':'')
+      +(store?'<a class="post-link" href="store.html?slug='+store.slug+'">🏪 '+store.name+'</a><br>':'')
+      +'<div class="post-actions">'
+      +'<button class="like-btn '+(myLikes[p.id]?"liked":"")+'" data-post="'+p.id+'">❤ <span class="like-count">'+p.like_count+'</span></button>'
+      +'<button class="comment-toggle" data-post="'+p.id+'">💬 <span>'+p.comment_count+'</span></button>'
+      +'</div>'
+      +'<div class="comments" id="comments-'+p.id+'"></div>'
+      +'</article>';
+  }).join("") : '<p class="qc-note">No posts yet. Sellers can be the first to share something.</p>';
+
+  bindFeedEvents();
+}
+
+function bindFeedEvents(){
+  document.querySelectorAll(".like-btn").forEach(function(btn){
+    btn.onclick = async function(){
+      if (!me) { alert("Log in to like posts."); return; }
+      var postId = btn.dataset.post;
+      var liked = btn.classList.contains("liked");
+      if (liked) { await client.from("qc_post_likes").delete().eq("post_id",postId).eq("account_id",me.id); }
+      else { await client.from("qc_post_likes").insert({ post_id: postId, account_id: me.id }); }
+      btn.classList.toggle("liked");
+      var span = btn.querySelector(".like-count");
+      span.textContent = Math.max(0, +span.textContent + (liked?-1:1));
+    };
+  });
+  document.querySelectorAll(".comment-toggle").forEach(function(btn){
+    btn.onclick = async function(){
+      var postId = btn.dataset.post;
+      var box = document.getElementById("comments-"+postId);
+      box.classList.toggle("on");
+      if (box.classList.contains("on") && !box.dataset.loaded) {
+        box.dataset.loaded = "1";
+        var { data: comments } = await client.from("qc_post_comments").select("*").eq("post_id",postId).order("created_at");
+        var ids = Array.from(new Set((comments||[]).map(function(c){return c.author_id})));
+        var names = {};
+        if (ids.length) { var { data: accs } = await client.from("qc_accounts").select("id,name").in("id",ids); (accs||[]).forEach(function(a){names[a.id]=a.name}); }
+        box.innerHTML = (comments||[]).map(function(c){
+          return '<div class="comment-row"><b>'+(names[c.author_id]||"User")+':</b> '+c.content.replace(/</g,"&lt;")+'</div>';
+        }).join("") + (me ? '<form class="comment-form" data-post="'+postId+'"><input placeholder="Write a comment…" required><button class="qc-btn ghost" style="padding:6px 14px;font-size:13px" type="submit">Send</button></form>' : '<p class="qc-note" style="font-size:13px">Log in to comment.</p>');
+        var form = box.querySelector("form");
+        if (form) form.addEventListener("submit", async function(e){
+          e.preventDefault();
+          var input = form.querySelector("input");
+          var text = input.value.trim(); if (!text) return;
+          input.value = "";
+          await client.from("qc_post_comments").insert({ post_id: postId, author_id: me.id, content: text });
+          box.dataset.loaded = "";
+          box.innerHTML = "";
+          btn.querySelector("span").textContent = +btn.querySelector("span").textContent + 1;
+          box.classList.add("on");
+          btn.click(); btn.click();
+        });
+      }
+    };
+  });
+}
+
+waitForClient(async function(){
+  client = window.qc.client;
+  var { data: { user } } = await client.auth.getUser();
+  me = user || null;
+
+  if (me) {
+    document.getElementById("composer").style.display = "block";
+    var { data: stores } = await client.from("qc_stores").select("id,name").eq("seller_id", me.id);
+    myStores = stores || [];
+    document.getElementById("postStore").innerHTML = '<option value="">Not linked to a store</option>' + myStores.map(function(s){return '<option value="'+s.id+'">'+s.name+'</option>'}).join("");
+
+    document.getElementById("postBtn").addEventListener("click", async function(){
+      var content = document.getElementById("postContent").value.trim();
+      if (!content) return;
+      var { data: existing } = await client.from("qc_accounts").select("id").eq("id", me.id).maybeSingle();
+      if (!existing) await client.from("qc_accounts").insert({ id: me.id, name: (me.user_metadata||{}).full_name || "QuickCart user", surname: "", email: me.email, is_seller: false });
+      await client.from("qc_posts").insert({
+        author_id: me.id,
+        store_id: document.getElementById("postStore").value || null,
+        content: content,
+        image_url: document.getElementById("postImage").value.trim() || null
+      });
+      document.getElementById("postContent").value = "";
+      document.getElementById("postImage").value = "";
+      loadFeed();
+    });
+  } else {
+    document.getElementById("loginPrompt").style.display = "block";
+  }
+
+  loadFeed();
+});
+</script>
+</body>
+</html>

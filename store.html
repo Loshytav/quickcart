@@ -52,6 +52,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
+<script src="js/track.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function waLink(num, text){ return "https://wa.me/"+num+"?text="+encodeURIComponent(text); }
@@ -73,6 +74,8 @@ waitForClient(async function(){
   if(store.cover_url) document.getElementById("storeCover").innerHTML = '<img src="'+store.cover_url+'" alt="">';
   if(store.logo_url) document.getElementById("storeLogo").innerHTML = '<img src="'+store.logo_url+'" alt="">';
 
+  if (window.qcTrack) window.qcTrack("store_view", { storeId: store.id });
+
   var { data: products } = await client.from("qc_products").select("*").eq("store_id", store.id).order("created_at",{ascending:false});
   products = products || [];
   document.getElementById("prodGrid").innerHTML = products.length ? products.map(function(p){
@@ -85,8 +88,22 @@ waitForClient(async function(){
       +'<div class="prod-body"><h3>'+p.name+'</h3>'+stockTag
       +'<p>'+(p.description||"")+'</p>'
       +'<div class="prod-meta"><span class="prod-price">'+(p.price!=null ? p.currency+' '+p.price : 'Ask price')+'</span>'
-      +'<a class="qc-wa-btn" target="_blank" rel="noopener" href="'+wa+'">💬 WhatsApp</a></div></div></article>';
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button class="qc-btn ghost msg-btn" data-store="'+store.id+'" data-seller="'+store.seller_id+'" data-product="'+p.id+'" style="padding:10px 14px">💌 Message</button>'
+      +'<a class="qc-wa-btn" target="_blank" rel="noopener" data-store="'+store.id+'" data-product="'+p.id+'" data-wa="1" href="'+wa+'">💬 WhatsApp</a>'
+      +'</div></div></div></article>';
   }).join("") : '<p class="qc-note">This store hasn\'t added any products yet.</p>';
+
+  document.getElementById("prodGrid").addEventListener("click", function(e){
+    var wa = e.target.closest("[data-wa]");
+    if (wa) { window.qcTrack && window.qcTrack("whatsapp_click", { storeId: wa.dataset.store, productId: wa.dataset.product }); return; }
+    var msgBtn = e.target.closest(".msg-btn");
+    if (msgBtn) {
+      e.preventDefault();
+      if (!msgBtn.dataset.seller || msgBtn.dataset.seller === "null") { alert("This store hasn't claimed a seller account yet — use WhatsApp instead."); return; }
+      location.href = "messages.html?seller=" + msgBtn.dataset.seller + "&store=" + msgBtn.dataset.store + "&product=" + msgBtn.dataset.product;
+    }
+  });
 });
 </script>
 </body>

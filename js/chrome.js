@@ -15,11 +15,13 @@
     '<nav class="qc-nav" aria-label="Main">' +
     nav("categories.html", "Categories") +
     nav("stores.html", "Stores") +
+    nav("feed.html", "Feed") +
     nav("about.html", "About") +
     nav("donate.html", "Donate") +
     nav("report.html", "Report a scam") +
     "</nav>" +
     '<div class="qc-actions">' +
+    '<a class="qc-btn ghost" href="messages.html">💬 Messages</a>' +
     '<a class="qc-btn ghost" href="seller-login.html">Seller login</a>' +
     '<a class="qc-btn primary" href="seller-register.html">Sell on QuickCart</a>' +
     "</div></div></header>";

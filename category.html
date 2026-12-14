@@ -42,6 +42,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
+<script src="js/track.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function waLink(num, text){ return "https://wa.me/"+num+"?text="+encodeURIComponent(text); }
@@ -76,8 +77,13 @@ waitForClient(async function(){
       +(store.slug ? '<a class="store-tag" href="store.html?slug='+store.slug+'">'+store.name+'</a>' : '')
       +'<p>'+(p.description||"")+'</p>'
       +'<div class="prod-meta"><span class="prod-price">'+(p.price!=null ? p.currency+' '+p.price : 'Ask price')+'</span>'
-      +'<a class="qc-wa-btn" target="_blank" rel="noopener" href="'+wa+'">💬 WhatsApp</a></div></div></article>';
+      +'<a class="qc-wa-btn" target="_blank" rel="noopener" data-store="'+(p.store_id||"")+'" data-product="'+p.id+'" data-wa="1" href="'+wa+'">💬 WhatsApp</a></div></div></article>';
   }).join("") : '<p class="qc-note">No listings in this category yet.</p>';
+
+  document.getElementById("prodGrid").addEventListener("click", function(e){
+    var wa = e.target.closest("[data-wa]");
+    if (wa) window.qcTrack && window.qcTrack("whatsapp_click", { storeId: wa.dataset.store, productId: wa.dataset.product });
+  });
 });
 </script>
 </body>
