@@ -74,3 +74,8 @@ img{max-width:100%}
 /* Whatsapp CTA button used across product cards and modals */
 .qc-wa-btn{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#06281a;border:2px solid var(--ink);border-radius:10px;padding:10px 18px;font-weight:800;box-shadow:3px 3px 0 var(--ink);text-decoration:none;transition:transform .12s,box-shadow .12s}
 .qc-wa-btn:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+
+/* Ad slot placeholder — empty and invisible until js/ads.js has a publisher ID configured */
+.qc-ad-slot{max-width:1180px;margin:0 auto;padding:0 16px}
+.qc-ad-slot:empty{display:none}
+.qc-ad-slot ins.adsbygoogle{margin:0 auto}

@@ -39,6 +39,8 @@
     '<a href="about.html">About us</a>' +
     '<a href="donate.html">Support QuickCart</a>' +
     '<a href="report.html">Report a scam</a>' +
+    '<a href="privacy.html">Privacy Policy</a>' +
+    '<a href="terms.html">Terms of Service</a>' +
     '<a href="admin.html" id="qc-admin-link" style="display:none">Admin</a></div>' +
     '<div><h4>Leona\'s Kitchen</h4>' +
     '<a href="store.html?slug=leonas-kitchen">Visit the spice shop</a>' +
@@ -58,6 +60,13 @@
       var supportScript = document.createElement("script");
       supportScript.src = "js/support.js";
       document.body.appendChild(supportScript);
+    }
+
+    // Load the ads config/loader site-wide. It no-ops until a publisher ID is set in js/ads.js.
+    if (!window.qcNoAds) {
+      var adsScript = document.createElement("script");
+      adsScript.src = "js/ads.js";
+      document.body.appendChild(adsScript);
     }
 
     // Reveal the Admin footer link only for recognized admin accounts, and swap the

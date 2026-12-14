@@ -90,9 +90,10 @@ async function loadFeed(){
     (likes||[]).forEach(function(l){ myLikes[l.post_id]=true; });
   }
 
-  document.getElementById("postList").innerHTML = posts.length ? posts.map(function(p){
+  document.getElementById("postList").innerHTML = posts.length ? posts.map(function(p, i){
     var store = stores[p.store_id];
-    return '<article class="post-card" data-post="'+p.id+'">'
+    var adBreak = (i > 0 && i % 4 === 0) ? '<div class="qc-ad-slot" data-ad-slot="" data-ad-format="fluid" style="margin:0 0 18px"></div>' : '';
+    return adBreak + '<article class="post-card" data-post="'+p.id+'">'
       +'<div class="post-head"><div class="post-avatar">'+initials(authors[p.author_id])+'</div>'
       +'<div><b>'+(authors[p.author_id]||"QuickCart seller")+'</b><span>'+timeAgo(p.created_at)+'</span></div></div>'
       +'<p class="post-content">'+p.content.replace(/</g,"&lt;")+'</p>'
@@ -107,6 +108,7 @@ async function loadFeed(){
   }).join("") : '<p class="qc-note">No posts yet. Sellers can be the first to share something.</p>';
 
   bindFeedEvents();
+  if (window.qcActivateAdSlots) window.qcActivateAdSlots();
 }
 
 function bindFeedEvents(){
