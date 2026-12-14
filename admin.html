@@ -61,7 +61,7 @@ function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTime
 // review of reports (which are insert-only for the public) needs the Supabase service role in
 // a real backend — this page is a lightweight owner view, not a full moderation console.
 var ADMIN_WHATSAPP = "263"; // placeholder prefix guard; real gate is admin username below
-var ADMIN_USERNAMES = ["lotuence","admin"];
+var ADMIN_USERNAMES = ["lotuence","admin","loshy"];
 
 waitForClient(async function(){
   var client = window.qc.client;
