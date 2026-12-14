@@ -22,10 +22,38 @@
 .admin-row .meta b{display:block}
 .admin-row .meta span{color:var(--muted);font-size:13.5px}
 .gate{max-width:420px;margin:60px auto;text-align:center}
-@media(max-width:800px){.stat-row{grid-template-columns:1fr 1fr}}
+.dash-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.dash-tab{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:8px 18px;font-weight:700;font-size:14.5px;cursor:pointer}
+.dash-tab.on{background:var(--ink);color:var(--paper)}
+.dash-panel{display:none}
+.dash-panel.on{display:block}
+.sup-cols{display:grid;grid-template-columns:320px 1fr;gap:20px}
+.sup-tabs{display:flex;gap:8px;margin-bottom:12px}
+.sup-tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.sup-tabs button.on{background:var(--greenPale);border-color:var(--greenDeep)}
+.ticket-item{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.ticket-item.on{background:var(--greenPale)}
+.ticket-item b{display:block;font-size:14px}
+.ticket-item span{font-size:12.5px;color:var(--muted)}
+.ticket-pill{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-top:4px}
+.ticket-pill.pending{background:#FFF2D9;color:#A15C00}
+.ticket-pill.answered{background:#D9FBE8;color:#0FA85C}
+.ticket-pill.resolved,.ticket-pill.closed{background:#E7E9EF;color:#555}
+.thread-box{border:2px solid var(--ink);border-radius:16px;background:#fff;display:flex;flex-direction:column;height:60vh}
+.thread-head{padding:14px 18px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center}
+.thread-body{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:75%;padding:10px 14px;border-radius:14px;font-size:14.5px}
+.bubble.mine{align-self:flex-end;background:var(--greenDeep);color:#fff}
+.bubble.theirs{align-self:flex-start;background:#eef1f6}
+.thread-foot{display:flex;gap:8px;padding:12px 14px;border-top:2px solid var(--ink)}
+.thread-foot input{flex:1;border:2px solid var(--ink);border-radius:99px;padding:10px 16px;font:inherit}
+.thread-foot button{background:var(--greenDeep);color:#fff;border:0;border-radius:99px;padding:10px 20px;font-weight:700}
+.resolve-btn{border:2px solid var(--coral);color:var(--coral);background:#fff;border-radius:8px;padding:6px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
+@media(max-width:800px){.stat-row{grid-template-columns:1fr 1fr}.sup-cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<script>window.qcNoSupportWidget = true;</script>
 
 <div id="qc-header"></div>
 
@@ -45,8 +73,37 @@
     <div class="stat-box"><b id="statReports">—</b><span>Open reports</span></div>
   </div>
 
-  <div class="qc-section-title"><h2>Scam reports</h2></div>
-  <div id="reportList"></div>
+  <div class="dash-tabs">
+    <button class="dash-tab on" data-tab="reports">Scam reports</button>
+    <button class="dash-tab" data-tab="support">Support messages</button>
+  </div>
+
+  <div class="dash-panel on" id="panel-reports">
+    <div class="qc-section-title"><h2>Scam reports</h2></div>
+    <div id="reportList"></div>
+  </div>
+
+  <div class="dash-panel" id="panel-support">
+    <div class="qc-section-title"><h2>Support messages</h2></div>
+    <div class="sup-cols">
+      <div>
+        <div class="sup-tabs">
+          <button class="on" data-status="pending">Pending (<span id="countPending">0</span>)</button>
+          <button data-status="ended">Ended</button>
+        </div>
+        <div id="ticketList"></div>
+      </div>
+      <div class="thread-box">
+        <div class="thread-head"><span id="threadTitle">Select a message</span>
+          <button class="resolve-btn" id="resolveBtn" style="display:none">Mark resolved</button></div>
+        <div class="thread-body" id="threadBody"><div class="qc-note" style="padding:20px;text-align:center">Pick a message on the left.</div></div>
+        <form class="thread-foot" id="replyForm" style="display:none">
+          <input id="replyInput" placeholder="Type your reply…" autocomplete="off" required>
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
 </section>
 </div>
 
@@ -56,40 +113,120 @@
 <script src="js/chrome.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+function escapeHtml(s){ return (s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function timeAgo(iso){
+  var d = Math.round((Date.now() - new Date(iso).getTime())/1000);
+  if (d<60) return "just now";
+  if (d<3600) return Math.floor(d/60)+"m ago";
+  if (d<86400) return Math.floor(d/3600)+"h ago";
+  return Math.floor(d/86400)+"d ago";
+}
 
-// Admin is restricted to this one seller account's WhatsApp number (Lotuence), since full admin
-// review of reports (which are insert-only for the public) needs the Supabase service role in
-// a real backend — this page is a lightweight owner view, not a full moderation console.
-var ADMIN_WHATSAPP = "263"; // placeholder prefix guard; real gate is admin username below
 var ADMIN_USERNAMES = ["lotuence","admin","loshy"];
+var client, me, activeTicket = null, ticketStatusTab = "pending", allNames = {};
+
+function switchTab(tab){
+  document.querySelectorAll(".dash-tab").forEach(function(t){t.classList.toggle("on", t.dataset.tab===tab)});
+  document.querySelectorAll(".dash-panel").forEach(function(p){p.classList.toggle("on", p.id==="panel-"+tab)});
+  if (tab==="support") loadTickets();
+}
+
+async function loadTickets(){
+  var { data: tickets } = await client.from("qc_support_tickets").select("*").order("last_message_at",{ascending:false});
+  tickets = tickets || [];
+  var pending = tickets.filter(function(t){return t.status==="pending" || t.status==="answered"});
+  var ended = tickets.filter(function(t){return t.status==="resolved" || t.status==="closed"});
+  document.getElementById("countPending").textContent = pending.length;
+
+  var ids = Array.from(new Set(tickets.map(function(t){return t.account_id})));
+  if (ids.length) {
+    var { data: accs } = await client.from("qc_accounts").select("id,name,surname,username").in("id",ids);
+    (accs||[]).forEach(function(a){ allNames[a.id] = (a.name+" "+(a.surname||"")).trim() || a.username || "User"; });
+  }
+
+  var list = ticketStatusTab === "pending" ? pending : ended;
+  document.getElementById("ticketList").innerHTML = list.length ? list.map(function(t){
+    return '<div class="ticket-item'+(activeTicket===t.id?" on":"")+'" data-id="'+t.id+'">'
+      +'<b>'+escapeHtml(t.subject)+'</b><span>'+(allNames[t.account_id]||"User")+' · '+timeAgo(t.last_message_at)+'</span>'
+      +'<span class="ticket-pill '+t.status+'">'+t.status+'</span></div>';
+  }).join("") : '<p class="qc-note" style="padding:10px">Nothing here.</p>';
+
+  document.querySelectorAll(".ticket-item").forEach(function(el){
+    el.addEventListener("click", function(){ openTicket(el.dataset.id, tickets); });
+  });
+}
+
+async function openTicket(id, tickets){
+  activeTicket = id;
+  var t = tickets.find(function(x){return x.id===id});
+  document.getElementById("threadTitle").textContent = (allNames[t.account_id]||"User") + " — " + t.subject;
+  document.getElementById("replyForm").style.display = "flex";
+  var resolveBtn = document.getElementById("resolveBtn");
+  resolveBtn.style.display = (t.status==="resolved"||t.status==="closed") ? "none" : "inline-block";
+  resolveBtn.onclick = async function(){
+    await client.from("qc_support_tickets").update({status:"resolved"}).eq("id", id);
+    loadTickets();
+  };
+
+  var { data: msgs } = await client.from("qc_support_messages").select("*").eq("ticket_id", id).order("created_at");
+  document.getElementById("threadBody").innerHTML = (msgs||[]).map(function(m){
+    return '<div class="bubble '+(m.is_admin?"mine":"theirs")+'">'+escapeHtml(m.content)+'</div>';
+  }).join("") || '<p class="qc-note">No messages yet.</p>';
+  document.getElementById("threadBody").scrollTop = 999999;
+
+  document.getElementById("ticketList").querySelectorAll(".ticket-item").forEach(function(el){
+    el.classList.toggle("on", el.dataset.id===id);
+  });
+}
 
 waitForClient(async function(){
-  var client = window.qc.client;
+  client = window.qc.client;
   var { data: { user } } = await client.auth.getUser();
   if (!user) return;
+  me = user;
 
-  var { data: seller } = await client.from("qc_sellers").select("*").eq("id", user.id).maybeSingle();
+  var { data: seller } = await client.from("qc_accounts").select("*").eq("id", user.id).maybeSingle();
   if (!seller || ADMIN_USERNAMES.indexOf((seller.username||"").toLowerCase()) === -1) return;
 
   document.getElementById("gateWrap").style.display = "none";
   document.getElementById("adminWrap").style.display = "block";
 
-  var { count: sellerCount } = await client.from("qc_sellers").select("*",{count:"exact",head:true});
+  var { count: sellerCount } = await client.from("qc_accounts").select("*",{count:"exact",head:true});
   var { count: storeCount } = await client.from("qc_stores").select("*",{count:"exact",head:true});
   var { count: productCount } = await client.from("qc_products").select("*",{count:"exact",head:true});
   document.getElementById("statSellers").textContent = sellerCount || 0;
   document.getElementById("statStores").textContent = storeCount || 0;
   document.getElementById("statProducts").textContent = productCount || 0;
 
-  // Note: qc_reports has no public SELECT policy (admin-only by design), so this read
-  // only succeeds once a service-role-backed admin API exists. For now it will show empty.
   var { data: reports } = await client.from("qc_reports").select("*").order("created_at",{ascending:false});
   reports = reports || [];
   document.getElementById("statReports").textContent = reports.filter(function(r){return r.status==="open"}).length;
   document.getElementById("reportList").innerHTML = reports.length ? reports.map(function(r){
     return '<div class="admin-row"><div class="meta"><b>'+(r.reason||"Report")+'</b><span>'+(r.details||"")+'</span></div>'
       +'<span class="qc-pill '+(r.status==="open"?"coral":"green")+'">'+r.status+'</span></div>';
-  }).join("") : '<p class="qc-note">No reports to show here yet (reports require admin API access to read).</p>';
+  }).join("") : '<p class="qc-note">No scam reports yet.</p>';
+
+  document.querySelectorAll(".dash-tab").forEach(function(t){ t.addEventListener("click", function(){ switchTab(t.dataset.tab); }); });
+  document.querySelectorAll(".sup-tabs button").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".sup-tabs button").forEach(function(x){x.classList.remove("on")});
+      b.classList.add("on");
+      ticketStatusTab = b.dataset.status;
+      loadTickets();
+    });
+  });
+
+  document.getElementById("replyForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var input = document.getElementById("replyInput");
+    var text = input.value.trim();
+    if (!text || !activeTicket) return;
+    input.value = "";
+    await client.from("qc_support_messages").insert({ ticket_id: activeTicket, sender_id: me.id, is_admin: true, content: text });
+    var { data: tickets } = await client.from("qc_support_tickets").select("*");
+    openTicket(activeTicket, tickets);
+    loadTickets();
+  });
 });
 </script>
 </body>

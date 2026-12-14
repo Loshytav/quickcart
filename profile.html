@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My profile — QuickCart</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.profile-wrap{max-width:640px;margin:0 auto;padding:36px 16px}
+.profile-card{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:26px 24px;margin-bottom:22px}
+.profile-top{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.avatar{width:66px;height:66px;border-radius:50%;background:var(--greenPale);color:var(--greenDeep);display:flex;
+  align-items:center;justify-content:center;font-weight:800;font-size:24px;font-family:var(--display);flex:none}
+.profile-top h2{font-size:22px;text-transform:uppercase}
+.profile-top span{color:var(--muted);font-size:13.5px}
+.switch-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.switch-opt{border:2px solid var(--ink);border-radius:14px;padding:18px;text-align:center;text-decoration:none;color:var(--ink)}
+.switch-opt.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.switch-opt b{display:block;font-family:var(--display);font-size:16px;margin-bottom:4px}
+.switch-opt span{font-size:12.5px;opacity:.8}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<section style="background:var(--navy);color:var(--paper);padding:34px 16px">
+  <div style="max-width:1180px;margin:0 auto"><h1 style="font-size:clamp(24px,4vw,34px);text-transform:uppercase;font-family:var(--display)">My profile</h1></div>
+</section>
+
+<div class="profile-wrap">
+  <div class="profile-card">
+    <div class="profile-top">
+      <div class="avatar" id="avatarInitials">?</div>
+      <div><h2 id="profName">Loading…</h2><span id="profMeta"></span></div>
+    </div>
+
+    <p class="qc-note" style="margin:14px 0 6px">Switch how you use QuickCart:</p>
+    <div class="switch-row">
+      <a class="switch-opt" id="buyerOpt" href="buyer-dashboard.html"><b>🛍 Buyer</b><span>Message sellers, follow the feed, track your orders by chat</span></a>
+      <a class="switch-opt" id="sellerOpt" href="seller-dashboard.html"><b>🏪 Seller</b><span>Manage your store, products, and analytics</span></a>
+    </div>
+  </div>
+
+  <div class="profile-card">
+    <h3 style="margin-bottom:14px">Edit profile</h3>
+    <form id="profileForm">
+      <div class="row2">
+        <div class="qc-field"><label>First name</label><input class="qc-input" id="fName" required></div>
+        <div class="qc-field"><label>Surname</label><input class="qc-input" id="fSurname"></div>
+      </div>
+      <div class="qc-field"><label>Email</label><input class="qc-input" id="fEmail" type="email" disabled></div>
+      <div class="qc-field"><label>Phone</label><input class="qc-input" id="fPhone"></div>
+      <div class="qc-field"><label>WhatsApp Business number <span class="qc-note" style="display:inline">(sellers only)</span></label><input class="qc-input" id="fWhatsapp" placeholder="263..."></div>
+      <div class="qc-field"><label>Location</label><input class="qc-input" id="fLocation"></div>
+      <button class="qc-btn primary" type="submit">Save changes</button>
+      <p class="qc-note" id="profileMsg" style="margin-top:10px"></p>
+    </form>
+  </div>
+</div>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+function initials(name){ return (name||"?").trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join("").toUpperCase(); }
+
+var client, user, account;
+
+waitForClient(async function(){
+  client = window.qc.client;
+  var { data: { user: u } } = await client.auth.getUser();
+  if (!u) { location.href = "seller-login.html?next=profile.html"; return; }
+  user = u;
+
+  var { data: acc } = await client.from("qc_accounts").select("*").eq("id", user.id).maybeSingle();
+  if (!acc) {
+    var meta = user.user_metadata || {};
+    var insertPayload = { id: user.id, name: meta.full_name || "QuickCart user", surname: "", email: user.email, is_seller: false };
+    var { data: created } = await client.from("qc_accounts").insert(insertPayload).select().single();
+    acc = created;
+  }
+  account = acc;
+
+  document.getElementById("profName").textContent = (account.name + " " + (account.surname||"")).trim();
+  document.getElementById("avatarInitials").textContent = initials(account.name + " " + (account.surname||""));
+  document.getElementById("profMeta").textContent = (account.username ? "@" + account.username + " · " : "") + (account.email || "");
+
+  document.getElementById("fName").value = account.name || "";
+  document.getElementById("fSurname").value = account.surname || "";
+  document.getElementById("fEmail").value = account.email || "";
+  document.getElementById("fPhone").value = account.phone || "";
+  document.getElementById("fWhatsapp").value = account.whatsapp_number || "";
+  document.getElementById("fLocation").value = account.location || "";
+
+  var { count: storeCount } = await client.from("qc_stores").select("*",{count:"exact",head:true}).eq("seller_id", user.id);
+  var path = location.pathname.split("/").pop();
+  if (storeCount > 0) {
+    document.getElementById("sellerOpt").classList.add("active");
+  } else {
+    document.getElementById("sellerOpt").href = "seller-register.html";
+    document.getElementById("sellerOpt").querySelector("span").textContent = "Set up a store to start selling";
+  }
+  document.getElementById("buyerOpt").classList.toggle("active", storeCount === 0);
+
+  document.getElementById("profileForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var msg = document.getElementById("profileMsg");
+    var { error } = await client.from("qc_accounts").update({
+      name: document.getElementById("fName").value.trim(),
+      surname: document.getElementById("fSurname").value.trim(),
+      phone: document.getElementById("fPhone").value.trim() || null,
+      whatsapp_number: document.getElementById("fWhatsapp").value.trim().replace(/[^0-9]/g,"") || null,
+      location: document.getElementById("fLocation").value.trim() || null
+    }).eq("id", user.id);
+    msg.textContent = error ? error.message : "Saved!";
+    if (!error) {
+      document.getElementById("profName").textContent = document.getElementById("fName").value + " " + document.getElementById("fSurname").value;
+      document.getElementById("avatarInitials").textContent = initials(document.getElementById("fName").value + " " + document.getElementById("fSurname").value);
+    }
+  });
+});
+</script>
+</body>
+</html>

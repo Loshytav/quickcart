@@ -22,8 +22,8 @@
     "</nav>" +
     '<div class="qc-actions">' +
     '<a class="qc-btn ghost" href="messages.html">💬 Messages</a>' +
-    '<a class="qc-btn ghost" href="seller-login.html">Seller login</a>' +
-    '<a class="qc-btn primary" href="seller-register.html">Sell on QuickCart</a>' +
+    '<a class="qc-btn ghost" href="seller-login.html" id="qc-login-link">Seller login</a>' +
+    '<a class="qc-btn primary" href="seller-register.html" id="qc-cta-link">Sell on QuickCart</a>' +
     "</div></div></header>";
 
   var footer =
@@ -53,16 +53,26 @@
     var y = document.getElementById("qc-year");
     if (y) y.textContent = new Date().getFullYear();
 
-    // Reveal the Admin footer link only for recognized admin accounts.
+    // Load the support-chat bubble site-wide (skips itself if already present, e.g. on admin.html).
+    if (!document.getElementById("qc-support-bubble") && !window.qcNoSupportWidget) {
+      var supportScript = document.createElement("script");
+      supportScript.src = "js/support.js";
+      document.body.appendChild(supportScript);
+    }
+
+    // Reveal the Admin footer link only for recognized admin accounts, and swap the
+    // header's "Seller login" button for "My profile" once someone is signed in.
     var adminLink = document.getElementById("qc-admin-link");
-    if (adminLink && window.qc && window.qc.client) {
+    var loginLink = document.getElementById("qc-login-link");
+    if (window.qc && window.qc.client) {
       var ADMIN_USERNAMES = ["lotuence", "admin", "loshy"];
       (function wait(cb){ if (window.qc.client) cb(); else setTimeout(function(){wait(cb)}, 80); })(async function(){
         try {
           var { data: { user } } = await window.qc.client.auth.getUser();
           if (!user) return;
+          if (loginLink) { loginLink.textContent = "My profile"; loginLink.href = "profile.html"; }
           var { data: seller } = await window.qc.client.from("qc_accounts").select("username").eq("id", user.id).maybeSingle();
-          if (seller && ADMIN_USERNAMES.indexOf((seller.username || "").toLowerCase()) !== -1) {
+          if (adminLink && seller && ADMIN_USERNAMES.indexOf((seller.username || "").toLowerCase()) !== -1) {
             adminLink.style.display = "";
           }
         } catch (e) {}

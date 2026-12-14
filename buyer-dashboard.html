@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My QuickCart — Buyer dashboard</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.dash-hero{background:var(--navy);color:var(--paper);padding:34px 16px}
+.dash-hero-in{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.dash-hero h1{font-size:clamp(24px,4vw,34px);text-transform:uppercase}
+.dash-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.dash-tab{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:8px 18px;font-weight:700;font-size:14.5px;cursor:pointer}
+.dash-tab.on{background:var(--ink);color:var(--paper)}
+.dash-panel{display:none}
+.dash-panel.on{display:block}
+.conv-row,.post-row,.report-row{display:flex;gap:14px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.conv-row .meta,.post-row .meta,.report-row .meta{flex:1}
+.conv-row .meta b,.post-row .meta b{display:block}
+.conv-row .meta span,.post-row .meta span,.report-row .meta span{color:var(--muted);font-size:13.5px}
+.switch-card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px 22px;margin-bottom:26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.switch-card p{margin:0;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<section class="dash-hero"><div class="dash-hero-in">
+  <h1 id="welcomeMsg">My QuickCart</h1>
+  <div style="display:flex;gap:10px">
+    <a class="qc-btn ghost" href="profile.html">My profile</a>
+    <button class="qc-btn ghost" id="logoutBtn" type="button">Log out</button>
+  </div>
+</div></section>
+
+<section class="qc-sec">
+  <div class="switch-card" id="sellerSwitchCard" style="display:none">
+    <div><b>You also have a seller account.</b><p>Manage your store, products and sales analytics.</p></div>
+    <a class="qc-btn primary" href="seller-dashboard.html">Go to seller dashboard</a>
+  </div>
+  <div class="switch-card" id="becomeSellerCard" style="display:none">
+    <div><b>Want to sell on QuickCart?</b><p>Set up a store in a couple of minutes.</p></div>
+    <a class="qc-btn primary" href="seller-register.html">Become a seller</a>
+  </div>
+
+  <div class="dash-tabs">
+    <button class="dash-tab on" data-tab="conversations">My conversations</button>
+    <button class="dash-tab" data-tab="posts">My feed activity</button>
+    <button class="dash-tab" data-tab="reports">My scam reports</button>
+  </div>
+
+  <div class="dash-panel on" id="panel-conversations">
+    <div class="qc-section-title"><h2>My conversations</h2></div>
+    <div id="convList"></div>
+  </div>
+
+  <div class="dash-panel" id="panel-posts">
+    <div class="qc-section-title"><h2>My feed posts</h2></div>
+    <div id="postList"></div>
+  </div>
+
+  <div class="dash-panel" id="panel-reports">
+    <div class="qc-section-title"><h2>Scam reports I've filed</h2></div>
+    <div id="reportList"></div>
+  </div>
+</section>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+function timeAgo(iso){
+  var d = Math.round((Date.now() - new Date(iso).getTime())/1000);
+  if (d<60) return "just now";
+  if (d<3600) return Math.floor(d/60)+"m ago";
+  if (d<86400) return Math.floor(d/3600)+"h ago";
+  return Math.floor(d/86400)+"d ago";
+}
+
+var client, user;
+
+function switchTab(tab){
+  document.querySelectorAll(".dash-tab").forEach(function(t){t.classList.toggle("on", t.dataset.tab===tab)});
+  document.querySelectorAll(".dash-panel").forEach(function(p){p.classList.toggle("on", p.id==="panel-"+tab)});
+}
+
+waitForClient(async function(){
+  client = window.qc.client;
+  var { data: { user: u } } = await client.auth.getUser();
+  if (!u) { location.href = "seller-login.html?next=buyer-dashboard.html"; return; }
+  user = u;
+
+  var { data: account } = await client.from("qc_accounts").select("*").eq("id", user.id).maybeSingle();
+  if (!account) {
+    await client.from("qc_accounts").insert({ id: user.id, name: (user.user_metadata||{}).full_name || "QuickCart user", surname: "", email: user.email, is_seller: false });
+  }
+  document.getElementById("welcomeMsg").textContent = "Welcome, " + ((account && account.name) || "there");
+
+  var { count: storeCount } = await client.from("qc_stores").select("*",{count:"exact",head:true}).eq("seller_id", user.id);
+  if (storeCount > 0) document.getElementById("sellerSwitchCard").style.display = "flex";
+  else document.getElementById("becomeSellerCard").style.display = "flex";
+
+  // Conversations (as buyer)
+  var { data: convs } = await client.from("qc_conversations").select("*, qc_stores(name,slug)").eq("buyer_id", user.id).order("last_message_at",{ascending:false});
+  convs = convs || [];
+  document.getElementById("convList").innerHTML = convs.length ? convs.map(function(c){
+    var store = c.qc_stores || {};
+    return '<div class="conv-row"><div class="meta"><b>'+(store.name||"Seller")+'</b><span>'+(c.last_message||"New conversation")+' · '+timeAgo(c.last_message_at)+'</span></div>'
+      +'<a class="qc-btn ghost" href="messages.html">Open</a></div>';
+  }).join("") : '<p class="qc-note">No conversations yet. Message a seller from any store page.</p>';
+
+  // My feed posts
+  var { data: posts } = await client.from("qc_posts").select("*").eq("author_id", user.id).order("created_at",{ascending:false});
+  posts = posts || [];
+  document.getElementById("postList").innerHTML = posts.length ? posts.map(function(p){
+    return '<div class="post-row"><div class="meta"><b>'+p.content.slice(0,60)+(p.content.length>60?"…":"")+'</b><span>'+p.like_count+' likes · '+p.comment_count+' comments · '+timeAgo(p.created_at)+'</span></div>'
+      +'<a class="qc-btn ghost" href="feed.html">View</a></div>';
+  }).join("") : '<p class="qc-note">You haven\'t posted on the feed yet.</p>';
+
+  // Reports filed (reports table has no reporter_id FK to accounts in current schema — scoped by contact match is not reliable, so show a note)
+  document.getElementById("reportList").innerHTML = '<p class="qc-note">Scam reports are anonymous by default and aren\'t linked to your account. If you need to follow up on one you filed, use the Support button.</p>';
+
+  document.querySelectorAll(".dash-tab").forEach(function(t){ t.addEventListener("click", function(){ switchTab(t.dataset.tab); }); });
+  document.getElementById("logoutBtn").addEventListener("click", async function(){ await client.auth.signOut(); location.href = "index.html"; });
+});
+</script>
+</body>
+</html>
