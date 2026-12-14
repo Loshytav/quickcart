@@ -1,0 +1,52 @@
+{
+  "name": "QuickCart — Zimbabwe's Marketplace",
+  "short_name": "QuickCart",
+  "description": "Find local businesses nearby and WhatsApp them direct. Zimbabwe's marketplace for spices, groceries, fashion, repairs and more.",
+  "start_url": "/quickcart/index.html",
+  "scope": "/quickcart/",
+  "id": "/quickcart/index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0f1a",
+  "theme_color": "#0a0f1a",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["shopping", "business"],
+  "shortcuts": [
+    {
+      "name": "Browse categories",
+      "url": "/quickcart/categories.html",
+      "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Report a scam",
+      "url": "/quickcart/report.html",
+      "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

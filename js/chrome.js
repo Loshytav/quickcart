@@ -24,6 +24,7 @@
     '<a class="qc-btn ghost" href="messages.html">💬 Messages</a>' +
     '<a class="qc-btn ghost" href="seller-login.html" id="qc-login-link">Seller login</a>' +
     '<a class="qc-btn primary" href="seller-register.html" id="qc-cta-link">Sell on QuickCart</a>' +
+    '<button class="qc-btn ghost" id="qc-install-btn" style="display:none" type="button">📲 Install app</button>' +
     "</div></div></header>";
 
   var footer =
@@ -87,5 +88,70 @@
         } catch (e) {}
       });
     }
+
+    // --- PWA: service worker + install prompt (Chrome/Edge/Android + iOS Safari) ---
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/quickcart/sw.js").catch(function () {});
+    }
+
+    var installBtn = document.getElementById("qc-install-btn");
+    var deferredInstallPrompt = null;
+
+    // Chrome/Edge/Android: browser fires this when install criteria are met (manifest +
+    // service worker + HTTPS). We intercept it so we can show our own button instead of
+    // waiting for the browser's address-bar icon.
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.style.display = "";
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener("click", async function () {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.style.display = "none";
+      });
+    }
+
+    window.addEventListener("appinstalled", function () {
+      if (installBtn) installBtn.style.display = "none";
+      deferredInstallPrompt = null;
+    });
+
+    // iOS Safari has no beforeinstallprompt — show a one-time dismissible banner
+    // explaining the manual Share > Add to Home Screen steps instead.
+    (function iosInstallBanner() {
+      var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      var isStandalone = window.navigator.standalone === true ||
+        window.matchMedia("(display-mode: standalone)").matches;
+      var dismissed = false;
+      try { dismissed = localStorage.getItem("qc_ios_install_dismissed") === "1"; } catch (e) {}
+      if (!isIos || isStandalone || dismissed) return;
+
+      var banner = document.createElement("div");
+      banner.id = "qc-ios-install-banner";
+      banner.style.cssText =
+        "position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;background:#0f1726;" +
+        "border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;" +
+        "color:#eef2f7;font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:center;" +
+        "box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:inherit";
+      banner.innerHTML =
+        '<img src="img/icon-192.png" alt="" style="width:36px;height:36px;border-radius:9px;flex:none">' +
+        '<div style="flex:1">Install QuickCart: tap <strong>Share</strong> ' +
+        '<span aria-hidden="true">⬆️</span>, then <strong>Add to Home Screen</strong>.</div>' +
+        '<button type="button" id="qc-ios-install-dismiss" aria-label="Dismiss" ' +
+        'style="background:none;border:none;color:#9aa6b2;font-size:18px;line-height:1;cursor:pointer;flex:none">✕</button>';
+      document.body.appendChild(banner);
+      var dismissBtn = document.getElementById("qc-ios-install-dismiss");
+      if (dismissBtn) {
+        dismissBtn.addEventListener("click", function () {
+          banner.remove();
+          try { localStorage.setItem("qc_ios_install_dismissed", "1"); } catch (e) {}
+        });
+      }
+    })();
   });
 })();
