@@ -39,7 +39,7 @@
     '<a href="about.html">About us</a>' +
     '<a href="donate.html">Support QuickCart</a>' +
     '<a href="report.html">Report a scam</a>' +
-    '<a href="admin.html">Admin</a></div>' +
+    '<a href="admin.html" id="qc-admin-link" style="display:none">Admin</a></div>' +
     '<div><h4>Leona\'s Kitchen</h4>' +
     '<a href="store.html?slug=leonas-kitchen">Visit the spice shop</a>' +
     '<p class="tag">QuickCart\'s founding store — Bulawayo CBD spice delivery.</p></div>' +
@@ -52,5 +52,21 @@
     if (f) f.outerHTML = footer;
     var y = document.getElementById("qc-year");
     if (y) y.textContent = new Date().getFullYear();
+
+    // Reveal the Admin footer link only for recognized admin accounts.
+    var adminLink = document.getElementById("qc-admin-link");
+    if (adminLink && window.qc && window.qc.client) {
+      var ADMIN_USERNAMES = ["lotuence", "admin", "loshy"];
+      (function wait(cb){ if (window.qc.client) cb(); else setTimeout(function(){wait(cb)}, 80); })(async function(){
+        try {
+          var { data: { user } } = await window.qc.client.auth.getUser();
+          if (!user) return;
+          var { data: seller } = await window.qc.client.from("qc_accounts").select("username").eq("id", user.id).maybeSingle();
+          if (seller && ADMIN_USERNAMES.indexOf((seller.username || "").toLowerCase()) !== -1) {
+            adminLink.style.display = "";
+          }
+        } catch (e) {}
+      });
+    }
   });
 })();
