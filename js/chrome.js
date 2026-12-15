@@ -19,7 +19,6 @@
     nav("stores.html", "Stores") +
     nav("feed.html", "Feed") +
     nav("about.html", "About") +
-    nav("report.html", "Report a scam") +
     "</nav>" +
     '<div class="qc-actions" id="qc-actions">' +
     '<a class="qc-btn ghost" href="messages.html" id="qc-messages-link" style="display:none">💬 Messages</a>' +
@@ -44,7 +43,6 @@
     '<div><h4>QuickCart</h4>' +
     '<a href="about.html">About us</a>' +
     '<a href="donate.html">Support QuickCart</a>' +
-    '<a href="report.html">Report a scam</a>' +
     '<a href="privacy.html">Privacy Policy</a>' +
     '<a href="terms.html">Terms of Service</a>' +
     '<a href="admin.html" id="qc-admin-link" style="display:none">Admin</a></div>' +

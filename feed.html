@@ -34,6 +34,11 @@
 .post-actions{display:flex;gap:16px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 .post-actions button{background:none;border:0;font-weight:700;color:var(--muted);display:flex;gap:6px;align-items:center;font-size:14px}
 .post-actions button.liked{color:var(--coral)}
+.post-menu-btn:hover{color:var(--text)}
+.post-menu-dropdown{position:absolute;right:0;top:100%;background:var(--surface);border:1px solid var(--border-soft);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);min-width:170px;z-index:5;overflow:hidden}
+.post-menu-dropdown button{display:block;width:100%;text-align:left;padding:10px 14px;background:none;border:0;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer}
+.post-menu-dropdown button:hover{background:var(--surface-sunken)}
+.post-menu-dropdown button.danger{color:var(--coral)}
 .post-card.highlight{outline:2px solid var(--greenDeep);outline-offset:2px}
 .comments{margin-top:12px;display:none}
 .comments.on{display:block}
@@ -78,6 +83,7 @@
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
 <script src="js/upload.js"></script>
+<script src="js/report.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function initials(name){ return (name||"?").trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join("").toUpperCase(); }
@@ -90,6 +96,7 @@ function timeAgo(iso){
 }
 
 var client, me, myAccounts = {}, myStores = [];
+document.addEventListener("click", function(){ document.querySelectorAll(".post-menu-dropdown").forEach(function(d){ d.remove(); }); });
 
 async function loadFeed(){
   var { data: posts } = await client.from("qc_posts").select("*").order("created_at",{ascending:false}).limit(50);
@@ -111,8 +118,12 @@ async function loadFeed(){
     var store = stores[p.store_id];
     var adBreak = (i > 0 && i % 4 === 0) ? '<div class="qc-ad-slot" data-ad-slot="" data-ad-format="fluid" style="margin:0 0 18px"></div>' : '';
     return adBreak + '<article class="post-card" data-post="'+p.id+'">'
-      +'<a href="public-profile.html?id='+p.author_id+'" style="text-decoration:none;color:inherit"><div class="post-head"><div class="post-avatar">'+initials(authors[p.author_id])+'</div>'
+      +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">'
+      +'<a href="public-profile.html?id='+p.author_id+'" style="text-decoration:none;color:inherit;flex:1"><div class="post-head"><div class="post-avatar">'+initials(authors[p.author_id])+'</div>'
       +'<div><b>'+(authors[p.author_id]||"QuickCart seller")+'</b><span>'+timeAgo(p.created_at)+'</span></div></div></a>'
+      +'<div class="post-menu-wrap" style="position:relative">'
+      +'<button type="button" class="post-menu-btn" data-post="'+p.id+'" data-author="'+p.author_id+'" aria-label="Post options" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px">⋯</button>'
+      +'</div></div>'
       +'<p class="post-content">'+p.content.replace(/</g,"&lt;")+'</p>'
       +(p.media_type==="image"&&p.image_url?'<img src="'+p.image_url+'" alt="">':'')
       +(p.media_type==="video"&&p.image_url?'<video controls src="'+p.image_url+'" style="width:100%;border-radius:12px;margin:8px 0"></video>':'')
@@ -142,6 +153,32 @@ async function loadFeed(){
 }
 
 function bindFeedEvents(){
+  document.querySelectorAll(".post-menu-btn").forEach(function(btn){
+    btn.onclick = function(e){
+      e.stopPropagation();
+      var existing = btn.parentElement.querySelector(".post-menu-dropdown");
+      document.querySelectorAll(".post-menu-dropdown").forEach(function(d){ d.remove(); });
+      if (existing) return; // was open — just close it
+      var menu = document.createElement("div");
+      menu.className = "post-menu-dropdown";
+      var isOwnPost = me && me.id === btn.dataset.author;
+      menu.innerHTML = isOwnPost
+        ? '<button type="button" data-action="delete">Delete post</button>'
+        : '<button type="button" class="danger" data-action="report">Report post</button>';
+      btn.parentElement.appendChild(menu);
+      menu.querySelector("button").onclick = async function(){
+        menu.remove();
+        if (this.dataset.action === "report") {
+          if (!me) { alert("Log in to report a post."); return; }
+          window.qcReport.openModal(client, { targetType: "post", targetId: btn.dataset.post, title: "Report this post" });
+        } else if (this.dataset.action === "delete") {
+          if (!confirm("Delete this post?")) return;
+          await client.from("qc_posts").delete().eq("id", btn.dataset.post);
+          loadFeed();
+        }
+      };
+    };
+  });
   document.querySelectorAll(".like-btn").forEach(function(btn){
     btn.onclick = async function(){
       if (!me) { alert("Log in to like posts."); return; }

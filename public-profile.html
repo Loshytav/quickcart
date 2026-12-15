@@ -43,6 +43,10 @@
 .review-row .review-head b{font-size:14.5px}
 .review-row .review-meta{color:var(--muted);font-size:12.5px}
 .review-row p{margin:0;font-size:14px;color:var(--text)}
+.post-menu-dropdown{position:absolute;right:0;top:100%;margin-top:4px;background:var(--surface);border:1px solid var(--border-soft);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);min-width:170px;z-index:5;overflow:hidden}
+.post-menu-dropdown button{display:block;width:100%;text-align:left;padding:10px 14px;background:none;border:0;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer}
+.post-menu-dropdown button:hover{background:var(--surface-sunken)}
+.post-menu-dropdown button.danger{color:var(--coral)}
 </style>
 </head>
 <body>
@@ -87,6 +91,7 @@
 <script src="js/chrome.js"></script>
 <script src="js/ratings.js"></script>
 <script src="js/follows.js"></script>
+<script src="js/report.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function initials(name){ return (name||"?").trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join("").toUpperCase(); }
@@ -97,6 +102,8 @@ function timeAgo(iso){
   if (d<86400) return Math.floor(d/3600)+"h ago";
   return Math.floor(d/86400)+"d ago";
 }
+
+document.addEventListener("click", function(){ document.querySelectorAll(".post-menu-dropdown").forEach(function(d){ d.remove(); }); });
 
 waitForClient(async function(){
   var client = window.qc.client;
@@ -136,7 +143,8 @@ waitForClient(async function(){
     var actions = document.getElementById("pActions");
     if (me && me.id !== account.id) {
       var following = await window.qcFollows.isFollowing(client, me.id, account.id);
-      actions.innerHTML = window.qcFollows.followBtnHtml(account.id, following);
+      actions.innerHTML = window.qcFollows.followBtnHtml(account.id, following)
+        + '<div style="position:relative;display:inline-block"><button type="button" id="pMenuBtn" aria-label="Profile options" style="background:none;border:1px solid var(--border-soft);border-radius:8px;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 10px">⋯</button></div>';
       document.getElementById("qcFollowBtn").addEventListener("click", async function(){
         var btn = this;
         var isFollowing = btn.dataset.following === "1";
@@ -146,6 +154,21 @@ waitForClient(async function(){
         btn.textContent = newFollowing ? "Following" : "+ Follow";
         btn.className = "qc-btn " + (newFollowing ? "ghost" : "primary");
         document.getElementById("pFollowers").textContent = Math.max(0, (+document.getElementById("pFollowers").textContent) + (newFollowing ? 1 : -1));
+      });
+      document.getElementById("pMenuBtn").addEventListener("click", function(e){
+        e.stopPropagation();
+        var wrap = this.parentElement;
+        var existing = wrap.querySelector(".post-menu-dropdown");
+        document.querySelectorAll(".post-menu-dropdown").forEach(function(d){ d.remove(); });
+        if (existing) return;
+        var menu = document.createElement("div");
+        menu.className = "post-menu-dropdown";
+        menu.innerHTML = '<button type="button" class="danger">Report this profile</button>';
+        wrap.appendChild(menu);
+        menu.querySelector("button").onclick = function(){
+          menu.remove();
+          window.qcReport.openModal(client, { targetType: "profile", targetId: account.id, title: "Report " + fullName });
+        };
       });
     } else if (me && me.id === account.id) {
       actions.innerHTML = '<a class="qc-btn ghost" href="profile.html">Edit profile</a>';

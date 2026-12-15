@@ -48,7 +48,7 @@
     <div class="store-hero-meta"><h1 id="storeName">Loading…</h1><p id="storeLoc"></p><div id="storeTrust" style="margin-top:6px"></div></div>
     <div class="report-link" style="display:flex;align-items:center;gap:10px">
       <button class="qc-rate-btn" id="rateSellerBtn" type="button" style="display:none">★ Rate this seller</button>
-      <a class="qc-btn ghost" id="reportLink" href="report.html">⚠ Report this store</a>
+      <button class="qc-btn ghost" id="reportLink" type="button">⚠ Report this store</button>
     </div>
   </div>
 </section>
@@ -68,6 +68,7 @@
 <script src="js/track.js"></script>
 <script src="js/ratings.js"></script>
 <script src="js/engagement.js"></script>
+<script src="js/report.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function waLink(num, text){ return "https://wa.me/"+num+"?text="+encodeURIComponent(text); }
@@ -86,7 +87,9 @@ waitForClient(async function(){
   document.getElementById("storeName").textContent = store.name;
   document.getElementById("storeLoc").textContent = store.location || "Zimbabwe";
   document.getElementById("storeDesc").textContent = store.description || "";
-  document.getElementById("reportLink").href = "report.html?store=" + encodeURIComponent(store.id) + "&name=" + encodeURIComponent(store.name);
+  document.getElementById("reportLink").addEventListener("click", function(){
+    window.qcReport.openModal(client, { targetType: "store", storeId: store.id, title: "Report " + store.name });
+  });
   if(store.cover_url) document.getElementById("storeCover").innerHTML = '<img src="'+store.cover_url+'" alt="">';
   if(store.logo_url) document.getElementById("storeLogo").innerHTML = '<img src="'+store.logo_url+'" alt="">';
 
