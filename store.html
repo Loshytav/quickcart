@@ -45,8 +45,11 @@
   <div class="store-hero-cover" id="storeCover"></div>
   <div class="store-hero-in">
     <div class="store-logo" id="storeLogo">🏪</div>
-    <div class="store-hero-meta"><h1 id="storeName">Loading…</h1><p id="storeLoc"></p></div>
-    <a class="qc-btn ghost report-link" id="reportLink" href="report.html">⚠ Report this store</a>
+    <div class="store-hero-meta"><h1 id="storeName">Loading…</h1><p id="storeLoc"></p><div id="storeTrust" style="margin-top:6px"></div></div>
+    <div class="report-link" style="display:flex;align-items:center;gap:10px">
+      <button class="qc-rate-btn" id="rateSellerBtn" type="button" style="display:none">★ Rate this seller</button>
+      <a class="qc-btn ghost" id="reportLink" href="report.html">⚠ Report this store</a>
+    </div>
   </div>
 </section>
 
@@ -63,6 +66,7 @@
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
 <script src="js/track.js"></script>
+<script src="js/ratings.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function waLink(num, text){ return "https://wa.me/"+num+"?text="+encodeURIComponent(text); }
@@ -84,6 +88,37 @@ waitForClient(async function(){
   document.getElementById("reportLink").href = "report.html?store=" + encodeURIComponent(store.id) + "&name=" + encodeURIComponent(store.name);
   if(store.cover_url) document.getElementById("storeCover").innerHTML = '<img src="'+store.cover_url+'" alt="">';
   if(store.logo_url) document.getElementById("storeLogo").innerHTML = '<img src="'+store.logo_url+'" alt="">';
+
+  if (store.seller_id) {
+    var rs = await window.qcRatings.summary(client, store.seller_id);
+    document.getElementById("storeTrust").innerHTML = window.qcRatings.badgeHtml(rs.avg_stars, rs.rating_count);
+  }
+
+  var { data: { user: viewer } } = await client.auth.getUser();
+  if (viewer && store.seller_id && viewer.id !== store.seller_id) {
+    var rateBtn = document.getElementById("rateSellerBtn");
+    rateBtn.style.display = "";
+    rateBtn.addEventListener("click", async function(){
+      var existing = await window.qcRatings.myRating(client, viewer.id, store.seller_id, "buyer_to_seller");
+      window.qcRatings.openModal({
+        title: "Rate " + store.name,
+        subtitle: "Share how your experience with this seller went.",
+        initialStars: existing ? existing.stars : 0,
+        initialComment: existing ? (existing.comment || "") : "",
+        onSubmit: async function(stars, comment){
+          var { error } = await window.qcRatings.submit(client, {
+            rater_id: viewer.id, ratee_id: store.seller_id, store_id: store.id,
+            direction: "buyer_to_seller", stars: stars, comment: comment || null
+          });
+          if (error) throw error;
+        },
+        onDone: async function(){
+          var fresh = await window.qcRatings.summary(client, store.seller_id);
+          document.getElementById("storeTrust").innerHTML = window.qcRatings.badgeHtml(fresh.avg_stars, fresh.rating_count);
+        }
+      });
+    });
+  }
 
   if (window.qcTrack) window.qcTrack("store_view", { storeId: store.id });
 

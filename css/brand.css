@@ -227,9 +227,26 @@ html[data-theme="dark"] .qc-pill.coral{background:rgba(255,106,77,.14);color:var
 .cat-chip:hover,.how-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--border-crisp)}
 
 /* ---- Rating stars (used by buyer/seller trust ratings) ---- */
-.qc-stars{display:inline-flex;gap:1px;color:var(--amber);font-size:14px;letter-spacing:1px}
-.qc-rating-badge{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;color:var(--text)}
-.qc-rating-badge .count{color:var(--text-muted);font-weight:500}
+.qc-stars{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--text)}
+.qc-stars-glyphs{color:var(--amber);letter-spacing:1px;font-size:15px}
+.qc-stars-num{font-weight:800}
+.qc-stars-count{color:var(--text-muted);font-weight:500}
+.qc-rating-badge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--text-muted);background:var(--surface-sunken);border:1px solid var(--border-soft);border-radius:999px;padding:5px 12px}
+.qc-rating-badge.trust-high{color:var(--greenDeep);border-color:rgba(15,168,92,.3);background:rgba(15,168,92,.08)}
+.qc-rating-badge.trust-mid{color:#9a6b00;border-color:rgba(255,179,71,.35);background:rgba(255,179,71,.1)}
+.qc-rating-badge.trust-low{color:var(--coral);border-color:rgba(255,99,71,.3);background:rgba(255,99,71,.08)}
+.qc-rating-empty{font-style:normal}
+
+/* ---- Rate-this-person trigger + star picker + modal ---- */
+.qc-rate-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--greenDeep);background:none;border:1px solid var(--border-soft);border-radius:999px;padding:7px 14px;cursor:pointer;transition:border-color .18s,background .18s}
+.qc-rate-btn:hover{border-color:var(--greenDeep);background:rgba(15,168,92,.06)}
+.qc-star-picker{display:flex;gap:6px;justify-content:center}
+.qc-star-pick{font-size:30px;line-height:1;color:var(--amber);background:none;border:none;cursor:pointer;padding:2px;transition:transform .12s}
+.qc-star-pick:hover{transform:scale(1.15)}
+.qc-modal-overlay{position:fixed;inset:0;background:rgba(10,15,26,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:200}
+.qc-modal-overlay .modal-box{border-radius:var(--radius-lg);padding:26px 24px;max-width:420px;width:100%}
+.qc-modal-overlay .qc-btn.ghost{color:var(--text);border-color:var(--border-soft)}
+.qc-modal-overlay .qc-btn.ghost:hover{border-color:var(--text-muted);color:var(--text);background:var(--surface-sunken)}
 
 /* ---- Location chip / filter ---- */
 .qc-loc-chip{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--text-muted)}

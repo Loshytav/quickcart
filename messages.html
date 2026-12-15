@@ -26,12 +26,12 @@
 .conv-item b{font-size:14.5px}
 .conv-item span{font-size:13px;color:var(--muted)}
 .chat-box{border:1px solid var(--border-soft);border-radius:16px;background:var(--surface);display:flex;flex-direction:column;height:66vh}
-.chat-head{padding:14px 18px;border-bottom:2px solid var(--ink);font-weight:700}
+.chat-head{padding:14px 18px;border-bottom:1px solid var(--border-soft);font-weight:700}
 .chat-body{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .bubble{max-width:75%;padding:10px 14px;border-radius:14px;font-size:14.5px}
 .bubble.mine{align-self:flex-end;background:var(--greenDeep);color:#fff}
 .bubble.theirs{align-self:flex-start;background:var(--surface-sunken)}
-.chat-input{display:flex;gap:8px;padding:12px 14px;border-top:2px solid var(--ink)}
+.chat-input{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border-soft)}
 .chat-input input{flex:1;border:1px solid var(--border-soft);border-radius:99px;padding:10px 16px;font:inherit}
 .chat-input button{background:var(--greenDeep);color:#fff;border:0;border-radius:99px;padding:10px 20px;font-weight:700}
 .empty-state{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);text-align:center;padding:20px}
@@ -50,7 +50,10 @@
 <div class="msg-wrap">
   <div class="conv-list" id="convList"><p class="qc-note" style="padding:16px">Loading…</p></div>
   <div class="chat-box">
-    <div class="chat-head" id="chatHead">Select a conversation</div>
+    <div class="chat-head" id="chatHead" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <span id="chatHeadName">Select a conversation</span>
+      <button class="qc-rate-btn" id="rateOtherBtn" type="button" style="display:none">★ Rate</button>
+    </div>
     <div class="chat-body" id="chatBody"><div class="empty-state">Pick a conversation on the left, or start one from a store page.</div></div>
     <form class="chat-input" id="chatForm" style="display:none">
       <input id="chatInput" placeholder="Type a message…" autocomplete="off" required>
@@ -63,6 +66,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
+<script src="js/ratings.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 
@@ -100,9 +104,36 @@ async function openConversation(id, convs){
   activeConvId = id;
   document.querySelectorAll(".conv-item").forEach(function(el){ el.classList.toggle("on", el.dataset.id===id); });
   var conv = convs.find(function(c){return c.id===id});
-  var otherName = conv.buyer_id===me.id ? conv.sellerName : conv.buyerName;
-  document.getElementById("chatHead").textContent = otherName || "Conversation";
+  var iAmBuyer = conv.buyer_id === me.id;
+  var otherId = iAmBuyer ? conv.seller_id : conv.buyer_id;
+  var otherName = iAmBuyer ? conv.sellerName : conv.buyerName;
+  document.getElementById("chatHeadName").textContent = otherName || "Conversation";
   document.getElementById("chatForm").style.display = "flex";
+
+  var rateBtn = document.getElementById("rateOtherBtn");
+  if (otherId && window.qcRatings) {
+    rateBtn.style.display = "";
+    rateBtn.onclick = async function(){
+      var direction = iAmBuyer ? "buyer_to_seller" : "seller_to_buyer";
+      var existing = await window.qcRatings.myRating(client, me.id, otherId, direction);
+      window.qcRatings.openModal({
+        title: "Rate " + (otherName || (iAmBuyer ? "this seller" : "this buyer")),
+        subtitle: iAmBuyer ? "Share how your experience with this seller went." : "Let other sellers know how this buyer was to deal with.",
+        initialStars: existing ? existing.stars : 0,
+        initialComment: existing ? (existing.comment || "") : "",
+        onSubmit: async function(stars, comment){
+          var { error } = await window.qcRatings.submit(client, {
+            rater_id: me.id, ratee_id: otherId, store_id: conv.store_id || null,
+            direction: direction, stars: stars, comment: comment || null
+          });
+          if (error) throw error;
+        }
+      });
+    };
+  } else {
+    rateBtn.style.display = "none";
+  }
+
   await loadMessages();
   clearInterval(pollTimer);
   pollTimer = setInterval(loadMessages, 4000);

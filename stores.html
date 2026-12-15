@@ -54,9 +54,12 @@
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
 <script src="js/location.js"></script>
+<script src="js/ratings.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 var allStores = [];
+
+var trustBySeller = {};
 
 function render(){
   var catId = document.getElementById("catFilter").value;
@@ -70,10 +73,12 @@ function render(){
   });
   document.getElementById("storeGridFull").innerHTML = list.length ? list.map(function(s){
     var loc = [s.city, window.qcLocation ? window.qcLocation.countryName(s.country) : ""].filter(Boolean).join(", ") || s.location || "Zimbabwe";
+    var trust = trustBySeller[s.seller_id];
+    var trustHtml = window.qcRatings ? window.qcRatings.badgeHtml(trust ? trust.avg_stars : null, trust ? trust.rating_count : 0) : "";
     return '<a class="qc-card" href="store.html?slug='+s.slug+'" style="text-decoration:none;color:inherit">'
       +'<div class="store-cover">'+(s.cover_url?'<img src="'+s.cover_url+'" alt="">':'<span style="font-size:40px">🏪</span>')+'</div>'
       +'<div class="store-body"><h3>'+s.name+'</h3><p>'+loc+'</p>'
-      +'<span class="qc-pill green">'+(s.categoryName||"General")+'</span></div></a>';
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="qc-pill green">'+(s.categoryName||"General")+'</span>'+trustHtml+'</div></div></a>';
   }).join("") : '<p class="qc-note">No stores match this filter yet.</p>';
 }
 
@@ -97,6 +102,12 @@ waitForClient(async function(){
   var { data: stores } = await client.from("qc_stores").select("*").eq("status","active").order("created_at",{ascending:false});
   allStores = stores || [];
   allStores.forEach(function(s){ s.categoryName = catById[s.category_id]; });
+
+  var sellerIds = Array.from(new Set(allStores.map(function(s){return s.seller_id}).filter(Boolean)));
+  if (sellerIds.length) {
+    var { data: trustRows } = await client.from("qc_rating_summary").select("*").in("account_id", sellerIds);
+    (trustRows||[]).forEach(function(r){ trustBySeller[r.account_id] = r; });
+  }
 
   // Only list countries that actually have active stores, so the filter stays useful.
   var countriesInUse = Array.from(new Set(allStores.map(function(s){return s.country}).filter(Boolean))).sort();

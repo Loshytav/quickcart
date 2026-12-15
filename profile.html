@@ -46,7 +46,7 @@
   <div class="profile-card">
     <div class="profile-top">
       <div class="avatar" id="avatarInitials">?</div>
-      <div><h2 id="profName">Loading…</h2><span id="profMeta"></span></div>
+      <div><h2 id="profName">Loading…</h2><span id="profMeta"></span><div id="profTrust" style="margin-top:6px"></div></div>
     </div>
 
     <p class="qc-note" style="margin:14px 0 6px">Switch how you use QuickCart:</p>
@@ -82,6 +82,7 @@
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
 <script src="js/location.js"></script>
+<script src="js/ratings.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function initials(name){ return (name||"?").trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join("").toUpperCase(); }
@@ -106,6 +107,9 @@ waitForClient(async function(){
   document.getElementById("profName").textContent = (account.name + " " + (account.surname||"")).trim();
   document.getElementById("avatarInitials").textContent = initials(account.name + " " + (account.surname||""));
   document.getElementById("profMeta").textContent = (account.username ? "@" + account.username + " · " : "") + (account.email || "");
+
+  var trustSummary = await window.qcRatings.summary(client, account.id);
+  document.getElementById("profTrust").innerHTML = window.qcRatings.badgeHtml(trustSummary.avg_stars, trustSummary.rating_count);
 
   document.getElementById("fName").value = account.name || "";
   document.getElementById("fSurname").value = account.surname || "";
