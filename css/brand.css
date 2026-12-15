@@ -133,6 +133,12 @@ img{max-width:100%}
    Mobile layout — phones, tablets & small laptops (≤ 1180px)
    ===================================================================== */
 @media (max-width:1180px){
+  /* Mobile/tablet GPUs choke on many simultaneous blurred layers — dozens of
+     glass cards on a feed/catalogue page in particular. Lighten the blur
+     rather than drop the glass look entirely, so scrolling stays smooth. */
+  :root{--glass-blur:8px}
+  .qc-top{backdrop-filter:saturate(1.3) blur(8px);-webkit-backdrop-filter:saturate(1.3) blur(8px)}
+
   .qc-top-in{padding:10px 14px;gap:10px}
   .qc-burger{display:inline-block}
 
@@ -353,4 +359,13 @@ body.qc-page-ready>*:nth-child(n+5){animation-delay:.14s}
 @media (prefers-reduced-motion:reduce){
   html.qc-page-enter body>*{opacity:1}
   body.qc-page-ready>*{animation:none}
+}
+
+/* ---- Touch devices: a :hover lift can "stick" after a tap until the user
+   taps elsewhere, which reads as a glitch rather than motion. Keep the
+   colour/border hover changes (harmless), drop the transform jump, and
+   lean on :active (already set on these classes) for touch feedback instead. ---- */
+@media (hover:none){
+  .qc-card:hover,.cat-chip:hover,.how-card:hover{transform:none}
+  .qc-btn.primary:hover,.qc-btn.ghost:hover,.qc-btn.coral:hover{transform:none}
 }
