@@ -92,7 +92,7 @@ img{max-width:100%}
 .qc-brand .q{color:var(--paper)}
 .qc-brand .c{color:var(--green)}
 .qc-nav{display:flex;gap:2px;margin-left:14px;flex-wrap:nowrap}
-.qc-nav a{color:#C7CEDD;text-decoration:none;font-weight:600;font-size:14.5px;padding:8px 12px;border-radius:99px;transition:color .15s,background .15s}
+.qc-nav a{color:#C7CEDD;text-decoration:none;font-weight:600;font-size:14.5px;padding:8px 12px;border-radius:99px;transition:color .15s,background .15s;white-space:nowrap}
 .qc-nav a:hover{color:var(--paper);background:rgba(255,255,255,.07)}
 .qc-nav a.active{color:var(--navy);background:var(--green)}
 .qc-actions{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:nowrap;flex:none}
