@@ -34,6 +34,7 @@
 .post-actions{display:flex;gap:16px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 .post-actions button{background:none;border:0;font-weight:700;color:var(--muted);display:flex;gap:6px;align-items:center;font-size:14px}
 .post-actions button.liked{color:var(--coral)}
+.post-card.highlight{outline:2px solid var(--greenDeep);outline-offset:2px}
 .comments{margin-top:12px;display:none}
 .comments.on{display:block}
 .comment-row{display:flex;gap:8px;margin-bottom:8px;font-size:14px}
@@ -110,6 +111,7 @@ async function loadFeed(){
       +'<div class="post-actions">'
       +'<button class="like-btn '+(myLikes[p.id]?"liked":"")+'" data-post="'+p.id+'">❤ <span class="like-count">'+p.like_count+'</span></button>'
       +'<button class="comment-toggle" data-post="'+p.id+'">💬 <span>'+p.comment_count+'</span></button>'
+      +'<button class="share-btn" data-post="'+p.id+'">🔗 <span class="share-count">'+(p.share_count||0)+'</span></button>'
       +'</div>'
       +'<div class="comments" id="comments-'+p.id+'"></div>'
       +'</article>';
@@ -117,6 +119,15 @@ async function loadFeed(){
 
   bindFeedEvents();
   if (window.qcActivateAdSlots) window.qcActivateAdSlots();
+
+  var wantedPost = new URLSearchParams(location.search).get("post");
+  if (wantedPost) {
+    var el = document.querySelector('.post-card[data-post="' + wantedPost + '"]');
+    if (el) {
+      el.classList.add("highlight");
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
 }
 
 function bindFeedEvents(){
@@ -130,6 +141,22 @@ function bindFeedEvents(){
       btn.classList.toggle("liked");
       var span = btn.querySelector(".like-count");
       span.textContent = Math.max(0, +span.textContent + (liked?-1:1));
+    };
+  });
+  document.querySelectorAll(".share-btn").forEach(function(btn){
+    btn.onclick = async function(){
+      var postId = btn.dataset.post;
+      var url = location.origin + location.pathname.replace(/[^/]*$/, "") + "feed.html?post=" + postId;
+      var shared = false;
+      if (navigator.share) {
+        try { await navigator.share({ title: "QuickCart", url: url }); shared = true; } catch (e) { shared = false; }
+      }
+      if (!shared) {
+        try { await navigator.clipboard.writeText(url); btn.title = "Link copied!"; } catch (e) { prompt("Copy this link:", url); }
+      }
+      await client.rpc("qc_increment_post_share", { p_post_id: postId });
+      var span = btn.querySelector(".share-count");
+      span.textContent = (+span.textContent || 0) + 1;
     };
   });
   document.querySelectorAll(".comment-toggle").forEach(function(btn){

@@ -139,14 +139,21 @@
 
           // A seller is someone who owns a store row, not the (effectively unused) is_seller
           // flag — this matches the check seller-dashboard.html and buyer-dashboard.html use.
+          // On the seller dashboard itself, the button switches the other way (to the buyer
+          // dashboard) instead of just pointing at the page you're already on.
           if (ctaLink) {
-            var { count: storeCount } = await window.qc.client.from("qc_stores").select("*", { count: "exact", head: true }).eq("seller_id", user.id);
-            if (storeCount > 0) {
-              ctaLink.textContent = "Seller dashboard";
-              ctaLink.href = "seller-dashboard.html";
+            if (path === "seller-dashboard.html") {
+              ctaLink.textContent = "Buyer dashboard";
+              ctaLink.href = "buyer-dashboard.html";
             } else {
-              ctaLink.textContent = "Sell on QuickCart";
-              ctaLink.href = "seller-register.html";
+              var { count: storeCount } = await window.qc.client.from("qc_stores").select("*", { count: "exact", head: true }).eq("seller_id", user.id);
+              if (storeCount > 0) {
+                ctaLink.textContent = "Seller dashboard";
+                ctaLink.href = "seller-dashboard.html";
+              } else {
+                ctaLink.textContent = "Sell on QuickCart";
+                ctaLink.href = "seller-register.html";
+              }
             }
           }
 
