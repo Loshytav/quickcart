@@ -74,6 +74,18 @@
 
   function wait(cb) { if (window.qc && window.qc.client) cb(); else setTimeout(function () { wait(cb); }, 100); }
   function escapeHtml(s) { return (s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  // Turns markdown-style links the AI writes (e.g. "[Leona's Kitchen](/store.html?slug=leonas-kitchen)"
+  // or a bare "(/store.html?slug=...)") into real clickable links, after escaping the rest of the text.
+  function linkifyAi(s) {
+    var escaped = escapeHtml(s || "");
+    escaped = escaped.replace(/\[([^\]]+)\]\((\/[a-zA-Z0-9_\-./?=&]+)\)/g, function (_, label, url) {
+      return '<a href="' + url + '" style="color:var(--greenDeep,#0FA85C);font-weight:700">' + label + '</a>';
+    });
+    escaped = escaped.replace(/\((\/[a-zA-Z0-9_\-./?=&]+)\)/g, function (_, url) {
+      return '(<a href="' + url + '" style="color:var(--greenDeep,#0FA85C);font-weight:700">view</a>)';
+    });
+    return escaped;
+  }
   function timeAgo(iso) {
     var d = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
     if (d < 60) return "just now";
@@ -106,7 +118,7 @@
       aiHistory.map(function (m) {
         if (m.role === "user") return '<div class="bubble mine">' + escapeHtml(m.content) + '</div>';
         if (m.role === "sys") return '<div class="bubble sys">' + escapeHtml(m.content) + '</div>';
-        return '<div class="bubble ai">' + escapeHtml(m.content) + '</div>';
+        return '<div class="bubble ai">' + linkifyAi(m.content) + '</div>';
       }).join("");
     var body = document.getElementById("qc-support-body");
     if (body) body.scrollTop = 999999;
