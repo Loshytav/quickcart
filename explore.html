@@ -1,226 +1,200 @@
 <!DOCTYPE html>
-<html lang="en" class="qc-page-enter">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Explore QuickCart — stores, categories &amp; deals</title>
-<meta name="description" content="QuickCart connects local sellers across Zimbabwe directly with customers on WhatsApp. Browse stores, find products and services, and chat with sellers instantly — no payments required to get started.">
+<meta name="description" content="Search every product, service and store on QuickCart. Find local sellers across Zimbabwe and chat to them on WhatsApp in one tap.">
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-16.png" type="image/png" sizes="16x16">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a0f1a">
+<meta name="theme-color" content="#0B1120">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="QuickCart">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/brand.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css?v=5">
 <style>
-.hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy) 60%,var(--navy2) 100%);color:var(--paper);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(30,219,122,.25),transparent 70%)}
-.hero::before{content:"";position:absolute;left:-100px;bottom:-140px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,77,.2),transparent 70%)}
-.hero-in{max-width:1440px;margin:0 auto;padding:68px 16px 56px;display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center;position:relative}
-.hero h1{font-size:clamp(38px,6vw,68px);text-transform:uppercase}
-.hero h1 .accent{color:var(--green)}
-.hero p{max-width:50ch;font-size:19px;margin:20px 0 28px;color:#C7CEDD}
-.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
-.hero-stats{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}
-.hero-stats div{display:flex;flex-direction:column}
-.hero-stats b{font-family:var(--display);font-size:26px;color:var(--green)}
-.hero-stats span{font-size:13px;color:#8d97af}
-.hero-card{background:var(--navy3);border:1px solid #2A3350;border-radius:20px;padding:26px;position:relative}
-.hero-card .wa-demo{background:#111b2e;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.wa-bubble{background:#1f2c45;border-radius:12px;padding:10px 13px;font-size:14px;max-width:85%}
-.wa-bubble.me{background:var(--greenDeep);color:#fff;align-self:flex-end}
-.search-bar{background:var(--surface);border-radius:99px;display:flex;align-items:center;padding:6px 6px 6px 20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);margin-top:30px;max-width:560px}
-.search-bar input{flex:1;border:0;outline:0;font:inherit;padding:10px 0;color:var(--ink)}
-.search-bar button{background:var(--green);color:#06281a;border:0;border-radius:99px;padding:11px 22px;font-weight:800}
-
-.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.how-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:26px 22px;position:relative}
-.how-card .num{font-family:var(--display);font-weight:800;font-size:38px;color:var(--coral);display:block;margin-bottom:10px}
-.how-card h3{font-size:20px;text-transform:uppercase;margin-bottom:8px}
-.how-card p{margin:0;color:var(--muted);font-size:15px}
-@media(max-width:860px){.hero-in{grid-template-columns:1fr}.how-grid{grid-template-columns:1fr}}
-
-.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
-.cat-chip{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:18px 14px;text-align:center;text-decoration:none;color:var(--text);transition:transform .15s,box-shadow .15s}
-.cat-chip:hover{transform:translateY(-3px);box-shadow:4px 4px 0 var(--green)}
-.cat-chip .ic{font-size:30px;display:block;margin-bottom:8px}
-.cat-chip b{font-size:14.5px;display:block}
-
-.store-card{display:flex;flex-direction:column;gap:0}
-.store-cover{aspect-ratio:16/9;background:linear-gradient(135deg,var(--greenPale),#fff);display:flex;align-items:center;justify-content:center;border-bottom:2px solid var(--ink);overflow:hidden}
-.store-cover img{width:100%;height:100%;object-fit:cover}
-.store-body{padding:16px 18px 18px}
-.store-body h3{font-size:19px;text-transform:uppercase;margin-bottom:4px}
-.store-body p{margin:0 0 10px;color:var(--muted);font-size:14px}
-
-.trend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
-.trend-card{position:relative;display:flex;flex-direction:column}
-.trend-shot{aspect-ratio:4/5;background:var(--surface-sunken);overflow:hidden;position:relative}
-.trend-shot img{width:100%;height:100%;object-fit:cover}
-.trend-body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:4px}
-.trend-body h3{font-size:15.5px;text-transform:uppercase}
-.trend-body .store{font-size:12.5px;color:var(--muted)}
-.trend-body .price{font-weight:800;font-family:var(--display);margin-top:4px}
-
-.join-split{display:grid;grid-template-columns:1fr 1fr;gap:26px}
-.join-card{border:1px solid var(--border-soft);border-radius:18px;padding:28px 26px;background:var(--surface)}
-.join-card.seller{background:var(--navy);color:var(--paper);border-color:var(--navy)}
-.join-card h3{font-size:24px;text-transform:uppercase;margin-bottom:10px}
-.join-card.seller h3{color:var(--green)}
-.join-card p{color:var(--muted);margin:0 0 20px}
-.join-card.seller p{color:#C7CEDD}
-@media(max-width:800px){.join-split{grid-template-columns:1fr}}
+.ex-hero h1{margin-bottom:6px}
+.ex-search{display:flex;align-items:center;gap:10px;max-width:720px;height:62px;margin-top:22px;padding:0 8px 0 20px;border-radius:99px;
+  background:linear-gradient(180deg,#FFFFFF,#EEF2EA);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(11,17,32,.08),0 24px 50px -18px rgba(0,0,0,.75),0 0 0 6px rgba(255,255,255,.05)}
+.ex-search svg{width:22px;height:22px;color:#6B7584;flex:none}
+.ex-search input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 16.5px var(--body);color:var(--ink)}
+.ex-search input::-webkit-search-cancel-button{-webkit-appearance:none}
+.ex-search .clear{display:none;width:36px;height:36px;border:0;border-radius:50%;background:rgba(11,17,32,.06);color:#5B6472;place-items:center;flex:none}
+.ex-search.has .clear{display:grid}
+.ex-search .clear svg{width:16px;height:16px}
+.ex-search .qc-btn{height:46px;padding:0 24px}
+.ex-filter{position:relative;z-index:2;margin-top:-26px}
+.ex-filter .qc-chips{padding:4px 4px 10px}
+.ex-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 16px}
+.ex-meta b{font:700 18px var(--display);letter-spacing:-.01em}
+.ex-meta span{color:var(--muted);font-size:14px}
+.ex-seg{display:inline-flex;padding:4px;border-radius:99px;background:var(--surface-sunken);box-shadow:var(--well)}
+.ex-seg button{border:0;background:none;border-radius:99px;padding:8px 16px;font:700 13.5px var(--body);color:var(--muted)}
+.ex-seg button.on{color:var(--ink);background:linear-gradient(180deg,#fff,#F3F6F0);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(11,17,32,.07),0 6px 12px -6px rgba(11,17,32,.35)}
+.ex-empty{grid-column:1/-1;text-align:center;padding:44px 20px;border-radius:var(--radius-md);background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.35));box-shadow:inset 0 0 0 2px rgba(11,17,32,.05)}
+.ex-empty .big{font-size:44px;display:block;margin-bottom:8px}
+.ex-empty h3{font-size:20px;margin-bottom:6px}
+.ex-empty p{margin:0 auto 18px;color:var(--muted);max-width:40ch}
+.store-card .logo{position:absolute;left:14px;bottom:-22px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;overflow:hidden;
+  font:700 21px var(--display);color:var(--greenInk);background:linear-gradient(180deg,#6CF6B2,#1EDB7A 55%,#0FA85C);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 4px #fff,0 12px 20px -8px rgba(11,17,32,.45)}
+.store-card .logo img{width:100%;height:100%;object-fit:cover}
+.store-card .store-body{padding-top:30px}
+@media (max-width:1024px){
+  .ex-search{height:54px;padding:0 6px 0 16px;margin-top:16px}
+  .ex-search .qc-btn{height:42px;padding:0 16px}
+  .ex-filter{margin-top:-22px}
+  .ex-filter .qc-chips{margin:0 -16px;padding:4px 16px 10px}
+}
 </style>
 </head>
 <body>
 
 <div id="qc-header"></div>
 
-<section class="hero">
-  <div class="hero-in">
-    <div>
-      <span class="qc-eyebrow" style="background:rgba(30,219,122,.15);color:var(--green)">🇿🇼 Built for Zimbabwe's local businesses</span>
-      <h1>Find it nearby.<br><span class="accent">WhatsApp them direct.</span></h1>
-      <p>QuickCart connects customers with local sellers across Zimbabwe — spices, groceries, fashion, repairs and more. Browse a store's catalogue, then message the seller's WhatsApp Business straight away. No accounts needed to shop, no payments required to start.</p>
-      <div class="cta">
-        <a class="qc-btn primary" href="categories.html">Start shopping</a>
-        <a class="qc-btn ghost" href="seller-register.html">Sell on QuickCart — it's free</a>
-      </div>
-      <div class="hero-stats">
-        <div><b id="statStores">—</b><span>Stores live</span></div>
-        <div><b id="statProducts">—</b><span>Products &amp; services</span></div>
-        <div><b>12</b><span>Categories</span></div>
-      </div>
-    </div>
-    <div class="hero-card">
-      <p class="qc-note" style="color:#8d97af;margin-bottom:12px">How buying works</p>
-      <div class="wa-demo">
-        <div class="wa-bubble">Hi! Is the Aroma Choma King spice still in stock? 🌶️</div>
-        <div class="wa-bubble me">Yes! R10 a sachet. Where in Bulawayo CBD are you? 📍</div>
-        <div class="wa-bubble">Sent straight from the product page — no app, no signup.</div>
-      </div>
-    </div>
+<section class="page-hero ex-hero">
+  <div class="page-hero-in" style="max-width:1272px;margin:0 auto">
+    <h1>Explore</h1>
+    <p>Everything on QuickCart, from every shop. Search it, or browse by category.</p>
+    <form class="ex-search" id="search" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <input id="q" name="q" type="search" placeholder="Search products, stores, services" aria-label="Search QuickCart" autocomplete="off" enterkeyhint="search">
+      <button class="clear" type="button" aria-label="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="qc-btn primary" type="submit">Search</button>
+    </form>
   </div>
 </section>
 
-<div class="qc-ad-slot" data-ad-slot="" style="margin:24px auto"></div>
+<section class="qc-sec ex-filter" style="padding-bottom:0">
+  <div class="qc-chips" id="catChips"><button class="qc-chip on" data-cat="">All</button></div>
+</section>
 
-<section class="qc-sec">
-  <div class="qc-section-title"><h2>How QuickCart works</h2></div>
-  <div class="how-grid">
-    <div class="how-card"><span class="num">01</span><h3>Browse a category or store</h3><p>Explore products and services from verified local sellers, organised by category.</p></div>
-    <div class="how-card"><span class="num">02</span><h3>Message the seller</h3><p>Tap "Ask on WhatsApp" on any listing to chat directly with that seller's WhatsApp Business number.</p></div>
-    <div class="how-card"><span class="num">03</span><h3>Agree and collect</h3><p>Confirm price, stock and delivery with the seller yourself — QuickCart just makes the introduction.</p></div>
+<section class="qc-sec" style="padding-top:0">
+  <div class="ex-meta">
+    <div><b id="resTitle">Everything</b> <span id="resCount"></span></div>
+    <div class="ex-seg" role="tablist" aria-label="Show">
+      <button class="on" data-view="products" role="tab" aria-selected="true">Products</button>
+      <button data-view="stores" role="tab" aria-selected="false">Stores</button>
+    </div>
+  </div>
+  <div class="qc-grid" id="resGrid">
+    <span class="qc-skel" style="aspect-ratio:4/5.8"></span><span class="qc-skel" style="aspect-ratio:4/5.8"></span><span class="qc-skel" style="aspect-ratio:4/5.8"></span><span class="qc-skel" style="aspect-ratio:4/5.8"></span>
   </div>
 </section>
 
-<section class="qc-sec" id="trendSec" style="display:none">
-  <div class="qc-section-title"><h2 id="trendTitle">Trending now</h2></div>
-  <div class="trend-grid" id="trendGrid"></div>
-</section>
-
-<section class="qc-sec">
-  <div class="qc-section-title"><h2>Shop by category</h2><a class="qc-btn ghost" href="categories.html">View all</a></div>
-  <div class="cat-grid" id="catGrid"></div>
-</section>
-
-<section class="qc-sec">
-  <div class="qc-section-title"><h2>Featured stores</h2><a class="qc-btn ghost" href="stores.html">View all stores</a></div>
-  <div class="qc-grid" id="storeGrid"></div>
-</section>
-
-<section class="qc-sec">
-  <div class="join-split">
-    <div class="join-card">
-      <h3>Shopping?</h3>
-      <p>No account needed. Browse any store's catalogue and message sellers directly — it's that simple.</p>
-      <a class="qc-btn primary" href="categories.html">Browse categories</a>
-    </div>
-    <div class="join-card seller">
-      <h3>Selling?</h3>
-      <p>Register your store in minutes, add your products or services, and let customers find you by category and location.</p>
-      <a class="qc-btn primary" href="seller-register.html">Register your store</a>
-    </div>
-  </div>
-</section>
-
-<section class="qc-sec">
-  <div class="qc-callout">
-    <h2>Give every local business, great or small, <span class="accent">a simple platform to connect with customers.</span></h2>
-    <p style="color:#C7CEDD;max-width:60ch;margin-top:14px">That's the whole idea behind QuickCart — built in Bulawayo, for Zimbabwean sellers and shoppers.</p>
-    <div style="margin-top:20px;display:flex;gap:14px;flex-wrap:wrap">
-      <a class="qc-btn primary" href="about.html">Read our story</a>
-      <a class="qc-btn ghost" href="donate.html">Support the platform</a>
-    </div>
-  </div>
-</section>
+<div class="qc-ad-slot" data-ad-slot="" style="margin:10px auto 30px"></div>
 
 <div id="qc-footer"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
-<script src="js/chrome.js"></script>
+<script src="js/chrome.js?v=5"></script>
 <script src="js/engagement.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+// Keep user text out of PostgREST filter syntax.
+function clean(q){ return q.replace(/[%,()*\\:."']/g," ").replace(/\s+/g," ").trim().slice(0,60); }
 
-function trendCardHtml(p, isTrending){
+var state = { q: "", cat: "", view: "products" };
+var cats = [], popular = {};
+
+function productCard(p){
   var img = (p.images && p.images[0]) || "";
   var store = p.qc_stores || {};
-  return '<a class="qc-card trend-card" href="store.html?slug='+(store.slug||"")+'" style="text-decoration:none;color:inherit">'
-    +(isTrending ? '<span class="qc-trend-badge">🔥 Popular</span>' : '')
-    +'<div class="trend-shot">'+(img?'<img src="'+img+'" alt="'+p.name+'">':'')+'</div>'
-    +'<div class="trend-body"><h3>'+p.name+'</h3><span class="store">'+(store.name||"QuickCart store")+'</span>'
-    +'<span class="price">'+(p.price!=null ? p.currency+' '+p.price : 'Ask price')+'</span></div></a>';
+  var pop = popular[p.id];
+  return '<a class="qc-card prod-card" href="store.html?slug='+encodeURIComponent(store.slug||"")+'">'
+    +'<div class="prod-shot">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'')
+    +(pop && pop.popularity_score > 0 ? '<span class="qc-trend-badge">Popular</span>' : (!p.in_stock ? '<span class="qc-shot-badge qc-pill amber">On request</span>' : ''))
+    +'<span class="qc-price-tag">'+window.qcPrice(p.price, p.currency)+'</span></div>'
+    +'<div class="prod-body"><h3>'+esc(p.name)+'</h3><span class="prod-store">'+esc(store.name||"QuickCart store")+'</span></div></a>';
+}
+function storeCard(s){
+  var loc = s.city || s.location || "Zimbabwe";
+  return '<a class="qc-card store-card" href="store.html?slug='+encodeURIComponent(s.slug)+'" style="text-decoration:none;color:inherit">'
+    +'<div class="store-cover">'+(s.cover_url?'<img src="'+esc(s.cover_url)+'" alt="" loading="lazy">':'<span class="qc-chev" style="width:90px;height:68px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))"></span>')
+    +'<span class="logo">'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="">':esc((s.name||"?").charAt(0)))+'</span></div>'
+    +'<div class="store-body"><h3>'+esc(s.name)+'</h3><p>'+esc(loc)+'</p></div></a>';
+}
+function emptyHtml(){
+  var what = state.q ? "nothing matches “"+esc(state.q)+"” yet" : "nothing here yet";
+  return '<div class="ex-empty"><span class="big">🔎</span><h3>Sorry, '+what+'</h3><p>QuickCart is growing every week. Try another word, or browse all categories. Selling this? List it free and be the first.</p>'
+    +'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="qc-btn ghost" href="categories.html">Browse categories</a><a class="qc-btn primary" href="seller-register.html">Sell it on QuickCart</a></div></div>';
+}
+
+async function run(){
+  var client = window.qc.client;
+  var grid = document.getElementById("resGrid");
+  var q = clean(state.q);
+  var catObj = cats.find(function(c){ return String(c.id) === String(state.cat); });
+  document.getElementById("resTitle").textContent = q ? "Results for “"+q+"”" : (catObj ? catObj.name : "Everything");
+
+  if (state.view === "products") {
+    var req = client.from("qc_products").select("*, qc_stores(name,slug)").order("in_stock",{ascending:false}).order("created_at",{ascending:false}).limit(60);
+    if (q) req = req.or("name.ilike.\"%"+q+"%\",description.ilike.\"%"+q+"%\"");
+    if (state.cat) req = req.eq("category_id", state.cat);
+    var { data } = await req; data = data || [];
+    if (!Object.keys(popular).length && data.length) popular = await window.qcEngage.popularity(client, data.map(function(p){return p.id;}));
+    document.getElementById("resCount").textContent = data.length + (data.length === 1 ? " listing" : " listings");
+    grid.innerHTML = data.length ? data.map(productCard).join("") : emptyHtml();
+  } else {
+    var sreq = client.from("qc_stores").select("*").eq("status","active").order("created_at",{ascending:false}).limit(60);
+    if (q) sreq = sreq.or("name.ilike.\"%"+q+"%\",description.ilike.\"%"+q+"%\"");
+    if (state.cat) sreq = sreq.eq("category_id", state.cat);
+    var { data: stores } = await sreq; stores = stores || [];
+    document.getElementById("resCount").textContent = stores.length + (stores.length === 1 ? " store" : " stores");
+    grid.innerHTML = stores.length ? stores.map(storeCard).join("") : emptyHtml();
+  }
+}
+
+function syncUrl(){
+  var u = new URL(location.href);
+  state.q ? u.searchParams.set("q", state.q) : u.searchParams.delete("q");
+  state.cat ? u.searchParams.set("cat", state.cat) : u.searchParams.delete("cat");
+  history.replaceState(null, "", u.pathname + u.search);
 }
 
 waitForClient(async function(){
   var client = window.qc.client;
+  var params = new URLSearchParams(location.search);
+  state.q = params.get("q") || "";
+  state.cat = params.get("cat") || "";
+  var input = document.getElementById("q"), form = document.getElementById("search");
+  input.value = state.q;
+  form.classList.toggle("has", !!state.q);
+  if (location.hash === "#search") setTimeout(function(){ input.focus(); }, 300);
 
-  // Trending: ranked by real buyer signal (WhatsApp clicks, likes, comments) once
-  // there's enough of it; falls back to showing whatever's currently in stock so
-  // the section never shows as empty while the platform is new.
-  var trending = await window.qcEngage.trending(client, 8);
-  var trendSec = document.getElementById("trendSec");
-  if (trending.length) {
-    document.getElementById("trendTitle").textContent = "Trending now";
-    document.getElementById("trendGrid").innerHTML = trending.map(function(p){ return trendCardHtml(p, true); }).join("");
-    trendSec.style.display = "";
-  } else {
-    var { data: fallbackProducts } = await client.from("qc_products").select("*, qc_stores(name,slug)").eq("in_stock", true).order("created_at",{ascending:false}).limit(8);
-    fallbackProducts = fallbackProducts || [];
-    if (fallbackProducts.length) {
-      document.getElementById("trendTitle").textContent = "Featured products";
-      document.getElementById("trendGrid").innerHTML = fallbackProducts.map(function(p){ return trendCardHtml(p, false); }).join("");
-      trendSec.style.display = "";
-    }
-  }
-
-  var { data: cats } = await client.from("qc_categories").select("*").order("sort_order");
-  cats = cats || [];
-  document.getElementById("catGrid").innerHTML = cats.slice(0,12).map(function(c){
-    return '<a class="cat-chip" href="category.html?slug='+c.slug+'"><span class="ic">'+(c.icon||"📦")+'</span><b>'+c.name+'</b></a>';
+  var { data } = await client.from("qc_categories").select("*").order("sort_order");
+  cats = data || [];
+  document.getElementById("catChips").innerHTML = '<button class="qc-chip'+(state.cat?'':' on')+'" data-cat="">All</button>' + cats.map(function(c){
+    return '<button class="qc-chip'+(String(c.id)===String(state.cat)?' on':'')+'" data-cat="'+c.id+'"><span>'+esc(c.icon||"")+'</span>'+esc(c.name)+'</button>';
   }).join("");
+  var onChip = document.querySelector("#catChips .qc-chip.on");
+  if (onChip) onChip.scrollIntoView({ block: "nearest", inline: "center" });
 
-  var { data: stores } = await client.from("qc_stores").select("*").eq("status","active").order("created_at",{ascending:false}).limit(6);
-  stores = stores || [];
-  document.getElementById("storeGrid").innerHTML = stores.length ? stores.map(function(s){
-    return '<a class="qc-card store-card" href="store.html?slug='+s.slug+'" style="text-decoration:none;color:inherit">'
-      +'<div class="store-cover">'+(s.cover_url?'<img src="'+s.cover_url+'" alt="">':'<span style="font-size:40px">🏪</span>')+'</div>'
-      +'<div class="store-body"><h3>'+s.name+'</h3><p>'+(s.location||"Zimbabwe")+'</p><span class="qc-pill green">Visit store</span></div></a>';
-  }).join("") : '<p class="qc-note">Stores will appear here as sellers join QuickCart. <a href="seller-register.html">Be the first</a>.</p>';
+  run();
 
-  var { count: storeCount } = await client.from("qc_stores").select("*",{count:"exact",head:true}).eq("status","active");
-  var { count: productCount } = await client.from("qc_products").select("*",{count:"exact",head:true});
-  document.getElementById("statStores").textContent = storeCount || 0;
-  document.getElementById("statProducts").textContent = productCount || 0;
+  form.addEventListener("submit", function(e){ e.preventDefault(); state.q = input.value.trim(); form.classList.toggle("has", !!state.q); input.blur(); syncUrl(); run(); });
+  input.addEventListener("input", function(){ form.classList.toggle("has", !!input.value); });
+  form.querySelector(".clear").addEventListener("click", function(){ input.value = ""; state.q = ""; form.classList.remove("has"); syncUrl(); run(); input.focus(); });
+  document.getElementById("catChips").addEventListener("click", function(e){
+    var b = e.target.closest(".qc-chip"); if (!b) return;
+    document.querySelectorAll("#catChips .qc-chip").forEach(function(x){ x.classList.toggle("on", x === b); });
+    state.cat = b.dataset.cat; syncUrl(); run();
+  });
+  document.querySelector(".ex-seg").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll(".ex-seg button").forEach(function(x){ var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
+    state.view = b.dataset.view; run();
+  });
 });
 </script>
 </body>

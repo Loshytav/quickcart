@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" class="qc-page-enter">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Register as a seller — QuickCart</title>
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -15,39 +15,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/brand.css">
-<style>
-.page-hero{background:var(--navy);color:var(--paper);padding:44px 16px}
-.page-hero-in{max-width:1440px;margin:0 auto}
-.page-hero h1{font-size:clamp(26px,4.4vw,40px);text-transform:uppercase}
-.page-hero p{color:#C7CEDD;margin-top:10px;max-width:60ch}
-.reg-wrap{max-width:540px;margin:0 auto}
-.reg-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:20px;padding:30px 28px}
-.oauth-row{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
-.oauth-btn{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--border-soft);border-radius:12px;padding:12px;font-weight:700;background:var(--surface)}
-.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:18px 0}
-.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:480px){.row2{grid-template-columns:1fr}}
-</style>
+<link rel="stylesheet" href="css/brand.css?v=5">
+
 </head>
 <body>
 
 <script>window.qcNoAds = true;</script>
 <div id="qc-header"></div>
 
-<section class="page-hero"><div class="page-hero-in">
-  <h1>Register your store</h1>
-  <p>Create your seller account, then set up your store and start adding products or services. It's free.</p>
-</div></section>
-
-<section class="qc-sec reg-wrap">
-  <div class="reg-card">
-    <div class="oauth-row">
-      <button class="oauth-btn" id="googleBtn" type="button">🔵 Continue with Google</button>
-    </div>
-    <div class="divider">or register with your details</div>
-
+<main class="qc-auth">
+  <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="ring r4"></span><span class="qc-orb green"></span><span class="qc-orb coral"></span>
+  <div class="qc-auth-in wide">
+    <span class="qc-logo-tile xl"><img src="img/mark-3d.svg" alt=""></span>
+    <h1>Open your free store</h1>
+    <p class="sub">Create your seller account, then add your products or services. Buyers reach you straight on WhatsApp. No fees, ever.</p>
+    <button class="oauth-btn" id="googleBtn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+    <div class="divider">OR REGISTER WITH YOUR DETAILS</div>
     <form id="registerForm">
       <div class="row2">
         <div class="qc-field"><label for="name">First name *</label><input class="qc-input" id="name" required></div>
@@ -66,17 +49,17 @@
       <div class="qc-field" id="cityFreeWrap" style="display:none"><label for="cityFree">City / area (type it in) *</label><input class="qc-input" id="cityFree" placeholder="e.g. Bulawayo"></div>
       <div class="qc-field"><label for="idnumber">National ID number</label><input class="qc-input" id="idnumber" placeholder="For verification — kept private"></div>
       <div class="qc-field"><label for="password">Password *</label><input class="qc-input" id="password" type="password" required minlength="6"></div>
-      <button class="qc-btn primary" type="submit" style="width:100%;justify-content:center">Create seller account</button>
-      <p class="qc-note" id="formMsg" style="margin-top:12px"></p>
+      <button class="qc-btn primary lg block" type="submit">Create my store account<span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
+      <p class="msg" id="formMsg" role="status"></p>
     </form>
-    <p class="qc-note" style="margin-top:16px;text-align:center">Already have an account? <a href="seller-login.html" style="color:var(--greenDeep);font-weight:700">Log in</a></p>
+    <p class="swap">Already have an account? <a href="seller-login.html">Log in</a></p>
   </div>
-</section>
+</main>
 
 <div id="qc-footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
-<script src="js/chrome.js"></script>
+<script src="js/chrome.js?v=5"></script>
 <script src="js/location.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }

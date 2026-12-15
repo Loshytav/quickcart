@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" class="qc-page-enter">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QuickCart — Zimbabwe's marketplace for local businesses</title>
 <meta name="description" content="QuickCart connects customers directly with local sellers across Zimbabwe — spices, groceries, fashion, repairs and more. Free to join, free to use, built for the community.">
 <link rel="icon" href="img/favicon.ico" sizes="any">
@@ -10,69 +10,289 @@
 <link rel="icon" href="img/favicon-16.png" type="image/png" sizes="16x16">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a0f1a">
+<meta name="theme-color" content="#0B1120">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="QuickCart">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/brand.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/mark-3d.svg">
+<link rel="stylesheet" href="css/brand.css?v=5">
 <style>
-.land-hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy) 62%,var(--navy2) 100%);color:var(--paper);position:relative;overflow:hidden;padding:88px 16px 96px;text-align:center}
-.land-hero::after{content:"";position:absolute;right:-140px;top:-140px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(30,219,122,.22),transparent 70%)}
-.land-hero::before{content:"";position:absolute;left:-120px;bottom:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,77,.18),transparent 70%)}
-.land-hero-in{max-width:760px;margin:0 auto;position:relative}
-.land-hero h1{font-size:clamp(34px,6vw,58px);text-transform:uppercase;line-height:1.08}
-.land-hero h1 .accent{color:var(--green)}
-.land-hero p{max-width:52ch;margin:22px auto 36px;font-size:18px;color:#C7CEDD}
-.land-cta{display:flex;justify-content:center}
-.land-cta a{font-size:16.5px;padding:16px 36px}
-.land-sub{margin-top:18px;color:#8d97af;font-size:14px}
-.land-sub a{color:var(--green);font-weight:700;text-decoration:none}
+/* ---------- Hero: navy stage continuing out of the header ---------- */
+.qc-home-hero{position:relative;isolation:isolate;overflow:hidden;color:var(--text-on-dark);
+  background:
+    radial-gradient(700px 420px at 78% 30%,rgba(30,219,122,.22),transparent 70%),
+    radial-gradient(520px 360px at 6% 110%,rgba(255,106,77,.16),transparent 70%),
+    linear-gradient(180deg,#0B1120 0%,#101A31 100%);
+  border-radius:0 0 44px 44px;box-shadow:0 30px 50px -34px rgba(11,17,32,.8)}
+.qc-home-hero::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:26px 26px;
+  mask-image:radial-gradient(80% 70% at 70% 40%,#000,transparent);-webkit-mask-image:radial-gradient(80% 70% at 70% 40%,#000,transparent)}
+.hh-in{max-width:1320px;margin:0 auto;padding:64px 24px 92px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
+.hh-in>*{min-width:0}
+.hh-kicker{display:inline-flex;align-items:center;gap:9px;font:600 13.5px/1 var(--body);color:#CFF8E2;padding:9px 14px 9px 10px;border-radius:99px;margin-bottom:22px;
+  background:linear-gradient(180deg,rgba(30,219,122,.2),rgba(30,219,122,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px rgba(30,219,122,.25)}
+.hh-kicker .flag{font-size:16px;line-height:1}
+.qc-home-hero h1{font-size:clamp(40px,5.6vw,76px);line-height:.98;letter-spacing:-.045em;color:#fff;max-width:11ch}
+.qc-home-hero h1 .accent{display:block;background:linear-gradient(180deg,#8DFBC4,#1EDB7A 55%,#12B866);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 24px rgba(30,219,122,.35))}
+.hh-lead{font-size:18.5px;line-height:1.55;color:#B8C1D3;max-width:44ch;margin:22px 0 28px}
+.hh-search{display:flex;align-items:center;gap:10px;max-width:560px;height:64px;padding:0 8px 0 20px;border-radius:99px;
+  background:linear-gradient(180deg,#FFFFFF,#EEF2EA);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(11,17,32,.08),0 0 0 1px rgba(255,255,255,.4),0 24px 50px -18px rgba(0,0,0,.75),0 0 0 6px rgba(255,255,255,.05)}
+.hh-search svg{width:22px;height:22px;color:#6B7584;flex:none}
+.hh-search input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 16.5px var(--body);color:var(--ink)}
+.hh-search input::placeholder{color:#8A93A0}
+.hh-search .qc-btn{height:48px;padding:0 24px}
+.hh-chips{margin-top:18px;max-width:560px}
+.hh-chips .qc-chip{font-size:13.5px;padding:8px 13px}
 
-.highlight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.highlight-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:28px 24px}
-.highlight-card .ic{font-size:30px;display:block;margin-bottom:14px}
-.highlight-card h3{font-size:19px;text-transform:uppercase;margin-bottom:8px}
-.highlight-card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
-@media(max-width:860px){.highlight-grid{grid-template-columns:1fr}}
+/* ---------- The 3D scene ---------- */
+.hh-scene{position:relative;height:540px;perspective:1300px}
+.hh-scene .qc-orb{z-index:0}
+.o-big{width:250px;height:250px;right:-30px;top:-10px;animation:qc-float 9s ease-in-out infinite}
+.o-amber{width:78px;height:78px;left:4%;top:58%;animation:qc-float 7s ease-in-out -2s infinite}
+.o-coral{width:46px;height:46px;right:30%;bottom:2%;animation:qc-float 6s ease-in-out -4s infinite}
+.o-glass{width:150px;height:150px;left:30%;top:-4%;animation:qc-float 10s ease-in-out -1s infinite}
+.o-ink{width:34px;height:34px;right:8%;top:46%;animation:qc-float 5s ease-in-out -3s infinite}
+.hh-tile{position:absolute;left:50%;top:50%;margin:-66px 0 0 -66px;z-index:3;animation:qc-float 6s ease-in-out infinite}
+.hh-card{position:absolute;z-index:2;width:206px;border-radius:24px;padding:8px;color:var(--ink);text-decoration:none;
+  background:linear-gradient(180deg,#fff,#F4F7F1);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(255,255,255,.5),0 40px 60px -26px rgba(0,0,0,.75),0 10px 20px -10px rgba(0,0,0,.35)}
+.hh-card .shot{position:relative;aspect-ratio:4/4.4;border-radius:17px;overflow:hidden;background:#DCE3D6}
+.hh-card .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.hh-card b{display:block;font:600 15px/1.2 var(--display);padding:10px 6px 2px}
+.hh-card span.s{display:block;font-size:12px;color:var(--muted);padding:0 6px 6px}
+.c-a{left:2%;top:8%;transform:rotateY(18deg) rotateX(8deg) rotateZ(-6deg);animation:qc-bob-a 8s ease-in-out infinite}
+.c-b{right:2%;top:38%;width:186px;transform:rotateY(-20deg) rotateX(6deg) rotateZ(5deg);animation:qc-bob-b 9s ease-in-out -2s infinite}
+.hh-chat{position:absolute;z-index:4;left:8%;bottom:4%;width:248px;padding:12px;border-radius:22px;display:grid;gap:8px;
+  background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(255,255,255,.14),0 30px 50px -20px rgba(0,0,0,.7);
+  transform:rotateX(10deg) rotateY(10deg);animation:qc-bob-a 7s ease-in-out -3s infinite}
+.hh-chat .b{font-size:13px;line-height:1.35;padding:8px 11px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.92);color:var(--ink);max-width:88%}
+.hh-chat .b.me{justify-self:end;border-radius:14px 14px 4px 14px;background:linear-gradient(180deg,#5FF08F,#25D366);color:var(--greenInk);font-weight:600}
+.hh-chat .who{display:flex;align-items:center;gap:8px;font:600 12px var(--body);color:#DDE4EF}
+.hh-chat .who i{width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#5FF08F,#159E48);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--greenInk)}
+@keyframes qc-float{0%,100%{translate:0 0}50%{translate:0 -14px}}
+@keyframes qc-bob-a{0%,100%{translate:0 0}50%{translate:0 -12px}}
+@keyframes qc-bob-b{0%,100%{translate:0 0}50%{translate:0 10px}}
+
+/* Entrance: the scene assembles once on load */
+.hh-scene>*{opacity:0}
+.hh-copy>*{opacity:0;animation:qc-rise .8s var(--ease) both}
+.hh-copy>*:nth-child(2){animation-delay:.06s}.hh-copy>*:nth-child(3){animation-delay:.12s}.hh-copy>*:nth-child(4){animation-delay:.18s}.hh-copy>*:nth-child(5){animation-delay:.24s}
+@keyframes qc-rise{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+.hh-scene.ready>*{opacity:1;transition:opacity .9s var(--ease)}
+.hh-scene.ready>*:nth-child(2){transition-delay:.1s}.hh-scene.ready>*:nth-child(3){transition-delay:.2s}.hh-scene.ready>*:nth-child(4){transition-delay:.3s}
+.hh-scene.ready>*:nth-child(5){transition-delay:.4s}.hh-scene.ready>*:nth-child(6){transition-delay:.5s}.hh-scene.ready>*:nth-child(n+7){transition-delay:.6s}
+
+/* ---------- Trust strip, overlapping the hero edge ---------- */
+.hh-trust{max-width:1080px;margin:-46px auto 0;position:relative;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;border-radius:28px;
+  background:linear-gradient(180deg,#FFFFFF,#F6F8F3);box-shadow:var(--clay-hover)}
+.hh-trust>div{display:flex;align-items:center;gap:13px;padding:10px 14px;border-radius:20px}
+.hh-trust>div+div{box-shadow:-1px 0 0 rgba(11,17,32,.07)}
+.ti{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;color:#fff}
+.ti svg{width:23px;height:23px}
+.ti.g{background:linear-gradient(180deg,#6CF6B2,#1EDB7A 50%,#0FA85C);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(4,90,46,.3),0 8px 16px -8px rgba(15,168,92,.8);color:var(--greenInk)}
+.ti.a{background:linear-gradient(180deg,#FFD58A,#FFB347 50%,#E88B12);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(130,70,0,.25),0 8px 16px -8px rgba(232,139,18,.8);color:#3A2000}
+.ti.c{background:linear-gradient(180deg,#FFA58E,#FF6A4D 50%,#D9431F);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(120,30,8,.25),0 8px 16px -8px rgba(217,67,31,.8);color:#2A0C04}
+.hh-trust b{display:block;font:700 15.5px/1.2 var(--display);letter-spacing:-.01em}
+.hh-trust span.t{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+
+/* ---------- Stores rail ---------- */
+.store-card .store-cover{aspect-ratio:16/8}
+.store-card .logo{position:absolute;left:14px;bottom:-22px;width:56px;height:56px;border-radius:17px;display:grid;place-items:center;overflow:hidden;
+  font:700 22px var(--display);color:var(--greenInk);background:linear-gradient(180deg,#6CF6B2,#1EDB7A 55%,#0FA85C);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 4px #fff,0 12px 20px -8px rgba(11,17,32,.45)}
+.store-card .logo img{width:100%;height:100%;object-fit:cover}
+.store-card .store-body{padding-top:30px}
+.store-card .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.store-card.open{border:2px dashed rgba(15,168,92,.35);background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.3));box-shadow:none;display:grid;place-items:center;text-align:center;padding:26px;min-height:270px}
+.store-card.open .plus{width:64px;height:64px;border-radius:21px;display:grid;place-items:center;margin:0 auto 14px;color:var(--greenInk);
+  background:linear-gradient(180deg,#6CF6B2,#1EDB7A 55%,#0FA85C);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(4,90,46,.3),0 14px 24px -10px rgba(15,168,92,.8)}
+.store-card.open .plus svg{width:28px;height:28px}
+.store-card.open h3{font-size:19px;margin-bottom:6px}
+.store-card.open p{margin:0;color:var(--muted);font-size:14px;max-width:28ch}
+
+/* ---------- Sell banner ---------- */
+.qc-sell-banner{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:20px;padding:52px 48px;min-height:340px}
+.qc-sell-banner h2{font-size:clamp(30px,4vw,50px);letter-spacing:-.035em;color:#fff;max-width:14ch;line-height:1}
+.qc-sell-banner h2 span{color:var(--green)}
+.qc-sell-banner p{color:#B8C1D3;font-size:17px;max-width:44ch;margin:16px 0 26px}
+.qc-sell-banner .cta{display:flex;gap:12px;flex-wrap:wrap}
+.sb-art{position:relative;height:280px}
+.sb-art .qc-logo-tile{position:absolute;left:50%;top:50%;margin:-66px 0 0 -66px;transform:rotate(-8deg)}
+.sb-art .qc-chev{position:absolute;width:150px;height:112px;left:2%;top:18%;filter:drop-shadow(0 18px 20px rgba(0,0,0,.5));transform:rotate(-8deg)}
+.sb-art .qc-orb.green{width:120px;height:120px;right:6%;top:4%}
+.sb-art .qc-orb.amber{width:44px;height:44px;right:22%;bottom:10%}
+.sb-stats{display:flex;gap:26px;margin-top:28px}
+.sb-stats b{display:block;font:700 30px/1 var(--display);color:#fff}
+.sb-stats span{font-size:13px;color:#8D97AF}
+
+/* ---------- How it works (a real sequence) ---------- */
+.how3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:step}
+.how3>div{padding:26px 24px;border-radius:var(--radius-md);position:relative;background:linear-gradient(180deg,#fff,var(--surface));box-shadow:var(--clay)}
+.how3 .n{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font:700 24px var(--display);color:#fff;margin-bottom:18px;
+  background:linear-gradient(160deg,#2A3656,#0B1120);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -3px 0 rgba(0,0,0,.4),0 12px 20px -10px rgba(11,17,32,.7)}
+.how3>div:nth-child(2) .n{background:linear-gradient(180deg,#6CF6B2,#1EDB7A 55%,#0FA85C);color:var(--greenInk);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(4,90,46,.3),0 12px 20px -10px rgba(15,168,92,.8)}
+.how3 h3{font-size:20px;margin-bottom:8px}
+.how3 p{margin:0;color:var(--muted);font-size:15px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1024px){
+  .hh-in{grid-template-columns:1fr;padding:22px 16px 74px;gap:6px}
+  .qc-home-hero{border-radius:0 0 34px 34px}
+  .hh-kicker{font-size:12.5px;margin-bottom:16px}
+  .qc-home-hero h1{font-size:clamp(36px,10.5vw,56px);max-width:12ch}
+  .hh-lead{font-size:16px;margin:14px 0 20px}
+  .hh-search{height:56px;padding:0 6px 0 16px}
+  .hh-search .qc-btn{height:44px;padding:0 18px}
+  .hh-chips{margin:14px -16px 0;padding:2px 16px 8px}
+  .hh-scene{height:300px;margin-top:10px}
+  .o-big{width:150px;height:150px;right:-30px;top:0}
+  .o-glass{width:96px;height:96px;left:-10px;top:0}
+  .o-amber{width:50px;height:50px;left:2%;top:62%}
+  .hh-tile .qc-logo-tile.xl{width:96px;height:96px;border-radius:30px}
+  .hh-tile{margin:-48px 0 0 -48px;left:50%;top:40%}
+  .hh-card{width:142px;border-radius:20px;padding:6px}
+  .hh-card .shot{border-radius:15px}
+  .hh-card b,.hh-card span.s{display:none}
+  .c-a{left:-2%;top:2%;width:132px}
+  .c-b{right:-2%;top:4%;width:124px}
+  .hh-tile{top:36%}
+  .hh-chat{left:50%;right:auto;bottom:-2%;width:230px;margin-left:-115px;padding:10px}
+  .o-big{width:120px;height:120px;right:18%;top:-14px}
+  .o-glass{display:none}
+  .o-ink{right:auto;left:44%;top:-4px}
+  .o-coral{right:3%;bottom:24%}
+  .hh-chat .b{font-size:12px}
+  .hh-trust{margin:-46px 14px 0;padding:6px;border-radius:24px;gap:0}
+  .hh-trust>div{flex-direction:column;text-align:center;gap:8px;padding:12px 4px 10px}
+  .hh-trust span.t{display:none}
+  .hh-trust b{font-size:12.5px;line-height:1.2}
+  .ti{width:40px;height:40px;border-radius:13px}
+  .ti svg{width:20px;height:20px}
+  .qc-sell-banner{grid-template-columns:1fr;padding:34px 22px 26px}
+  .sb-art{height:190px;order:-1;margin:-10px 0 0}
+  .sb-art .qc-chev{width:110px;height:82px}
+  .how3{grid-template-columns:1fr;gap:12px}
+  .how3>div{display:grid;grid-template-columns:auto 1fr;gap:0 16px;padding:18px}
+  .how3 .n{grid-row:span 2;margin:0;width:48px;height:48px;font-size:21px}
+  .how3 h3{font-size:17px;margin:2px 0 4px}
+  .how3 p{font-size:14px}
+}
+@media (max-width:420px){
+  .hh-chat{right:4%}
+}
+@media (prefers-reduced-motion:reduce){.hh-scene>*,.hh-copy>*{animation:none!important;opacity:1!important}}
 </style>
 </head>
 <body>
 
 <div id="qc-header"></div>
 
-<section class="land-hero">
-  <div class="land-hero-in">
-    <span class="qc-eyebrow" style="background:rgba(30,219,122,.15);color:var(--green)">🇿🇼 A free platform for Zimbabwe's local businesses</span>
-    <h1>Every local business,<br><span class="accent">one simple place.</span></h1>
-    <p>Find local sellers near you, chat with them directly, and support your community — or set up your own store in minutes. QuickCart is a gift to the community: free to join, free to use.</p>
-    <div class="land-cta">
-      <a class="qc-btn primary" href="signup.html" id="getStartedBtn">Get started</a>
+<section class="qc-home-hero">
+  <div class="hh-in">
+    <div class="hh-copy">
+      <span class="hh-kicker"><span class="flag">🇿🇼</span>Made in Bulawayo, for all of Zimbabwe</span>
+      <h1>Every local business, <span class="accent">one simple place.</span></h1>
+      <p class="hh-lead">Find sellers near you, see what they stock, and chat to them on WhatsApp in one tap. Free for shoppers. Free for sellers.</p>
+      <form class="hh-search" action="explore.html" method="get" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input name="q" type="search" placeholder="Try “peri peri” or “phone repairs”" aria-label="Search products, stores and services" autocomplete="off">
+        <button class="qc-btn primary" type="submit">Search</button>
+      </form>
+      <div class="qc-chips hh-chips" id="heroChips" aria-label="Popular categories"></div>
     </div>
-    <p class="land-sub">Already have an account? <a href="seller-login.html">Log in</a></p>
+
+    <div class="hh-scene" id="scene" aria-hidden="true">
+      <span class="qc-orb glass o-glass"></span>
+      <span class="qc-orb green o-big"></span>
+      <a class="hh-card c-a" href="store.html?slug=leonas-kitchen" tabindex="-1">
+        <div class="shot"><img src="img/choma.jpg" alt=""><span class="qc-price-tag"><small>R</small>10</span></div>
+        <b>Aroma Choma King</b><span class="s">Leona's Kitchen · Bulawayo</span>
+      </a>
+      <div class="hh-tile"><span class="qc-logo-tile xl"><img src="img/mark-3d.svg" alt=""></span></div>
+      <a class="hh-card c-b" href="store.html?slug=leonas-kitchen" tabindex="-1">
+        <div class="shot"><img src="img/seven.jpg" alt=""><span class="qc-price-tag"><small>R</small>10</span></div>
+        <b>Seven Colours</b><span class="s">Leona's Kitchen</span>
+      </a>
+      <span class="qc-orb amber o-amber"></span>
+      <span class="qc-orb ink o-ink"></span>
+      <div class="hh-chat">
+        <span class="who"><i>L</i>Leona's Kitchen</span>
+        <span class="b">Hi, is the Choma King still in stock?</span>
+        <span class="b me">Yes — R10 a sachet. Where in the CBD are you?</span>
+      </div>
+      <span class="qc-orb coral o-coral"></span>
+    </div>
   </div>
 </section>
 
+<div class="hh-trust" role="list">
+  <div role="listitem"><span class="ti g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.2 7.5L3.5 20.5l1.4-4.6A8.4 8.4 0 1 1 20.5 11.6z"/></svg></span><div><b>Chat on WhatsApp</b><span class="t">Straight to the seller, no middleman</span></div></div>
+  <div role="listitem"><span class="ti a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3.5 13.5V3.5h10l7.1 7.1a2 2 0 0 1 0 2.8z"/><circle cx="8.2" cy="8.2" r="1.4"/></svg></span><div><b>No fees, ever</b><span class="t">Free to browse, free to sell</span></div></div>
+  <div role="listitem"><span class="ti c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></span><div><b>Rated by real buyers</b><span class="t">See who you're dealing with</span></div></div>
+</div>
+
 <section class="qc-sec">
-  <div class="qc-section-title"><h2>What's inside</h2></div>
-  <div class="highlight-grid">
-    <div class="highlight-card"><span class="ic">🗺️</span><h3>Find local sellers</h3><p>Browse stores and products by category and by city — spices, groceries, fashion, repairs and more.</p></div>
-    <div class="highlight-card"><span class="ic">💬</span><h3>Message them directly</h3><p>Chat with a seller in-app or on WhatsApp. Agree on price, stock and delivery yourselves — no middleman.</p></div>
-    <div class="highlight-card"><span class="ic">⭐</span><h3>Trust built on ratings</h3><p>Buyers and sellers rate each other after dealing together, so good people build a reputation over time.</p></div>
+  <div class="qc-section-title">
+    <div><h2>Shop by category</h2></div>
+    <a class="qc-link-more" href="categories.html">All categories <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+  </div>
+  <div class="qc-bubbles" id="catBubbles">
+    <span class="qc-skel" style="height:110px"></span><span class="qc-skel" style="height:110px"></span><span class="qc-skel" style="height:110px"></span>
+    <span class="qc-skel" style="height:110px"></span><span class="qc-skel" style="height:110px"></span><span class="qc-skel" style="height:110px"></span>
   </div>
 </section>
 
+<section class="qc-sec" style="padding-top:8px">
+  <div class="qc-section-title">
+    <div><h2 id="prodTitle">Popular right now</h2><p id="prodSub">What Bulawayo is asking sellers about this week.</p></div>
+    <a class="qc-link-more" href="explore.html">See everything <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+  </div>
+  <div class="qc-grid" id="prodGrid">
+    <span class="qc-skel" style="aspect-ratio:4/5.8"></span><span class="qc-skel" style="aspect-ratio:4/5.8"></span><span class="qc-skel" style="aspect-ratio:4/5.8"></span><span class="qc-skel" style="aspect-ratio:4/5.8"></span>
+  </div>
+</section>
+
+<section class="qc-sec" style="padding-top:8px">
+  <div class="qc-section-title">
+    <div><h2>Shops on QuickCart</h2><p>Real local sellers. Tap in to see everything they offer.</p></div>
+    <a class="qc-link-more" href="stores.html">All stores <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+  </div>
+  <div class="qc-rail" id="storeRail"><span class="qc-skel" style="height:270px"></span><span class="qc-skel" style="height:270px"></span><span class="qc-skel" style="height:270px"></span></div>
+</section>
+
 <section class="qc-sec">
-  <div class="qc-callout">
-    <h2>Give every local business, great or small, <span class="accent">a simple platform to connect with customers.</span></h2>
-    <p style="color:#C7CEDD;max-width:60ch;margin-top:14px">That's the whole idea behind QuickCart — built in Bulawayo, for Zimbabwean sellers and shoppers.</p>
-    <div style="margin-top:20px;display:flex;gap:14px;flex-wrap:wrap">
-      <a class="qc-btn primary" href="about.html">Read our story</a>
-      <a class="qc-btn ghost" href="donate.html">Support the platform</a>
+  <div class="qc-dark qc-sell-banner">
+    <div>
+      <h2>Sell on QuickCart. <span>It's free.</span></h2>
+      <p>List what you sell in minutes. Customers find you by category and city, then message you straight on WhatsApp. No commission, no card machine, no website to build.</p>
+      <div class="cta">
+        <a class="qc-btn primary lg" href="seller-register.html">Open your free store</a>
+        <a class="qc-btn ghost lg" href="#how">How it works</a>
+      </div>
+      <div class="sb-stats"><div><b id="statStores">—</b><span>Stores live</span></div><div><b id="statProducts">—</b><span>Listings</span></div><div><b>R0</b><span>Fees, forever</span></div></div>
     </div>
+    <div class="sb-art" aria-hidden="true">
+      <span class="qc-chev"></span>
+      <span class="qc-orb green"></span>
+      <span class="qc-logo-tile xl"><img src="img/mark-3d.svg" alt=""></span>
+      <span class="qc-orb amber"></span>
+    </div>
+  </div>
+</section>
+
+<section class="qc-sec" id="how" style="padding-top:8px">
+  <div class="qc-section-title"><div><h2>How buying works</h2><p>QuickCart makes the introduction. You and the seller do the rest.</p></div></div>
+  <div class="how3">
+    <div><span class="n">1</span><h3>Find it nearby</h3><p>Search or browse by category and city. Every listing shows the shop, the price and how other buyers rated them.</p></div>
+    <div><span class="n">2</span><h3>Tap WhatsApp</h3><p>One tap opens a chat with the seller's WhatsApp Business, with the product already in the message.</p></div>
+    <div><span class="n">3</span><h3>Agree and collect</h3><p>Sort out price, stock and delivery between you. Then rate each other so good sellers stand out.</p></div>
   </div>
 </section>
 
@@ -80,18 +300,84 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
-<script src="js/chrome.js"></script>
+<script src="js/chrome.js?v=5"></script>
+<script src="js/engagement.js"></script>
 <script>
-// If someone's already logged in and lands on the marketing homepage, send them
-// straight to their dashboard instead of showing them the pitch again.
+// Scene assembles once the images it shows are ready (no half-loaded pop-in).
+(function(){
+  var scene = document.getElementById("scene");
+  var imgs = scene.querySelectorAll("img"), left = imgs.length;
+  function go(){ scene.classList.add("ready"); }
+  imgs.forEach(function(i){ if (i.complete) { if(--left===0) go(); } else { i.addEventListener("load", function(){ if(--left===0) go(); }); i.addEventListener("error", function(){ if(--left===0) go(); }); } });
+  setTimeout(go, 1500);
+})();
+
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
+
+function productCard(p, badge){
+  var img = (p.images && p.images[0]) || "";
+  var store = p.qc_stores || {};
+  return '<a class="qc-card prod-card" href="store.html?slug='+encodeURIComponent(store.slug||"")+'">'
+    +'<div class="prod-shot">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'')
+    +(badge?'<span class="qc-trend-badge">'+badge+'</span>':'')
+    +'<span class="qc-price-tag">'+window.qcPrice(p.price, p.currency)+'</span></div>'
+    +'<div class="prod-body"><h3>'+esc(p.name)+'</h3><span class="prod-store">'+esc(store.name||"QuickCart store")+'</span></div></a>';
+}
+
 waitForClient(async function(){
   var client = window.qc.client;
-  var { data: { user } } = await client.auth.getUser();
-  if (user) {
-    var getStarted = document.getElementById("getStartedBtn");
-    if (getStarted) { getStarted.textContent = "Go to my QuickCart"; getStarted.href = "buyer-dashboard.html"; }
-  }
+
+  // Categories → bubbles + hero chips
+  client.from("qc_categories").select("*").order("sort_order").then(function(res){
+    var cats = res.data || [];
+    document.getElementById("catBubbles").innerHTML = cats.map(function(c){
+      return '<a class="qc-bubble" href="category.html?slug='+encodeURIComponent(c.slug)+'"><span class="orb"><span>'+esc(c.icon||"📦")+'</span></span>'+esc(c.name)+'</a>';
+    }).join("");
+    document.getElementById("heroChips").innerHTML = cats.slice(0,6).map(function(c){
+      return '<a class="qc-chip" href="category.html?slug='+encodeURIComponent(c.slug)+'"><span>'+esc(c.icon||"")+'</span>'+esc(c.name)+'</a>';
+    }).join("");
+  });
+
+  // Products: ranked by real buyer signal when there is enough of it,
+  // otherwise the newest in-stock listings.
+  (async function(){
+    var trending = await window.qcEngage.trending(client, 10);
+    var grid = document.getElementById("prodGrid");
+    if (trending.length) {
+      grid.innerHTML = trending.map(function(p){ return productCard(p, "Popular"); }).join("");
+    } else {
+      var { data } = await client.from("qc_products").select("*, qc_stores(name,slug)").eq("in_stock", true).order("created_at",{ascending:false}).limit(10);
+      data = data || [];
+      document.getElementById("prodTitle").textContent = "Fresh in store";
+      document.getElementById("prodSub").textContent = "The newest listings from local sellers.";
+      grid.innerHTML = data.length ? data.map(function(p){ return productCard(p); }).join("") : '<p class="qc-note">Listings will appear here as sellers add them.</p>';
+    }
+  })();
+
+  // Stores rail, always ending with an invitation to open one
+  (async function(){
+    var { data: stores } = await client.from("qc_stores").select("*").eq("status","active").order("created_at",{ascending:false}).limit(8);
+    stores = stores || [];
+    var html = stores.map(function(s){
+      var loc = [s.city, s.location].filter(Boolean)[0] || "Zimbabwe";
+      return '<a class="qc-card store-card" href="store.html?slug='+encodeURIComponent(s.slug)+'" style="text-decoration:none;color:inherit">'
+        +'<div class="store-cover">'+(s.cover_url?'<img src="'+esc(s.cover_url)+'" alt="" loading="lazy">':'<span class="qc-chev" style="width:96px;height:72px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))"></span>')
+        +'<span class="logo">'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="">':esc((s.name||"?").charAt(0)))+'</span></div>'
+        +'<div class="store-body"><h3>'+esc(s.name)+'</h3><p>'+esc(loc)+'</p><div class="row"><span class="qc-pill green">Open now on WhatsApp</span><span class="qc-link-more" style="padding:0">Visit '+ARROW+'</span></div></div></a>';
+    }).join("");
+    html += '<a class="qc-card store-card open" href="seller-register.html" style="text-decoration:none;color:inherit"><div><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><h3>Your shop could be here</h3><p>Open a free store and get found by buyers across Zimbabwe.</p></div></a>';
+    document.getElementById("storeRail").innerHTML = html;
+  })();
+
+  // Live counts for the seller banner
+  (async function(){
+    var s = await client.from("qc_stores").select("*",{count:"exact",head:true}).eq("status","active");
+    var p = await client.from("qc_products").select("*",{count:"exact",head:true});
+    document.getElementById("statStores").textContent = s.count || 0;
+    document.getElementById("statProducts").textContent = p.count || 0;
+  })();
 });
 </script>
 </body>

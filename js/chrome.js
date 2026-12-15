@@ -8,11 +8,35 @@
     return '<a class="' + active.trim() + '" href="' + href + '">' + label + "</a>";
   }
 
+  // Line icons (24px, stroke) shared by the header and the mobile tab bar.
+  var ICON = {
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.2 12 3.5l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-6h-5.6v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg>',
+    explore: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg>',
+    feed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
+    inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.2 7.5L3.5 20.5l1.4-4.6A8.4 8.4 0 1 1 20.5 11.6z"/></svg>',
+    me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2"/><path d="M4 20.5a8 8 0 0 1 16 0"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 0 0-8.5 14.7L2.2 21.8l5-1.3A9.8 9.8 0 1 0 12 2.2zm0 1.8a8 8 0 1 1-4.1 14.9l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4z"/><path d="M9.2 7.2c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5 0 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.2-.2-.5-.3l-1.9-.9c-.3-.1-.4-.1-.6.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.8-.8-1.4-1.7-1.5-2-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5z"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4.5M5 4.5c4-2.4 7 2.4 11 0 1-.6 2-.5 3 0v9c-1-.5-2-.6-3 0-4 2.4-7-2.4-11 0"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>'
+  };
+  window.qcIcon = ICON;
+
+  // Price as shown on cards: "R10", "$4.50", "ZiG 120". Small currency mark,
+  // big number, no trailing ".00".
+  var CUR = { ZAR: "R", USD: "$", BWP: "P", GBP: "£", EUR: "€", ZWG: "ZiG ", ZWL: "ZWL " };
+  window.qcPrice = function (price, currency) {
+    if (price == null || price === "") return "Ask price";
+    var n = Number(price);
+    var num = isNaN(n) ? String(price) : (n % 1 === 0 ? n.toLocaleString("en-US") : n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    var cur = currency ? (CUR[currency] || currency + " ") : "";
+    return "<small>" + cur.trim() + "</small>" + num;
+  };
+
   var header =
     '<header class="qc-top"><div class="qc-top-in">' +
-    '<a class="qc-brand" href="index.html"><img src="img/logo-mark.png" alt="">' +
-    '<span class="q">Quick</span><span class="c">Cart</span></a>' +
-    '<button class="qc-burger" id="qc-burger" type="button" aria-label="Menu" aria-expanded="false"><span></span></button>' +
+    '<a class="qc-brand" href="index.html" aria-label="QuickCart home"><span class="qc-logo-tile"><img src="img/mark-3d.svg" alt=""></span>' +
+    '<span class="wm"><span class="q">Quick</span><span class="c">Cart</span></span></a>' +
     '<nav class="qc-nav" aria-label="Main">' +
     nav("explore.html", "Explore") +
     nav("categories.html", "Categories") +
@@ -20,16 +44,42 @@
     nav("feed.html", "Feed") +
     nav("about.html", "About") +
     "</nav>" +
+    '<form class="qc-search" action="explore.html" method="get" role="search">' + ICON.search +
+    '<input name="q" type="search" placeholder="Search spices, shops, services…" aria-label="Search QuickCart" autocomplete="off"></form>' +
+    '<a class="qc-icon-btn qc-search-btn" href="explore.html#search" aria-label="Search">' + ICON.search + '</a>' +
+    '<button class="qc-burger" id="qc-burger" type="button" aria-label="Menu" aria-expanded="false"><span></span></button>' +
     '<div class="qc-actions" id="qc-actions">' +
-    '<a class="qc-btn ghost" href="messages.html" id="qc-messages-link" style="display:none">💬 Messages</a>' +
+    '<a class="qc-btn ghost" href="messages.html" id="qc-messages-link" style="display:none">Messages</a>' +
     '<a class="qc-btn ghost" href="seller-login.html" id="qc-login-link">Log in</a>' +
     '<a class="qc-btn primary" href="signup.html" id="qc-cta-link">Get started</a>' +
-    '<button class="qc-btn ghost" id="qc-install-btn" style="display:none" type="button">📲 Install app</button>' +
+    '<button class="qc-btn ghost" id="qc-install-btn" style="display:none" type="button">Install app</button>' +
     "</div></div></header>";
+
+  // Which tab a page belongs to in the mobile tab bar.
+  var TAB_OF = {
+    "index.html": "home",
+    "explore.html": "explore", "categories.html": "explore", "category.html": "explore", "stores.html": "explore", "store.html": "explore",
+    "feed.html": "feed",
+    "messages.html": "inbox",
+    "profile.html": "me", "public-profile.html": "me", "buyer-dashboard.html": "me", "seller-dashboard.html": "me",
+    "seller-login.html": "me", "signup.html": "me", "seller-register.html": "me", "seller-onboarding.html": "me"
+  };
+  function tab(key, href, label, id) {
+    return '<a href="' + href + '"' + (id ? ' id="' + id + '"' : "") + (TAB_OF[path] === key ? ' class="on" aria-current="page"' : "") + ">" +
+      ICON[key] + "<span>" + label + "</span></a>";
+  }
+  var tabbar =
+    '<nav class="qc-tabbar" aria-label="Quick navigation">' +
+    tab("home", "index.html", "Home") +
+    tab("explore", "explore.html", "Explore") +
+    tab("feed", "feed.html", "Feed") +
+    tab("inbox", "messages.html", "Inbox", "qc-tab-inbox") +
+    tab("me", "seller-login.html", "Me", "qc-tab-me") +
+    "</nav>";
 
   var footer =
     '<footer class="qc-foot"><div class="qc-foot-in">' +
-    '<div><div class="qc-foot-brand"><img src="img/logo-mark.png" alt="">QuickCart</div>' +
+    '<div><div class="qc-foot-brand"><span class="qc-logo-tile"><img src="img/mark-3d.svg" alt=""></span>QuickCart</div>' +
     '<p class="tag">A simple platform for every local business, great or small, to connect with customers in Zimbabwe — starting in Bulawayo.</p></div>' +
     '<div><h4>Marketplace</h4>' +
     '<a href="categories.html">Browse categories</a>' +
@@ -52,6 +102,48 @@
     var f = document.getElementById("qc-footer");
     if (h) h.outerHTML = header;
     if (f) f.outerHTML = footer;
+    if (h && !document.querySelector(".qc-tabbar") && !window.qcNoTabbar) document.body.insertAdjacentHTML("beforeend", tabbar);
+
+    // Header gains a shadow once the page scrolls; the tab bar tucks away while
+    // scrolling down through content and comes back on any upward scroll.
+    var topEl = document.querySelector(".qc-top");
+    var tabEl = document.querySelector(".qc-tabbar");
+    var lastY = window.scrollY, ticking = false;
+    window.addEventListener("scroll", function () {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () {
+        var y = window.scrollY;
+        if (topEl) topEl.classList.toggle("scrolled", y > 8);
+        if (tabEl && !document.activeElement.matches("input,textarea")) {
+          if (y > lastY + 6 && y > 240) tabEl.classList.add("hide");
+          else if (y < lastY - 6 || y < 240) tabEl.classList.remove("hide");
+        }
+        lastY = y; ticking = false;
+      });
+    }, { passive: true });
+
+    // Hide the tab bar while the on-screen keyboard is likely up.
+    if (tabEl) {
+      document.addEventListener("focusin", function (e) { if (e.target.matches("input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select")) tabEl.classList.add("hide"); });
+      document.addEventListener("focusout", function () { setTimeout(function () { if (!document.activeElement || !document.activeElement.matches("input,textarea,select")) tabEl.classList.remove("hide"); }, 120); });
+    }
+
+    // Show/hide password eye buttons.
+    document.addEventListener("click", function (e) {
+      var eye = e.target.closest(".qc-eye"); if (!eye) return;
+      var inp = document.getElementById(eye.dataset.for); if (!inp) return;
+      var show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      eye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      eye.style.color = show ? "var(--greenDeep)" : "";
+    });
+
+    // Header search: empty submit just opens Explore.
+    var searchForm = document.querySelector(".qc-search");
+    if (searchForm) searchForm.addEventListener("submit", function (e) {
+      var q = searchForm.querySelector("input").value.trim();
+      if (!q) { e.preventDefault(); location.href = "explore.html"; }
+    });
     var y = document.getElementById("qc-year");
     if (y) y.textContent = new Date().getFullYear();
 
@@ -113,6 +205,8 @@
 
           if (messagesLink) messagesLink.style.display = "";
           if (loginLink) { loginLink.textContent = "My profile"; loginLink.href = "profile.html"; }
+          var meTab = document.getElementById("qc-tab-me");
+          if (meTab) meTab.href = "buyer-dashboard.html";
 
           var { data: seller } = await window.qc.client.from("qc_accounts").select("username").eq("id", user.id).maybeSingle();
 
@@ -188,7 +282,7 @@
       var banner = document.createElement("div");
       banner.id = "qc-ios-install-banner";
       banner.style.cssText =
-        "position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;background:#0f1726;" +
+        "position:fixed;left:12px;right:12px;bottom:calc(var(--tabbar-h,0px) + 22px + env(safe-area-inset-bottom));z-index:9998;background:#0f1726;" +
         "border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;" +
         "color:#eef2f7;font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:center;" +
         "box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:inherit";
@@ -227,13 +321,38 @@
       document.querySelectorAll(".qc-reveal").forEach(function (el) { el.classList.add("in"); });
     }
 
-    // Page entrance: whole page fades/rises in once, staggered by top-level
-    // section, right after the header/footer are injected. See the
-    // .qc-page-ready keyframes in brand.css. Runs once per navigation.
-    requestAnimationFrame(function () {
-      document.documentElement.classList.remove("qc-page-enter");
-      document.body.classList.add("qc-page-ready");
-    });
+    // 3D tilt + moving light on cards (mouse/trackpad only). The card leans
+    // toward the pointer and a soft specular highlight follows it; on leave it
+    // springs back. Delegated, so cards rendered later by page scripts get it too.
+    var fine = window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (fine && !calm) {
+      var tiltEl = null, raf = 0, lastEvt = null;
+      var reset = function (el) {
+        el.classList.remove("is-tilting");
+        el.style.removeProperty("--rx"); el.style.removeProperty("--ry");
+      };
+      document.addEventListener("pointermove", function (e) {
+        var el = e.target.closest && e.target.closest(".qc-card");
+        if (el !== tiltEl) { if (tiltEl) reset(tiltEl); tiltEl = el; }
+        if (!el) return;
+        lastEvt = e;
+        if (raf) return;
+        raf = requestAnimationFrame(function () {
+          raf = 0;
+          if (!tiltEl || !lastEvt) return;
+          var r = tiltEl.getBoundingClientRect();
+          var px = (lastEvt.clientX - r.left) / r.width, py = (lastEvt.clientY - r.top) / r.height;
+          var max = r.width > 420 ? 2.5 : 6;
+          tiltEl.classList.add("is-tilting");
+          tiltEl.style.setProperty("--ry", ((px - .5) * max * 2).toFixed(2) + "deg");
+          tiltEl.style.setProperty("--rx", ((.5 - py) * max * 2).toFixed(2) + "deg");
+          tiltEl.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+          tiltEl.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+        });
+      }, { passive: true });
+      document.addEventListener("pointerleave", function () { if (tiltEl) { reset(tiltEl); tiltEl = null; } });
+    }
 
     // Button press ripple: any click on a .qc-btn (or inside one) spawns a
     // short-lived .qc-ripple span at the click point. One listener for the

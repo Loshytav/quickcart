@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="qc-page-enter">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,21 +15,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/brand.css?v=5">
 <style>
-.page-hero{background:var(--navy);color:var(--paper);padding:40px 16px}
-.page-hero-in{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:14px}
-.page-hero .ic{font-size:40px}
-.page-hero h1{font-size:clamp(26px,4.2vw,40px);text-transform:uppercase}
-.prod-card{display:flex;flex-direction:column}
-.prod-shot{aspect-ratio:4/5;background:var(--surface-sunken);border-bottom:1px solid var(--border-soft);overflow:hidden}
-.prod-shot img{width:100%;height:100%;object-fit:cover}
-.prod-body{padding:15px 16px 17px;display:flex;flex-direction:column;gap:8px;flex:1}
-.prod-body h3{font-size:17px;text-transform:uppercase}
-.prod-body p{margin:0;color:var(--muted);font-size:14px}
-.prod-meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:8px}
-.prod-price{font-weight:800;font-family:var(--display)}
-.store-tag{font-size:13px;color:var(--greenDeep);text-decoration:none;font-weight:700}
+.page-hero-in{max-width:1272px;margin:0 auto;display:flex;align-items:center;gap:18px}
+.cat-orb{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:40px;flex:none;
+  background:radial-gradient(circle at 30% 25%,#fff 0 14%,#DBFBE9 45%,#8FE7BB 100%);
+  box-shadow:inset -6px -10px 18px rgba(11,17,32,.15),inset 6px 8px 14px rgba(255,255,255,.9),0 20px 30px -14px rgba(0,0,0,.7)}
+.cat-orb span{filter:drop-shadow(0 6px 6px rgba(11,17,32,.3))}
+@media (max-width:1024px){.cat-orb{width:64px;height:64px;font-size:30px}}
 </style>
 </head>
 <body>
@@ -37,12 +30,12 @@
 <div id="qc-header"></div>
 
 <section class="page-hero"><div class="page-hero-in">
-  <span class="ic" id="catIcon">📦</span>
-  <div><h1 id="catName">Category</h1><p class="qc-note" style="color:#C7CEDD" id="catMeta"></p></div>
+  <span class="cat-orb"><span id="catIcon">📦</span></span>
+  <div><h1 id="catName">Category</h1><p id="catMeta" style="margin:6px 0 0"></p></div>
 </div></section>
 
 <section class="qc-sec">
-  <div class="qc-grid" id="prodGrid"></div>
+  <div class="qc-grid" id="prodGrid"><span class="qc-skel" style="aspect-ratio:4/6.2"></span><span class="qc-skel" style="aspect-ratio:4/6.2"></span><span class="qc-skel" style="aspect-ratio:4/6.2"></span><span class="qc-skel" style="aspect-ratio:4/6.2"></span></div>
 </section>
 
 <div class="qc-ad-slot" data-ad-slot="" style="margin:10px auto 30px"></div>
@@ -50,7 +43,7 @@
 <div id="qc-footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
-<script src="js/chrome.js"></script>
+<script src="js/chrome.js?v=5"></script>
 <script src="js/track.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
@@ -68,7 +61,6 @@ waitForClient(async function(){
   document.getElementById("pageTitle").textContent = cat.name + " — QuickCart";
   document.getElementById("catIcon").textContent = cat.icon || "📦";
   document.getElementById("catName").textContent = cat.name;
-  document.getElementById("catMeta").textContent = cat.kind === "service" ? "Services" : "Products";
   // Apply this category's visual mood (brand colors stay the same; only
   // card warmth/radius/shadow character shifts to match the product type).
   if (cat.mood && cat.mood !== "default") document.body.setAttribute("data-mood", cat.mood);
@@ -78,19 +70,21 @@ waitForClient(async function(){
     .eq("category_id", cat.id).eq("in_stock", true).order("created_at",{ascending:false});
 
   products = products || [];
+  function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  document.getElementById("catMeta").textContent = (cat.kind === "service" ? "Services" : "Products") + " · " + products.length + (products.length === 1 ? " listing" : " listings");
   document.getElementById("prodGrid").innerHTML = products.length ? products.map(function(p){
     var store = p.qc_stores || {};
     var img = (p.images && p.images[0]) || "";
     var msg = "Hi! I'm interested in \""+p.name+"\" on QuickCart"+(store.name?" from "+store.name:"")+". Is it still available?";
     var wa = store.whatsapp_number ? waLink(store.whatsapp_number, msg) : "#";
     return '<article class="qc-card prod-card">'
-      +'<div class="prod-shot">'+(img?'<img src="'+img+'" alt="'+p.name+'">':'')+'</div>'
-      +'<div class="prod-body"><h3>'+p.name+'</h3>'
-      +(store.slug ? '<a class="store-tag" href="store.html?slug='+store.slug+'">'+store.name+'</a>' : '')
-      +'<p>'+(p.description||"")+'</p>'
-      +'<div class="prod-meta"><span class="prod-price">'+(p.price!=null ? p.currency+' '+p.price : 'Ask price')+'</span>'
-      +'<a class="qc-wa-btn" target="_blank" rel="noopener" data-store="'+(p.store_id||"")+'" data-product="'+p.id+'" data-wa="1" href="'+wa+'">💬 WhatsApp</a></div></div></article>';
-  }).join("") : '<p class="qc-note">No listings in this category yet.</p>';
+      +'<a class="prod-shot" href="store.html?slug='+encodeURIComponent(store.slug||"")+'" style="display:block">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'')
+      +'<span class="qc-price-tag">'+window.qcPrice(p.price, p.currency)+'</span></a>'
+      +'<div class="prod-body"><h3>'+esc(p.name)+'</h3>'
+      +(store.slug ? '<a class="prod-store" href="store.html?slug='+encodeURIComponent(store.slug)+'">'+esc(store.name)+'</a>' : '')
+      +'<p>'+esc(p.description||"")+'</p>'
+      +'<div class="prod-cta"><a class="qc-wa-btn" target="_blank" rel="noopener" data-store="'+(p.store_id||"")+'" data-product="'+p.id+'" data-wa="1" href="'+wa+'">'+window.qcIcon.wa+'<span>WhatsApp</span></a></div></div></article>';
+  }).join("") : '<div class="qc-card" style="grid-column:1/-1;padding:40px 22px;text-align:center"><h3 style="font-size:20px;margin-bottom:6px">Nothing listed here yet</h3><p class="qc-note" style="margin:0 auto 18px;max-width:40ch">Sellers are joining every week. Sell in this category? Your listing would be the first one buyers see.</p><a class="qc-btn primary" href="seller-register.html">List it free</a></div>';
 
   document.getElementById("prodGrid").addEventListener("click", function(e){
     var wa = e.target.closest("[data-wa]");

@@ -4,10 +4,11 @@
 // fallback. Deliberately network-first for everything so sellers/buyers never see
 // stale product data or prices.
 
-const CACHE_NAME = "quickcart-shell-v1";
+const CACHE_NAME = "quickcart-shell-v5";
 const SHELL_ASSETS = [
   "/quickcart/index.html",
-  "/quickcart/css/brand.css",
+  "/quickcart/css/brand.css?v=5",
+  "/quickcart/img/mark-3d.svg",
   "/quickcart/img/icon-192.png",
   "/quickcart/img/logo-mark.png",
 ];
