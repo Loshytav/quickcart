@@ -143,22 +143,39 @@ function bindFeedEvents(){
       span.textContent = Math.max(0, +span.textContent + (liked?-1:1));
     };
   });
+  // A promise that settles (resolve or reject) within `ms`, so a share/clipboard API
+  // that hangs instead of rejecting (seen with navigator.clipboard.writeText awaiting a
+  // permission prompt that never resolves) can't block the rest of the handler.
+  function withTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise(function(_, reject){ setTimeout(function(){ reject(new Error("timeout")); }, ms); })
+    ]);
+  }
+
   document.querySelectorAll(".share-btn").forEach(function(btn){
     btn.onclick = async function(){
       var postId = btn.dataset.post;
       var url = location.origin + location.pathname.replace(/[^/]*$/, "") + "feed.html?post=" + postId;
 
-      // Try the native share sheet, then clipboard — but none of these are allowed to
-      // block the actual share-count increment below, since any of them can throw or
-      // hang (permissions, unsupported API) in ways that would otherwise stop this
-      // handler before it records the share. No prompt() fallback: a blocking dialog
-      // can freeze the page, so if clipboard access fails we just show the link inline.
+      // Record the share first and immediately — this is the one thing that must always
+      // happen, so it never waits on the share-sheet/clipboard UX below.
+      try {
+        await client.rpc("qc_increment_post_share", { p_post_id: postId });
+        var span = btn.querySelector(".share-count");
+        span.textContent = (+span.textContent || 0) + 1;
+      } catch (e) {}
+
+      // Best-effort share UX: native share sheet, then clipboard, each capped with a
+      // timeout so a hung permission prompt can't leave the button stuck. No prompt()
+      // fallback — a blocking dialog can freeze the page — so if clipboard access fails
+      // or times out, show the link inline instead.
       var shared = false;
       if (navigator.share) {
-        try { await navigator.share({ title: "QuickCart", url: url }); shared = true; } catch (e) { shared = false; }
+        try { await withTimeout(navigator.share({ title: "QuickCart", url: url }), 4000); shared = true; } catch (e) { shared = false; }
       }
       if (!shared) {
-        try { await navigator.clipboard.writeText(url); btn.title = "Link copied!"; }
+        try { await withTimeout(navigator.clipboard.writeText(url), 2000); btn.title = "Link copied!"; }
         catch (e) {
           var tip = document.createElement("span");
           tip.textContent = url;
@@ -167,12 +184,6 @@ function bindFeedEvents(){
           setTimeout(function(){ tip.remove(); }, 15000);
         }
       }
-
-      try {
-        await client.rpc("qc_increment_post_share", { p_post_id: postId });
-        var span = btn.querySelector(".share-count");
-        span.textContent = (+span.textContent || 0) + 1;
-      } catch (e) {}
     };
   });
   document.querySelectorAll(".comment-toggle").forEach(function(btn){
