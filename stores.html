@@ -22,7 +22,7 @@
 .page-hero-in{max-width:1180px;margin:0 auto}
 .page-hero h1{font-size:clamp(28px,4.6vw,44px);text-transform:uppercase}
 .page-hero p{color:#C7CEDD;margin-top:10px}
-.store-cover{aspect-ratio:16/9;background:linear-gradient(135deg,var(--greenPale),#fff);border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.store-cover{aspect-ratio:16/9;background:linear-gradient(135deg,var(--greenPale),var(--surface));border-bottom:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .store-cover img{width:100%;height:100%;object-fit:cover}
 .store-body{padding:16px 18px 18px}
 .store-body h3{font-size:19px;text-transform:uppercase;margin-bottom:4px}
@@ -43,6 +43,8 @@
 <section class="qc-sec">
   <div class="filters">
     <select id="catFilter"><option value="">All categories</option></select>
+    <select id="countryFilter"><option value="">All countries</option></select>
+    <select id="cityFilter"><option value="">All cities</option></select>
   </div>
   <div class="qc-grid" id="storeGridFull"></div>
 </section>
@@ -51,22 +53,41 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
+<script src="js/location.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 var allStores = [];
 
-function render(catId){
-  var list = catId ? allStores.filter(function(s){return String(s.category_id)===String(catId)}) : allStores;
+function render(){
+  var catId = document.getElementById("catFilter").value;
+  var country = document.getElementById("countryFilter").value;
+  var city = document.getElementById("cityFilter").value;
+  var list = allStores.filter(function(s){
+    if (catId && String(s.category_id)!==String(catId)) return false;
+    if (country && s.country!==country) return false;
+    if (city && s.city!==city) return false;
+    return true;
+  });
   document.getElementById("storeGridFull").innerHTML = list.length ? list.map(function(s){
+    var loc = [s.city, window.qcLocation ? window.qcLocation.countryName(s.country) : ""].filter(Boolean).join(", ") || s.location || "Zimbabwe";
     return '<a class="qc-card" href="store.html?slug='+s.slug+'" style="text-decoration:none;color:inherit">'
       +'<div class="store-cover">'+(s.cover_url?'<img src="'+s.cover_url+'" alt="">':'<span style="font-size:40px">🏪</span>')+'</div>'
-      +'<div class="store-body"><h3>'+s.name+'</h3><p>'+(s.location||"Zimbabwe")+'</p>'
+      +'<div class="store-body"><h3>'+s.name+'</h3><p>'+loc+'</p>'
       +'<span class="qc-pill green">'+(s.categoryName||"General")+'</span></div></a>';
   }).join("") : '<p class="qc-note">No stores match this filter yet.</p>';
 }
 
+function refreshCityFilter(){
+  var country = document.getElementById("countryFilter").value;
+  var cityFilter = document.getElementById("cityFilter");
+  var citiesInUse = Array.from(new Set(allStores.filter(function(s){return !country || s.country===country}).map(function(s){return s.city}).filter(Boolean))).sort();
+  cityFilter.innerHTML = '<option value="">All cities</option>' + citiesInUse.map(function(c){return '<option value="'+c+'">'+c+'</option>'}).join("");
+}
+
 waitForClient(async function(){
   var client = window.qc.client;
+  await window.qcLocation.load();
+
   var { data: cats } = await client.from("qc_categories").select("*").order("sort_order");
   cats = cats || [];
   var catFilter = document.getElementById("catFilter");
@@ -77,8 +98,20 @@ waitForClient(async function(){
   allStores = stores || [];
   allStores.forEach(function(s){ s.categoryName = catById[s.category_id]; });
 
-  render("");
-  catFilter.addEventListener("change", function(){ render(catFilter.value); });
+  // Only list countries that actually have active stores, so the filter stays useful.
+  var countriesInUse = Array.from(new Set(allStores.map(function(s){return s.country}).filter(Boolean))).sort();
+  var countryFilter = document.getElementById("countryFilter");
+  countriesInUse.forEach(function(code){
+    var o = document.createElement("option"); o.value = code;
+    o.textContent = (window.qcLocation.flagEmoji(code)||"") + " " + window.qcLocation.countryName(code);
+    countryFilter.appendChild(o);
+  });
+  refreshCityFilter();
+
+  render();
+  catFilter.addEventListener("change", render);
+  countryFilter.addEventListener("change", function(){ refreshCityFilter(); render(); });
+  document.getElementById("cityFilter").addEventListener("change", render);
 });
 </script>
 </body>

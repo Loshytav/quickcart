@@ -103,7 +103,11 @@
       <div class="qc-field"><label>Store name *</label><input class="qc-input" id="sName" required></div>
       <div class="qc-field"><label>Description</label><textarea class="qc-textarea" id="sDesc"></textarea></div>
       <div class="qc-field"><label>Category *</label><select class="qc-select" id="sCat" required></select></div>
-      <div class="qc-field"><label>Location *</label><input class="qc-input" id="sLoc" required></div>
+      <div class="row2">
+        <div class="qc-field"><label>Country *</label><select class="qc-select" id="sCountry" required></select></div>
+        <div class="qc-field"><label>City *</label><select class="qc-select" id="sCity" required></select></div>
+      </div>
+      <div class="qc-field" id="sLocFreeWrap" style="display:none"><label>City / area (type it in)</label><input class="qc-input" id="sLocFree" placeholder="e.g. Downtown"></div>
       <div class="qc-field"><label>WhatsApp Business number *</label><input class="qc-input" id="sWa" required placeholder="263775141194"></div>
       <div class="qc-field">
         <label>Store theme</label>
@@ -159,6 +163,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
+<script src="js/location.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function slugify(s){ return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,""); }
@@ -168,6 +173,14 @@ function selectTheme(theme){
   document.querySelectorAll(".theme-swatch").forEach(function(sw){
     sw.classList.toggle("on", sw.dataset.theme === theme);
   });
+}
+
+async function updateCityField(countryCode, selectedCity){
+  var hasCurated = await window.qcLocation.fillCitySelect(document.getElementById("sCity"), countryCode, selectedCity);
+  var freeWrap = document.getElementById("sLocFreeWrap");
+  var citySel = document.getElementById("sCity");
+  if (!hasCurated) { freeWrap.style.display = ""; }
+  else { freeWrap.style.display = citySel.value === "__other__" ? "" : "none"; }
 }
 
 var client, user, myStores = [], cats = [];
@@ -191,7 +204,7 @@ async function loadStores(){
   document.getElementById("noStoreMsg").style.display = myStores.length ? "none" : "block";
 
   document.querySelectorAll("[data-edit-store]").forEach(function(btn){
-    btn.addEventListener("click", function(){
+    btn.addEventListener("click", async function(){
       var s = myStores.find(function(x){return x.id===btn.dataset.editStore});
       if (!s) return;
       document.getElementById("storeModalTitle").textContent = "Edit store";
@@ -199,7 +212,9 @@ async function loadStores(){
       document.getElementById("sName").value = s.name;
       document.getElementById("sDesc").value = s.description || "";
       document.getElementById("sCat").value = s.category_id || "";
-      document.getElementById("sLoc").value = s.location || "";
+      document.getElementById("sCountry").value = s.country || "ZW";
+      await updateCityField(s.country || "ZW", s.city || null);
+      if (!s.city && s.location) document.getElementById("sLocFree").value = s.location;
       document.getElementById("sWa").value = s.whatsapp_number || "";
       selectTheme(s.theme || "classic");
       document.getElementById("storeModal").classList.add("on");
@@ -292,6 +307,15 @@ waitForClient(async function(){
   document.getElementById("sCat").innerHTML = cats.map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>'}).join("");
   document.getElementById("pCat").innerHTML = '<option value="">—</option>' + cats.map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>'}).join("");
 
+  // Default new stores to the seller's own country/city, picked up from their
+  // qc_accounts profile, so most sellers rarely need to change the default.
+  await window.qcLocation.fillCountrySelect(document.getElementById("sCountry"), (seller && seller.country) || "ZW");
+  await updateCityField((seller && seller.country) || "ZW", null);
+  document.getElementById("sCountry").addEventListener("change", function(){ updateCityField(this.value, null); });
+  document.getElementById("sCity").addEventListener("change", function(){
+    document.getElementById("sLocFreeWrap").style.display = this.value === "__other__" ? "" : "none";
+  });
+
   await loadStores();
   await loadProducts();
 
@@ -321,11 +345,16 @@ waitForClient(async function(){
     var msg = document.getElementById("storeMsg");
     var editId = document.getElementById("sEditId").value;
     var name = document.getElementById("sName").value.trim();
+    var citySel = document.getElementById("sCity").value;
+    var cityVal = citySel === "__other__" ? document.getElementById("sLocFree").value.trim() : citySel;
+    var countryVal = document.getElementById("sCountry").value;
     var payload = {
       name: name,
       description: document.getElementById("sDesc").value.trim(),
       category_id: document.getElementById("sCat").value,
-      location: document.getElementById("sLoc").value.trim(),
+      country: countryVal,
+      city: cityVal,
+      location: cityVal + (countryVal ? ", " + window.qcLocation.countryName(countryVal) : ""),
       whatsapp_number: document.getElementById("sWa").value.trim().replace(/[^0-9]/g,""),
       theme: document.getElementById("sTheme").value || "classic"
     };

@@ -60,7 +60,11 @@
         <div class="qc-field"><label for="phone">Phone number</label><input class="qc-input" id="phone" type="tel" placeholder="077..."></div>
       </div>
       <div class="qc-field"><label for="whatsapp">WhatsApp Business number *</label><input class="qc-input" id="whatsapp" required placeholder="263775141194 (international format, no + or spaces)"></div>
-      <div class="qc-field"><label for="location">Location / city *</label><input class="qc-input" id="location" required placeholder="e.g. Bulawayo"></div>
+      <div class="row2">
+        <div class="qc-field"><label for="country">Country *</label><select class="qc-select" id="country" required></select></div>
+        <div class="qc-field"><label for="city">City *</label><select class="qc-select" id="city" required></select></div>
+      </div>
+      <div class="qc-field" id="cityFreeWrap" style="display:none"><label for="cityFree">City / area (type it in) *</label><input class="qc-input" id="cityFree" placeholder="e.g. Bulawayo"></div>
       <div class="qc-field"><label for="idnumber">National ID number</label><input class="qc-input" id="idnumber" placeholder="For verification — kept private"></div>
       <div class="qc-field"><label for="password">Password *</label><input class="qc-input" id="password" type="password" required minlength="6"></div>
       <button class="qc-btn primary" type="submit" style="width:100%;justify-content:center">Create seller account</button>
@@ -74,11 +78,22 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
+<script src="js/location.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 
-waitForClient(function(){
+waitForClient(async function(){
   var client = window.qc.client;
+
+  await window.qcLocation.fillCountrySelect(document.getElementById("country"), "ZW");
+  await window.qcLocation.fillCitySelect(document.getElementById("city"), "ZW", null);
+  document.getElementById("country").addEventListener("change", async function(){
+    var has = await window.qcLocation.fillCitySelect(document.getElementById("city"), this.value, null);
+    document.getElementById("cityFreeWrap").style.display = has ? "none" : "";
+  });
+  document.getElementById("city").addEventListener("change", function(){
+    document.getElementById("cityFreeWrap").style.display = this.value === "__other__" ? "" : "none";
+  });
 
   document.getElementById("googleBtn").addEventListener("click", async function(){
     await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname.replace("seller-register.html","seller-onboarding.html") } });
@@ -108,6 +123,10 @@ waitForClient(function(){
     var user = authResult.data.user;
     if (!user) { msg.textContent = "Check your email/phone to confirm your account, then log in."; return; }
 
+    var citySel = document.getElementById("city").value;
+    var cityVal = citySel === "__other__" ? document.getElementById("cityFree").value.trim() : citySel;
+    var countryVal = document.getElementById("country").value;
+
     var { error: profileErr } = await client.from("qc_sellers").insert({
       id: user.id,
       username: document.getElementById("username").value.trim(),
@@ -117,7 +136,9 @@ waitForClient(function(){
       phone: phone || null,
       whatsapp_number: whatsapp,
       id_number: document.getElementById("idnumber").value.trim() || null,
-      location: document.getElementById("location").value.trim()
+      country: countryVal,
+      city: cityVal,
+      location: cityVal + (countryVal ? ", " + window.qcLocation.countryName(countryVal) : "")
     });
 
     if (profileErr) { msg.textContent = "Account created, but profile save failed: " + profileErr.message; return; }

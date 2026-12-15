@@ -66,7 +66,11 @@
       <div class="qc-field"><label>Email</label><input class="qc-input" id="fEmail" type="email" disabled></div>
       <div class="qc-field"><label>Phone</label><input class="qc-input" id="fPhone"></div>
       <div class="qc-field"><label>WhatsApp Business number <span class="qc-note" style="display:inline">(sellers only)</span></label><input class="qc-input" id="fWhatsapp" placeholder="263..."></div>
-      <div class="qc-field"><label>Location</label><input class="qc-input" id="fLocation"></div>
+      <div class="row2">
+        <div class="qc-field"><label>Country</label><select class="qc-select" id="fCountry"></select></div>
+        <div class="qc-field"><label>City</label><select class="qc-select" id="fCity"></select></div>
+      </div>
+      <div class="qc-field" id="fLocFreeWrap" style="display:none"><label>City / area (type it in)</label><input class="qc-input" id="fLocFree"></div>
       <button class="qc-btn primary" type="submit">Save changes</button>
       <p class="qc-note" id="profileMsg" style="margin-top:10px"></p>
     </form>
@@ -77,6 +81,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
+<script src="js/location.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function initials(name){ return (name||"?").trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join("").toUpperCase(); }
@@ -107,7 +112,20 @@ waitForClient(async function(){
   document.getElementById("fEmail").value = account.email || "";
   document.getElementById("fPhone").value = account.phone || "";
   document.getElementById("fWhatsapp").value = account.whatsapp_number || "";
-  document.getElementById("fLocation").value = account.location || "";
+
+  await window.qcLocation.fillCountrySelect(document.getElementById("fCountry"), account.country || "ZW");
+  var hasCurated = await window.qcLocation.fillCitySelect(document.getElementById("fCity"), account.country || "ZW", account.city || null);
+  if (!hasCurated || (account.city == null && account.location)) {
+    document.getElementById("fLocFreeWrap").style.display = "";
+    document.getElementById("fLocFree").value = account.city || account.location || "";
+  }
+  document.getElementById("fCountry").addEventListener("change", async function(){
+    var has = await window.qcLocation.fillCitySelect(document.getElementById("fCity"), this.value, null);
+    document.getElementById("fLocFreeWrap").style.display = has ? "none" : "";
+  });
+  document.getElementById("fCity").addEventListener("change", function(){
+    document.getElementById("fLocFreeWrap").style.display = this.value === "__other__" ? "" : "none";
+  });
 
   var { count: storeCount } = await client.from("qc_stores").select("*",{count:"exact",head:true}).eq("seller_id", user.id);
   var path = location.pathname.split("/").pop();
@@ -122,12 +140,17 @@ waitForClient(async function(){
   document.getElementById("profileForm").addEventListener("submit", async function(e){
     e.preventDefault();
     var msg = document.getElementById("profileMsg");
+    var citySel = document.getElementById("fCity").value;
+    var cityVal = citySel === "__other__" ? document.getElementById("fLocFree").value.trim() : citySel;
+    var countryVal = document.getElementById("fCountry").value;
     var { error } = await client.from("qc_accounts").update({
       name: document.getElementById("fName").value.trim(),
       surname: document.getElementById("fSurname").value.trim(),
       phone: document.getElementById("fPhone").value.trim() || null,
       whatsapp_number: document.getElementById("fWhatsapp").value.trim().replace(/[^0-9]/g,"") || null,
-      location: document.getElementById("fLocation").value.trim() || null
+      country: countryVal || null,
+      city: cityVal || null,
+      location: cityVal ? (cityVal + (countryVal ? ", " + window.qcLocation.countryName(countryVal) : "")) : null
     }).eq("id", user.id);
     msg.textContent = error ? error.message : "Saved!";
     if (!error) {
