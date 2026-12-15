@@ -59,6 +59,7 @@ body{
   margin:0;color:var(--text);font:400 16.5px/1.6 var(--body);
   transition:background .25s var(--ease),color .25s var(--ease);
   background-color:var(--bg);
+  position:relative;
   /* A flat near-white page gives the glass cards nothing to refract — this is
      a bigger, more saturated mesh of brand-colour washes (green/coral/amber,
      plus a cool mint and a warm peach for variety) so the blur has real
@@ -72,6 +73,25 @@ body{
   background-repeat:no-repeat;
   background-attachment:fixed;
 }
+/* ---- Signature left-edge swoosh: layered papercut ribbons in the brand
+   green, bleeding off the left edge of every page behind the content. One
+   quiet, consistent decorative moment (not per-section) that gives the
+   glass cards a real anchor of colour and depth to sit in front of,
+   instead of the generic radial-gradient wash alone. Fixed + behind
+   everything + non-interactive, so it never affects scrolling or clicks. ---- */
+body::before{
+  content:"";
+  position:fixed;
+  top:0;left:0;bottom:0;
+  width:min(46vw,620px);
+  z-index:-1;
+  pointer-events:none;
+  background-repeat:no-repeat;
+  background-position:left center;
+  background-size:100% 100%;
+  opacity:.9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 1200' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230FA85C'/%3E%3Cstop offset='1' stop-color='%23063B1F'/%3E%3C/linearGradient%3E%3ClinearGradient id='g2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231EDB7A'/%3E%3Cstop offset='1' stop-color='%230FA85C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,0 H430 C370,140 300,190 330,300 C360,410 460,430 410,560 C360,690 230,700 260,850 C290,1000 380,980 340,1120 C320,1180 280,1200 230,1200 H0 Z' fill='url(%23g1)'/%3E%3Cpath d='M0,40 H300 C260,160 230,210 255,300 C280,390 340,410 300,520 C260,630 170,640 195,760 C220,880 280,870 250,980 C230,1050 190,1080 150,1080 H0 Z' fill='url(%23g2)' opacity='.85'/%3E%3C/svg%3E");
+}
 @media (max-width:1180px){
   /* Keep the colour wash on mobile (a flat white page under translucent
      cards looks lifeless) but scale it down: fewer, smaller layers so it
@@ -82,6 +102,12 @@ body{
       radial-gradient(480px 400px at 110% 15%, rgba(255,106,77,.12), transparent 58%),
       radial-gradient(460px 420px at 90% 95%, rgba(255,179,71,.13), transparent 60%);
     background-attachment:scroll;
+  }
+  /* The swoosh becomes a quiet top band instead of a tall left ribbon —
+     a 46vw-wide fixed panel would swallow half a phone screen otherwise. */
+  body::before{
+    position:absolute;top:0;left:0;right:0;bottom:auto;width:100%;height:220px;
+    background-size:100% 100%;opacity:.55;
   }
 }
 h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.04;margin:0;text-wrap:balance;letter-spacing:-.015em}
