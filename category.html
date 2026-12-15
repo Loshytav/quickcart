@@ -23,7 +23,7 @@
 .page-hero .ic{font-size:40px}
 .page-hero h1{font-size:clamp(26px,4.2vw,40px);text-transform:uppercase}
 .prod-card{display:flex;flex-direction:column}
-.prod-shot{aspect-ratio:4/5;background:#222;border-bottom:2px solid var(--ink);overflow:hidden}
+.prod-shot{aspect-ratio:4/5;background:var(--surface-sunken);border-bottom:1px solid var(--border-soft);overflow:hidden}
 .prod-shot img{width:100%;height:100%;object-fit:cover}
 .prod-body{padding:15px 16px 17px;display:flex;flex-direction:column;gap:8px;flex:1}
 .prod-body h3{font-size:17px;text-transform:uppercase}
@@ -70,6 +70,9 @@ waitForClient(async function(){
   document.getElementById("catIcon").textContent = cat.icon || "📦";
   document.getElementById("catName").textContent = cat.name;
   document.getElementById("catMeta").textContent = cat.kind === "service" ? "Services" : "Products";
+  // Apply this category's visual mood (brand colors stay the same; only
+  // card warmth/radius/shadow character shifts to match the product type).
+  if (cat.mood && cat.mood !== "default") document.body.setAttribute("data-mood", cat.mood);
 
   var { data: products } = await client.from("qc_products")
     .select("*, qc_stores(name, slug, whatsapp_number)")

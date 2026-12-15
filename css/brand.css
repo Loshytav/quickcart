@@ -254,6 +254,37 @@ html[data-theme="dark"] .qc-pill.coral{background:rgba(255,106,77,.14);color:var
 
 [data-mood="services"] .qc-card{border-radius:14px;border-color:var(--greenDeep)}
 
+/* =====================================================================
+   Seller store themes — curated presets a seller picks in their dashboard,
+   applied via data-store-theme on the store page's <body>. All stay within
+   the brand palette; they vary accent emphasis, warmth and shape only.
+   ===================================================================== */
+[data-store-theme="classic"]{ /* the default brand look — no overrides */ }
+
+[data-store-theme="midnight"] .store-hero{background:linear-gradient(160deg,var(--navy),#060910)}
+[data-store-theme="midnight"] .qc-card{background:var(--navy2);color:var(--paper);border-color:rgba(255,255,255,.08)}
+[data-store-theme="midnight"] .qc-card .qc-note,[data-store-theme="midnight"] .prod-body p{color:#9AA7C2}
+[data-store-theme="midnight"] .store-hero{color:var(--paper)}
+
+[data-store-theme="citrus"] .store-hero{background:linear-gradient(135deg,#1a3a2a,var(--navy))}
+[data-store-theme="citrus"] .qc-wa-btn,[data-store-theme="citrus"] .qc-btn.primary{background:linear-gradient(135deg,var(--amber),var(--coral));color:#2a1200}
+[data-store-theme="citrus"] .qc-card{border-radius:20px}
+
+[data-store-theme="coral-pop"] .store-hero{background:linear-gradient(135deg,#3a1710,var(--navy))}
+[data-store-theme="coral-pop"] .qc-wa-btn,[data-store-theme="coral-pop"] .qc-btn.primary{background:linear-gradient(135deg,var(--coral),#ff8a6e);color:#2a0e06}
+[data-store-theme="coral-pop"] .qc-pill.green{background:#FFE3DB;color:#b23d22}
+
+[data-store-theme="emerald"] .store-hero{background:linear-gradient(135deg,#06281a,var(--navy))}
+[data-store-theme="emerald"] .qc-card{border-color:rgba(30,219,122,.25)}
+[data-store-theme="emerald"] .qc-card:hover{box-shadow:0 18px 40px -12px rgba(30,219,122,.35)}
+
+[data-store-theme="minimal"] .qc-card{border-radius:4px;box-shadow:none;border-color:var(--border-crisp)}
+[data-store-theme="minimal"] .store-hero{background:var(--surface);color:var(--text);border-bottom:1px solid var(--border-soft)}
+[data-store-theme="minimal"] .store-hero .qc-note{color:var(--text-muted)}
+
+[data-store-theme="bold-navy"] .store-hero{background:var(--navy)}
+[data-store-theme="bold-navy"] .qc-card{border-radius:8px;border-width:2px;border-color:var(--navy)}
+
 /* Ad slot placeholder — empty and invisible until js/ads.js has a publisher ID configured */
 .qc-ad-slot{max-width:1220px;margin:0 auto;padding:0 20px}
 .qc-ad-slot:empty{display:none}

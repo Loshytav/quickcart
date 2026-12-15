@@ -26,8 +26,13 @@
 .tab{border:1px solid var(--border-soft);background:var(--surface);border-radius:99px;padding:7px 18px;font-weight:700;font-size:14.5px;text-decoration:none;color:var(--ink)}
 .tab.on{background:var(--ink);color:var(--paper)}
 .cat-grid-full{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
-.cat-tile{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:26px 22px;text-decoration:none;color:var(--text);transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:8px}
-.cat-tile:hover{transform:translateY(-3px);box-shadow:5px 5px 0 var(--coral)}
+.cat-tile{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:26px 22px;text-decoration:none;color:var(--text);transition:transform .22s var(--ease),box-shadow .22s var(--ease);display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-sm)}
+.cat-tile:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.cat-tile[data-mood="food"]{border-radius:22px}
+.cat-tile[data-mood="tech"]{background:var(--navy2);color:var(--paper);border-color:rgba(30,219,122,.18);border-radius:12px}
+.cat-tile[data-mood="tech"] span.count{color:#C7CEDD}
+.cat-tile[data-mood="home"]{border-radius:26px}
+.cat-tile[data-mood="fashion"]{border-radius:6px}
 .cat-tile .ic{font-size:36px}
 .cat-tile h3{font-size:19px;text-transform:uppercase}
 .cat-tile span.count{color:var(--muted);font-size:14px}
@@ -62,7 +67,7 @@ var allCats = [];
 function render(kind){
   var list = kind==="all" ? allCats : allCats.filter(function(c){return c.kind===kind});
   document.getElementById("catGridFull").innerHTML = list.map(function(c){
-    return '<a class="cat-tile" href="category.html?slug='+c.slug+'"><span class="ic">'+(c.icon||"📦")+'</span><h3>'+c.name+'</h3>'
+    return '<a class="cat-tile" data-mood="'+(c.mood||"default")+'" href="category.html?slug='+c.slug+'"><span class="ic">'+(c.icon||"📦")+'</span><h3>'+c.name+'</h3>'
       +'<span class="count">'+(c.product_count||0)+' listing'+(c.product_count===1?"":"s")+'</span></a>';
   }).join("") || '<p class="qc-note">No categories yet.</p>';
 }
