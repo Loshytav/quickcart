@@ -148,7 +148,11 @@
         <div class="qc-field"><label>Price</label><input class="qc-input" id="pPrice" type="number" step="0.01"></div>
         <div class="qc-field"><label>Currency</label><input class="qc-input" id="pCurrency" value="ZAR"></div>
       </div>
-      <div class="qc-field"><label>Image URL (optional)</label><input class="qc-input" id="pImage" placeholder="https://..."></div>
+      <div class="qc-field"><label>Photo (optional)</label>
+        <input type="file" id="pImageFile" accept="image/*">
+        <div id="pImagePreview" style="margin-top:8px"></div>
+        <input type="hidden" id="pImage">
+      </div>
       <div class="qc-field"><label><input type="checkbox" id="pStock" checked style="width:auto;margin-right:8px">In stock</label></div>
       <div class="row2">
         <button class="qc-btn ghost" type="button" id="productCancelBtn">Cancel</button>
@@ -164,6 +168,7 @@
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
 <script src="js/location.js"></script>
+<script src="js/upload.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function slugify(s){ return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,""); }
@@ -256,6 +261,8 @@ async function loadProducts(){
       document.getElementById("pPrice").value = p.price != null ? p.price : "";
       document.getElementById("pCurrency").value = p.currency || "ZAR";
       document.getElementById("pImage").value = (p.images && p.images[0]) || "";
+      document.getElementById("pImagePreview").innerHTML = (p.images && p.images[0]) ? '<img src="'+p.images[0]+'" style="max-width:140px;border-radius:10px">' : "";
+      document.getElementById("pImageFile").value = "";
       document.getElementById("pStock").checked = !!p.in_stock;
       document.getElementById("productModal").classList.add("on");
     });
@@ -332,7 +339,19 @@ waitForClient(async function(){
     document.getElementById("productModalTitle").textContent = "New product / service";
     document.getElementById("pEditId").value = "";
     document.getElementById("productForm").reset();
+    document.getElementById("pImagePreview").innerHTML = "";
   }
+
+  document.getElementById("pImageFile").addEventListener("change", async function(){
+    var f = this.files && this.files[0];
+    var preview = document.getElementById("pImagePreview");
+    if (!f) return;
+    preview.innerHTML = '<span class="qc-note">Uploading…</span>';
+    var { url, error } = await window.qcUpload.file(client, user.id, f);
+    if (error) { preview.innerHTML = '<span class="qc-note">'+(error.message||"Upload failed")+'</span>'; return; }
+    document.getElementById("pImage").value = url;
+    preview.innerHTML = '<img src="'+url+'" style="max-width:140px;border-radius:10px">';
+  });
 
   document.getElementById("newStoreBtn").addEventListener("click", function(){ resetStoreModal(); selectTheme("classic"); document.getElementById("storeModal").classList.add("on"); });
   document.getElementById("storeCancelBtn").addEventListener("click", function(){ document.getElementById("storeModal").classList.remove("on"); });

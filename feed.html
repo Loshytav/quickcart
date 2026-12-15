@@ -57,9 +57,16 @@
     <textarea id="postContent" placeholder="What's new in your store? Share an update, a new product, or anything else…"></textarea>
     <div class="row">
       <select id="postStore"><option value="">Not linked to a store</option></select>
-      <input type="text" id="postImage" placeholder="Image URL (optional)">
+      <label class="qc-btn ghost" style="cursor:pointer" for="postPhoto">📷 Photo</label>
+      <input type="file" id="postPhoto" accept="image/*" style="display:none">
+      <label class="qc-btn ghost" style="cursor:pointer" for="postVideo">🎥 Video</label>
+      <input type="file" id="postVideo" accept="video/*" style="display:none">
+      <label class="qc-btn ghost" style="cursor:pointer" for="postAudio">🎤 Voice note</label>
+      <input type="file" id="postAudio" accept="audio/*" style="display:none">
       <button class="qc-btn primary" id="postBtn" type="button" style="margin-left:auto">Post</button>
     </div>
+    <div id="postMediaStatus" style="font-size:13px;color:var(--muted);margin-top:6px"></div>
+    <div id="postMediaPreview" style="margin-top:8px"></div>
   </div>
   <p class="qc-note" id="loginPrompt" style="display:none">Want to post? <a href="seller-login.html" style="color:var(--greenDeep);font-weight:700">Log in</a> first.</p>
 
@@ -70,6 +77,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
+<script src="js/upload.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function initials(name){ return (name||"?").trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join("").toUpperCase(); }
@@ -106,7 +114,10 @@ async function loadFeed(){
       +'<a href="public-profile.html?id='+p.author_id+'" style="text-decoration:none;color:inherit"><div class="post-head"><div class="post-avatar">'+initials(authors[p.author_id])+'</div>'
       +'<div><b>'+(authors[p.author_id]||"QuickCart seller")+'</b><span>'+timeAgo(p.created_at)+'</span></div></div></a>'
       +'<p class="post-content">'+p.content.replace(/</g,"&lt;")+'</p>'
-      +(p.image_url?'<img src="'+p.image_url+'" alt="">':'')
+      +(p.media_type==="image"&&p.image_url?'<img src="'+p.image_url+'" alt="">':'')
+      +(p.media_type==="video"&&p.image_url?'<video controls src="'+p.image_url+'" style="width:100%;border-radius:12px;margin:8px 0"></video>':'')
+      +(p.media_type==="audio"&&p.image_url?'<audio controls src="'+p.image_url+'" style="width:100%;margin:8px 0"></audio>':'')
+      +(!p.media_type&&p.image_url?'<img src="'+p.image_url+'" alt="">':'')
       +(store?'<a class="post-link" href="store.html?slug='+store.slug+'">🏪 '+store.name+'</a><br>':'')
       +'<div class="post-actions">'
       +'<button class="like-btn '+(myLikes[p.id]?"liked":"")+'" data-post="'+p.id+'">❤ <span class="like-count">'+p.like_count+'</span></button>'
@@ -229,6 +240,31 @@ waitForClient(async function(){
     myStores = stores || [];
     document.getElementById("postStore").innerHTML = '<option value="">Not linked to a store</option>' + myStores.map(function(s){return '<option value="'+s.id+'">'+s.name+'</option>'}).join("");
 
+    // Only one attached media file at a time: picking one clears the others, and
+    // whichever was uploaded most recently (pendingMedia) is what gets posted.
+    var pendingMedia = null; // { url, type }
+    var mediaStatus = document.getElementById("postMediaStatus");
+    var mediaPreview = document.getElementById("postMediaPreview");
+    function wireMediaPicker(inputId, type) {
+      var input = document.getElementById(inputId);
+      input.addEventListener("change", async function(){
+        var f = input.files && input.files[0];
+        if (!f) return;
+        ["postPhoto","postVideo","postAudio"].forEach(function(id){ if (id!==inputId) document.getElementById(id).value = ""; });
+        mediaStatus.textContent = "Uploading…";
+        var { url, error } = await window.qcUpload.file(client, me.id, f);
+        if (error) { mediaStatus.textContent = error.message || "Upload failed — try again."; pendingMedia = null; mediaPreview.innerHTML = ""; return; }
+        pendingMedia = { url: url, type: type };
+        mediaStatus.textContent = "Attached";
+        mediaPreview.innerHTML = type==="image" ? '<img src="'+url+'" style="max-width:160px;border-radius:10px">'
+          : type==="video" ? '<video controls src="'+url+'" style="max-width:220px;border-radius:10px"></video>'
+          : '<audio controls src="'+url+'"></audio>';
+      });
+    }
+    wireMediaPicker("postPhoto", "image");
+    wireMediaPicker("postVideo", "video");
+    wireMediaPicker("postAudio", "audio");
+
     document.getElementById("postBtn").addEventListener("click", async function(){
       var content = document.getElementById("postContent").value.trim();
       if (!content) return;
@@ -238,10 +274,14 @@ waitForClient(async function(){
         author_id: me.id,
         store_id: document.getElementById("postStore").value || null,
         content: content,
-        image_url: document.getElementById("postImage").value.trim() || null
+        image_url: pendingMedia ? pendingMedia.url : null,
+        media_type: pendingMedia ? pendingMedia.type : null
       });
       document.getElementById("postContent").value = "";
-      document.getElementById("postImage").value = "";
+      ["postPhoto","postVideo","postAudio"].forEach(function(id){ document.getElementById(id).value = ""; });
+      pendingMedia = null;
+      mediaStatus.textContent = "";
+      mediaPreview.innerHTML = "";
       loadFeed();
     });
   } else {
