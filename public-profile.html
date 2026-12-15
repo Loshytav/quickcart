@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>try{var t=localStorage.getItem("qc_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile — QuickCart</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0f1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QuickCart">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
+<style>
+.prof-wrap{max-width:820px;margin:0 auto;padding:34px 16px}
+.prof-head{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:22px}
+.prof-avatar{width:76px;height:76px;border-radius:50%;background:var(--greenPale);color:var(--greenDeep);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;flex:none}
+.prof-main{flex:1;min-width:220px}
+.prof-main h1{font-size:22px;margin:0 0 2px}
+.prof-handle{color:var(--muted);font-size:14px}
+.prof-bio{margin:10px 0 0;font-size:14.5px;color:var(--text)}
+.prof-stats{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap}
+.prof-stat{font-size:13.5px;color:var(--muted)}
+.prof-stat b{color:var(--text);font-weight:800}
+.prof-actions{display:flex;gap:10px;align-items:flex-start}
+.prof-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.prof-sec{margin-top:26px}
+.prof-sec h2{font-size:17px;margin:0 0 12px}
+.store-chip{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:12px 14px;margin-bottom:10px;text-decoration:none;color:var(--text)}
+.store-chip b{display:block;font-size:14.5px}
+.store-chip span{color:var(--muted);font-size:13px}
+.prof-post{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.prof-post p{margin:0 0 8px;font-size:14.5px;white-space:pre-wrap}
+.prof-post .meta{color:var(--muted);font-size:12.5px}
+.review-row{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.review-row .review-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.review-row .review-head b{font-size:14.5px}
+.review-row .review-meta{color:var(--muted);font-size:12.5px}
+.review-row p{margin:0;font-size:14px;color:var(--text)}
+</style>
+</head>
+<body>
+
+<div id="qc-header"></div>
+
+<div class="prof-wrap">
+  <div class="prof-head">
+    <div class="prof-avatar" id="pAvatar">?</div>
+    <div class="prof-main">
+      <h1 id="pName">Loading…</h1>
+      <span class="prof-handle" id="pHandle"></span>
+      <p class="prof-bio" id="pBio" style="display:none"></p>
+      <div class="prof-stats">
+        <span class="prof-stat"><b id="pFollowers">0</b> followers</span>
+        <span class="prof-stat"><b id="pFollowing">0</b> following</span>
+      </div>
+      <div class="prof-badges" id="pTrust"></div>
+    </div>
+    <div class="prof-actions" id="pActions"></div>
+  </div>
+
+  <div class="prof-sec" id="secStores" style="display:none">
+    <h2>Businesses</h2>
+    <div id="storeList"></div>
+  </div>
+
+  <div class="prof-sec">
+    <h2>Posts</h2>
+    <div id="postList"><p class="qc-note">Loading…</p></div>
+  </div>
+
+  <div class="prof-sec">
+    <h2>Ratings received</h2>
+    <div id="reviewList"></div>
+  </div>
+</div>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/chrome.js"></script>
+<script src="js/ratings.js"></script>
+<script src="js/follows.js"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+function initials(name){ return (name||"?").trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join("").toUpperCase(); }
+function timeAgo(iso){
+  var d = Math.round((Date.now() - new Date(iso).getTime())/1000);
+  if (d<60) return "just now";
+  if (d<3600) return Math.floor(d/60)+"m ago";
+  if (d<86400) return Math.floor(d/3600)+"h ago";
+  return Math.floor(d/86400)+"d ago";
+}
+
+waitForClient(async function(){
+  var client = window.qc.client;
+  var profileId = new URLSearchParams(location.search).get("id");
+
+  var { data: { user: me } } = await client.auth.getUser();
+
+  if (!profileId) {
+    // No id given: fall back to the viewer's own profile if logged in, otherwise bounce home.
+    if (me) profileId = me.id;
+    else { location.href = "index.html"; return; }
+  }
+
+  var { data: account } = await client.from("qc_accounts").select("*").eq("id", profileId).maybeSingle();
+  if (!account) {
+    document.getElementById("pName").textContent = "Profile not found";
+    return;
+  }
+
+  var fullName = (account.name + " " + (account.surname || "")).trim() || "QuickCart user";
+  document.title = fullName + " — QuickCart";
+  document.getElementById("pAvatar").textContent = initials(fullName);
+  document.getElementById("pName").textContent = fullName;
+  document.getElementById("pHandle").textContent = account.username ? "@" + account.username : "";
+  if (account.bio) { document.getElementById("pBio").textContent = account.bio; document.getElementById("pBio").style.display = ""; }
+
+  if (window.qcRatings) {
+    var trust = await window.qcRatings.summary(client, account.id);
+    document.getElementById("pTrust").innerHTML = window.qcRatings.badgeHtml(trust.avg_stars, trust.rating_count);
+  }
+
+  if (window.qcFollows) {
+    var fc = await window.qcFollows.counts(client, account.id);
+    document.getElementById("pFollowers").textContent = fc.follower_count;
+    document.getElementById("pFollowing").textContent = fc.following_count;
+
+    var actions = document.getElementById("pActions");
+    if (me && me.id !== account.id) {
+      var following = await window.qcFollows.isFollowing(client, me.id, account.id);
+      actions.innerHTML = window.qcFollows.followBtnHtml(account.id, following);
+      document.getElementById("qcFollowBtn").addEventListener("click", async function(){
+        var btn = this;
+        var isFollowing = btn.dataset.following === "1";
+        await window.qcFollows.toggle(client, me.id, account.id, isFollowing);
+        var newFollowing = !isFollowing;
+        btn.dataset.following = newFollowing ? "1" : "0";
+        btn.textContent = newFollowing ? "Following" : "+ Follow";
+        btn.className = "qc-btn " + (newFollowing ? "ghost" : "primary");
+        document.getElementById("pFollowers").textContent = Math.max(0, (+document.getElementById("pFollowers").textContent) + (newFollowing ? 1 : -1));
+      });
+    } else if (me && me.id === account.id) {
+      actions.innerHTML = '<a class="qc-btn ghost" href="profile.html">Edit profile</a>';
+    }
+  }
+
+  // Businesses (stores) owned by this account
+  var { data: stores } = await client.from("qc_stores").select("id,name,slug,logo_url").eq("seller_id", account.id);
+  stores = stores || [];
+  if (stores.length) {
+    document.getElementById("secStores").style.display = "";
+    document.getElementById("storeList").innerHTML = stores.map(function(s){
+      return '<a class="store-chip" href="store.html?slug='+s.slug+'">🏪 <b>'+s.name+'</b></a>';
+    }).join("");
+  }
+
+  // Posts by this account
+  var { data: posts } = await client.from("qc_posts").select("*").eq("author_id", account.id).order("created_at",{ascending:false}).limit(30);
+  posts = posts || [];
+  document.getElementById("postList").innerHTML = posts.length ? posts.map(function(p){
+    return '<div class="prof-post"><p>'+p.content.replace(/</g,"&lt;")+'</p>'
+      +'<span class="meta">❤ '+p.like_count+' · 💬 '+p.comment_count+' · 🔗 '+(p.share_count||0)+' · '+timeAgo(p.created_at)+'</span></div>';
+  }).join("") : '<p class="qc-note">No posts yet.</p>';
+
+  // Ratings received, in either direction
+  var { data: reviews } = await client.from("qc_ratings").select("*").eq("ratee_id", account.id).order("created_at",{ascending:false});
+  reviews = reviews || [];
+  var raterIds = Array.from(new Set(reviews.map(function(r){return r.rater_id})));
+  var raterNames = {};
+  if (raterIds.length) {
+    var { data: raters } = await client.from("qc_accounts").select("id,name,surname").in("id", raterIds);
+    (raters||[]).forEach(function(a){ raterNames[a.id] = (a.name+" "+(a.surname||"")).trim(); });
+  }
+  document.getElementById("reviewList").innerHTML = reviews.length ? reviews.map(function(r){
+    var stars = "★".repeat(r.stars) + "☆".repeat(5-r.stars);
+    return '<div class="review-row"><div class="review-head"><b>'+(raterNames[r.rater_id]||"QuickCart user")+'</b><span class="review-meta">'+stars+' · '+timeAgo(r.created_at)+'</span></div>'
+      +(r.comment ? '<p>'+r.comment.replace(/</g,"&lt;")+'</p>' : '')+'</div>';
+  }).join("") : '<p class="qc-note">No ratings yet.</p>';
+});
+</script>
+</body>
+</html>

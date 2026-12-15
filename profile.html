@@ -49,6 +49,7 @@
       <div><h2 id="profName">Loading…</h2><span id="profMeta"></span><div id="profTrust" style="margin-top:6px"></div></div>
     </div>
 
+    <p class="qc-note" style="margin:14px 0 6px"><a id="viewPublicProfileLink" href="#" style="color:var(--greenDeep);font-weight:700">View your public profile →</a></p>
     <p class="qc-note" style="margin:14px 0 6px">Switch how you use QuickCart:</p>
     <div class="switch-row">
       <a class="switch-opt" id="buyerOpt" href="buyer-dashboard.html"><b>🛍 Buyer</b><span>Message sellers, follow the feed, track your orders by chat</span></a>
@@ -94,6 +95,7 @@ waitForClient(async function(){
   var { data: { user: u } } = await client.auth.getUser();
   if (!u) { location.href = "seller-login.html?next=profile.html"; return; }
   user = u;
+  document.getElementById("viewPublicProfileLink").href = "public-profile.html?id=" + user.id;
 
   var { data: acc } = await client.from("qc_accounts").select("*").eq("id", user.id).maybeSingle();
   if (!acc) {

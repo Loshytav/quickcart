@@ -51,7 +51,7 @@
   <div class="conv-list" id="convList"><p class="qc-note" style="padding:16px">Loading…</p></div>
   <div class="chat-box">
     <div class="chat-head" id="chatHead" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <span id="chatHeadName">Select a conversation</span>
+      <a id="chatHeadName" href="#" style="color:inherit;text-decoration:none;font-weight:700">Select a conversation</a>
       <button class="qc-rate-btn" id="rateOtherBtn" type="button" style="display:none">★ Rate</button>
     </div>
     <div class="chat-body" id="chatBody"><div class="empty-state">Pick a conversation on the left, or start one from a store page.</div></div>
@@ -107,7 +107,9 @@ async function openConversation(id, convs){
   var iAmBuyer = conv.buyer_id === me.id;
   var otherId = iAmBuyer ? conv.seller_id : conv.buyer_id;
   var otherName = iAmBuyer ? conv.sellerName : conv.buyerName;
-  document.getElementById("chatHeadName").textContent = otherName || "Conversation";
+  var headLink = document.getElementById("chatHeadName");
+  headLink.textContent = otherName || "Conversation";
+  headLink.href = otherId ? "public-profile.html?id=" + otherId : "#";
   document.getElementById("chatForm").style.display = "flex";
 
   var rateBtn = document.getElementById("rateOtherBtn");

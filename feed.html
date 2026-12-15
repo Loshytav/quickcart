@@ -103,8 +103,8 @@ async function loadFeed(){
     var store = stores[p.store_id];
     var adBreak = (i > 0 && i % 4 === 0) ? '<div class="qc-ad-slot" data-ad-slot="" data-ad-format="fluid" style="margin:0 0 18px"></div>' : '';
     return adBreak + '<article class="post-card" data-post="'+p.id+'">'
-      +'<div class="post-head"><div class="post-avatar">'+initials(authors[p.author_id])+'</div>'
-      +'<div><b>'+(authors[p.author_id]||"QuickCart seller")+'</b><span>'+timeAgo(p.created_at)+'</span></div></div>'
+      +'<a href="public-profile.html?id='+p.author_id+'" style="text-decoration:none;color:inherit"><div class="post-head"><div class="post-avatar">'+initials(authors[p.author_id])+'</div>'
+      +'<div><b>'+(authors[p.author_id]||"QuickCart seller")+'</b><span>'+timeAgo(p.created_at)+'</span></div></div></a>'
       +'<p class="post-content">'+p.content.replace(/</g,"&lt;")+'</p>'
       +(p.image_url?'<img src="'+p.image_url+'" alt="">':'')
       +(store?'<a class="post-link" href="store.html?slug='+store.slug+'">🏪 '+store.name+'</a><br>':'')
@@ -198,7 +198,7 @@ function bindFeedEvents(){
         var names = {};
         if (ids.length) { var { data: accs } = await client.from("qc_accounts").select("id,name").in("id",ids); (accs||[]).forEach(function(a){names[a.id]=a.name}); }
         box.innerHTML = (comments||[]).map(function(c){
-          return '<div class="comment-row"><b>'+(names[c.author_id]||"User")+':</b> '+c.content.replace(/</g,"&lt;")+'</div>';
+          return '<div class="comment-row"><a href="public-profile.html?id='+c.author_id+'" style="color:inherit"><b>'+(names[c.author_id]||"User")+'</b></a>: '+c.content.replace(/</g,"&lt;")+'</div>';
         }).join("") + (me ? '<form class="comment-form" data-post="'+postId+'"><input placeholder="Write a comment…" required><button class="qc-btn ghost" style="padding:6px 14px;font-size:13px" type="submit">Send</button></form>' : '<p class="qc-note" style="font-size:13px">Log in to comment.</p>');
         var form = box.querySelector("form");
         if (form) form.addEventListener("submit", async function(e){

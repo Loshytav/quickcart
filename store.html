@@ -159,7 +159,7 @@ waitForClient(async function(){
     var list = await window.qcEngage.comments(client, productId);
     var listHtml = list.length ? list.map(function(c){
       var who = (c.qc_accounts && (c.qc_accounts.name + " " + (c.qc_accounts.surname||"")).trim()) || "QuickCart user";
-      return '<div class="qc-comment-row"><b>'+who+'</b><span>'+c.body.replace(/</g,"&lt;")+'</span></div>';
+      return '<div class="qc-comment-row"><a href="public-profile.html?id='+c.account_id+'" style="color:inherit"><b>'+who+'</b></a><span>'+c.body.replace(/</g,"&lt;")+'</span></div>';
     }).join("") : '<p class="qc-note">No comments yet — ask the seller a question.</p>';
     var formHtml = viewer
       ? '<form class="qc-comment-form" data-product="'+productId+'"><input type="text" maxlength="500" placeholder="Ask a question or leave a comment…" required><button class="qc-btn primary" type="submit" style="padding:9px 16px">Post</button></form>'

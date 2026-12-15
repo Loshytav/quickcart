@@ -162,7 +162,7 @@ waitForClient(async function(){
   }
   document.getElementById("reviewList").innerHTML = reviews.length ? reviews.map(function(r){
     var stars = "★".repeat(r.stars) + "☆".repeat(5-r.stars);
-    return '<div class="review-row"><div class="review-head"><b>'+(raterNames[r.rater_id]||"A seller")+'</b><span class="review-meta">'+stars+' · '+timeAgo(r.created_at)+'</span></div>'
+    return '<div class="review-row"><div class="review-head"><a href="public-profile.html?id='+r.rater_id+'" style="color:inherit"><b>'+(raterNames[r.rater_id]||"A seller")+'</b></a><span class="review-meta">'+stars+' · '+timeAgo(r.created_at)+'</span></div>'
       +(r.comment ? '<p>'+r.comment.replace(/</g,"&lt;")+'</p>' : '<p class="qc-note" style="margin:0">No comment left.</p>')+'</div>';
   }).join("") : '<p class="qc-note">No seller has rated you yet. Reviews appear here after a seller rates you from a conversation.</p>';
 
