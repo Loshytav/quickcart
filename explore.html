@@ -61,6 +61,15 @@
 .store-body h3{font-size:19px;text-transform:uppercase;margin-bottom:4px}
 .store-body p{margin:0 0 10px;color:var(--muted);font-size:14px}
 
+.trend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.trend-card{position:relative;display:flex;flex-direction:column}
+.trend-shot{aspect-ratio:4/5;background:var(--surface-sunken);overflow:hidden;position:relative}
+.trend-shot img{width:100%;height:100%;object-fit:cover}
+.trend-body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:4px}
+.trend-body h3{font-size:15.5px;text-transform:uppercase}
+.trend-body .store{font-size:12.5px;color:var(--muted)}
+.trend-body .price{font-weight:800;font-family:var(--display);margin-top:4px}
+
 .join-split{display:grid;grid-template-columns:1fr 1fr;gap:26px}
 .join-card{border:1px solid var(--border-soft);border-radius:18px;padding:28px 26px;background:var(--surface)}
 .join-card.seller{background:var(--navy);color:var(--paper);border-color:var(--navy)}
@@ -113,6 +122,11 @@
   </div>
 </section>
 
+<section class="qc-sec" id="trendSec" style="display:none">
+  <div class="qc-section-title"><h2 id="trendTitle">Trending now</h2></div>
+  <div class="trend-grid" id="trendGrid"></div>
+</section>
+
 <section class="qc-sec">
   <div class="qc-section-title"><h2>Shop by category</h2><a class="qc-btn ghost" href="categories.html">View all</a></div>
   <div class="cat-grid" id="catGrid"></div>
@@ -154,11 +168,41 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
+<script src="js/engagement.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 
+function trendCardHtml(p, isTrending){
+  var img = (p.images && p.images[0]) || "";
+  var store = p.qc_stores || {};
+  return '<a class="qc-card trend-card" href="store.html?slug='+(store.slug||"")+'" style="text-decoration:none;color:inherit">'
+    +(isTrending ? '<span class="qc-trend-badge">🔥 Popular</span>' : '')
+    +'<div class="trend-shot">'+(img?'<img src="'+img+'" alt="'+p.name+'">':'')+'</div>'
+    +'<div class="trend-body"><h3>'+p.name+'</h3><span class="store">'+(store.name||"QuickCart store")+'</span>'
+    +'<span class="price">'+(p.price!=null ? p.currency+' '+p.price : 'Ask price')+'</span></div></a>';
+}
+
 waitForClient(async function(){
   var client = window.qc.client;
+
+  // Trending: ranked by real buyer signal (WhatsApp clicks, likes, comments) once
+  // there's enough of it; falls back to showing whatever's currently in stock so
+  // the section never shows as empty while the platform is new.
+  var trending = await window.qcEngage.trending(client, 8);
+  var trendSec = document.getElementById("trendSec");
+  if (trending.length) {
+    document.getElementById("trendTitle").textContent = "Trending now";
+    document.getElementById("trendGrid").innerHTML = trending.map(function(p){ return trendCardHtml(p, true); }).join("");
+    trendSec.style.display = "";
+  } else {
+    var { data: fallbackProducts } = await client.from("qc_products").select("*, qc_stores(name,slug)").eq("in_stock", true).order("created_at",{ascending:false}).limit(8);
+    fallbackProducts = fallbackProducts || [];
+    if (fallbackProducts.length) {
+      document.getElementById("trendTitle").textContent = "Featured products";
+      document.getElementById("trendGrid").innerHTML = fallbackProducts.map(function(p){ return trendCardHtml(p, false); }).join("");
+      trendSec.style.display = "";
+    }
+  }
 
   var { data: cats } = await client.from("qc_categories").select("*").order("sort_order");
   cats = cats || [];

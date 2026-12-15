@@ -67,6 +67,7 @@
 <script src="js/chrome.js"></script>
 <script src="js/track.js"></script>
 <script src="js/ratings.js"></script>
+<script src="js/engagement.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function waLink(num, text){ return "https://wa.me/"+num+"?text="+encodeURIComponent(text); }
@@ -124,11 +125,17 @@ waitForClient(async function(){
 
   var { data: products } = await client.from("qc_products").select("*").eq("store_id", store.id).order("created_at",{ascending:false});
   products = products || [];
+
+  var productIds = products.map(function(p){ return p.id; });
+  var pop = await window.qcEngage.popularity(client, productIds);
+  var liked = viewer ? await window.qcEngage.myLikes(client, viewer.id, productIds) : new Set();
+
   document.getElementById("prodGrid").innerHTML = products.length ? products.map(function(p){
     var img = (p.images && p.images[0]) || "";
     var msg = "Hi! I'm interested in \""+p.name+"\" from "+store.name+" on QuickCart. Is it still available?";
     var wa = waLink(store.whatsapp_number, msg);
     var stockTag = p.in_stock ? '<span class="qc-pill green">In stock</span>' : '<span class="qc-pill amber">On request</span>';
+    var pp = pop[p.id] || { like_count: 0, comment_count: 0 };
     return '<article class="qc-card prod-card">'
       +'<div class="prod-shot">'+(img?'<img src="'+img+'" alt="'+p.name+'">':'')+'</div>'
       +'<div class="prod-body"><h3>'+p.name+'</h3>'+stockTag
@@ -137,18 +144,85 @@ waitForClient(async function(){
       +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
       +'<button class="qc-btn ghost msg-btn" data-store="'+store.id+'" data-seller="'+store.seller_id+'" data-product="'+p.id+'" style="padding:10px 14px">💌 Message</button>'
       +'<a class="qc-wa-btn" target="_blank" rel="noopener" data-store="'+store.id+'" data-product="'+p.id+'" data-wa="1" href="'+wa+'">💬 WhatsApp</a>'
-      +'</div></div></div></article>';
+      +'</div></div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">'
+      +window.qcEngage.likeBtnHtml(p.id, pp.like_count, liked.has(p.id))
+      +'<button type="button" class="qc-comment-toggle" data-product="'+p.id+'">💬 <span class="qc-comment-count">'+pp.comment_count+'</span> comment'+(pp.comment_count===1?"":"s")+'</button>'
+      +'</div>'
+      +'<div class="qc-comments-panel" id="comments-'+p.id+'" data-product="'+p.id+'"></div>'
+      +'</div></article>';
   }).join("") : '<p class="qc-note">This store hasn\'t added any products yet.</p>';
 
-  document.getElementById("prodGrid").addEventListener("click", function(e){
+  async function renderComments(productId){
+    var panel = document.getElementById("comments-"+productId);
+    if (!panel) return;
+    var list = await window.qcEngage.comments(client, productId);
+    var listHtml = list.length ? list.map(function(c){
+      var who = (c.qc_accounts && (c.qc_accounts.name + " " + (c.qc_accounts.surname||"")).trim()) || "QuickCart user";
+      return '<div class="qc-comment-row"><b>'+who+'</b><span>'+c.body.replace(/</g,"&lt;")+'</span></div>';
+    }).join("") : '<p class="qc-note">No comments yet — ask the seller a question.</p>';
+    var formHtml = viewer
+      ? '<form class="qc-comment-form" data-product="'+productId+'"><input type="text" maxlength="500" placeholder="Ask a question or leave a comment…" required><button class="qc-btn primary" type="submit" style="padding:9px 16px">Post</button></form>'
+      : '<p class="qc-note"><a href="seller-login.html" style="color:var(--greenDeep);font-weight:700">Log in</a> to comment.</p>';
+    panel.innerHTML = listHtml + formHtml;
+  }
+
+  document.getElementById("prodGrid").addEventListener("click", async function(e){
     var wa = e.target.closest("[data-wa]");
     if (wa) { window.qcTrack && window.qcTrack("whatsapp_click", { storeId: wa.dataset.store, productId: wa.dataset.product }); return; }
+
     var msgBtn = e.target.closest(".msg-btn");
     if (msgBtn) {
       e.preventDefault();
       if (!msgBtn.dataset.seller || msgBtn.dataset.seller === "null") { alert("This store hasn't claimed a seller account yet — use WhatsApp instead."); return; }
       location.href = "messages.html?seller=" + msgBtn.dataset.seller + "&store=" + msgBtn.dataset.store + "&product=" + msgBtn.dataset.product;
+      return;
     }
+
+    var likeBtn = e.target.closest(".qc-like-btn");
+    if (likeBtn) {
+      if (!viewer) { location.href = "seller-login.html?next=store.html"; return; }
+      var isLiked = likeBtn.dataset.liked === "1";
+      likeBtn.disabled = true;
+      var { error } = await window.qcEngage.toggleLike(client, viewer.id, likeBtn.dataset.product, isLiked);
+      likeBtn.disabled = false;
+      if (error) return;
+      var countEl = likeBtn.querySelector(".qc-like-count");
+      var newCount = parseInt(countEl.textContent, 10) + (isLiked ? -1 : 1);
+      countEl.textContent = Math.max(0, newCount);
+      likeBtn.dataset.liked = isLiked ? "0" : "1";
+      likeBtn.classList.toggle("on", !isLiked);
+      likeBtn.firstChild.textContent = isLiked ? "🤍 " : "❤️ ";
+      return;
+    }
+
+    var commentToggle = e.target.closest(".qc-comment-toggle");
+    if (commentToggle) {
+      var panel = document.getElementById("comments-"+commentToggle.dataset.product);
+      var opening = !panel.classList.contains("open");
+      panel.classList.toggle("open");
+      if (opening && !panel.dataset.loaded) { panel.dataset.loaded = "1"; renderComments(commentToggle.dataset.product); }
+      return;
+    }
+  });
+
+  document.getElementById("prodGrid").addEventListener("submit", async function(e){
+    var form = e.target.closest(".qc-comment-form");
+    if (!form) return;
+    e.preventDefault();
+    if (!viewer) { location.href = "seller-login.html?next=store.html"; return; }
+    var input = form.querySelector("input");
+    var body = input.value.trim();
+    if (!body) return;
+    var submitBtn = form.querySelector("button");
+    submitBtn.disabled = true;
+    var { error } = await window.qcEngage.addComment(client, viewer.id, form.dataset.product, body);
+    submitBtn.disabled = false;
+    if (error) { alert("Couldn't post your comment: " + error.message); return; }
+    input.value = "";
+    var countEl = document.querySelector('.qc-comment-toggle[data-product="'+form.dataset.product+'"] .qc-comment-count');
+    if (countEl) countEl.textContent = (parseInt(countEl.textContent,10) || 0) + 1;
+    renderComments(form.dataset.product);
   });
 });
 </script>

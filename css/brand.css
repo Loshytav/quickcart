@@ -251,6 +251,24 @@ html[data-theme="dark"] .qc-pill.coral{background:rgba(255,106,77,.14);color:var
 /* ---- Location chip / filter ---- */
 .qc-loc-chip{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--text-muted)}
 
+/* ---- Product likes + comments ---- */
+.qc-like-btn{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;color:var(--text-muted);background:none;border:1px solid var(--border-soft);border-radius:999px;padding:7px 12px;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.qc-like-btn:hover{border-color:var(--coral);color:var(--coral);background:rgba(255,99,71,.06)}
+.qc-like-btn.on{color:var(--coral);border-color:rgba(255,99,71,.3);background:rgba(255,99,71,.08)}
+.qc-comment-toggle{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;color:var(--text-muted);background:none;border:1px solid var(--border-soft);border-radius:999px;padding:7px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.qc-comment-toggle:hover{border-color:var(--greenDeep);color:var(--greenDeep);background:rgba(15,168,92,.06)}
+.qc-comments-panel{display:none;margin-top:12px;border-top:1px solid var(--border-soft);padding-top:12px}
+.qc-comments-panel.open{display:block}
+.qc-comment-row{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;font-size:13.5px}
+.qc-comment-row b{font-size:13px}
+.qc-comment-row span{color:var(--text-muted)}
+.qc-comment-form{display:flex;gap:8px;margin-top:8px}
+.qc-comment-form input{flex:1;border:1px solid var(--border-soft);border-radius:10px;padding:9px 12px;font:inherit;background:var(--surface);color:var(--text)}
+.qc-comment-form button{flex:none}
+
+/* ---- Trending/best-seller product strip ---- */
+.qc-trend-badge{position:absolute;top:10px;left:10px;background:var(--coral);color:#2a0e06;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.02em;z-index:2}
+
 /* =====================================================================
    Category "mood" variants — layered on top of the shared brand palette.
    Applied via data-mood on a container (e.g. <body data-mood="food">).
