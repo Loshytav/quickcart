@@ -148,17 +148,24 @@ function bindFeedEvents(){
       var postId = btn.dataset.post;
       var url = location.origin + location.pathname.replace(/[^/]*$/, "") + "feed.html?post=" + postId;
 
-      // Try the native share sheet, then clipboard, then a manual prompt — but none of
-      // these are allowed to block the actual share-count increment below, since any of
-      // them can throw (permissions, unsupported API, blocked dialog) in ways that would
-      // otherwise stop this handler before it records the share.
+      // Try the native share sheet, then clipboard — but none of these are allowed to
+      // block the actual share-count increment below, since any of them can throw or
+      // hang (permissions, unsupported API) in ways that would otherwise stop this
+      // handler before it records the share. No prompt() fallback: a blocking dialog
+      // can freeze the page, so if clipboard access fails we just show the link inline.
       var shared = false;
       if (navigator.share) {
         try { await navigator.share({ title: "QuickCart", url: url }); shared = true; } catch (e) { shared = false; }
       }
       if (!shared) {
         try { await navigator.clipboard.writeText(url); btn.title = "Link copied!"; }
-        catch (e) { try { prompt("Copy this link:", url); } catch (e2) {} }
+        catch (e) {
+          var tip = document.createElement("span");
+          tip.textContent = url;
+          tip.style.cssText = "display:block;font-size:12px;color:var(--muted);margin-top:6px;word-break:break-all;user-select:all";
+          btn.closest(".post-actions").insertAdjacentElement("afterend", tip);
+          setTimeout(function(){ tip.remove(); }, 15000);
+        }
       }
 
       try {
