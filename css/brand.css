@@ -178,7 +178,7 @@ img{max-width:100%}
   font:700 14.5px/1.2 var(--body);letter-spacing:-.005em;border:0;white-space:nowrap;position:relative;overflow:hidden;isolation:isolate;cursor:pointer;
   transform:translateY(var(--btn-lift));
   transition:transform .25s var(--ease-pop),box-shadow .25s var(--ease),filter .2s,background .2s,color .2s}
-.qc-btn::after{content:"";position:absolute;left:10%;right:10%;top:1px;height:48%;border-radius:99px;z-index:-1;pointer-events:none;
+.qc-btn::after{content:"";position:absolute;left:4%;right:4%;top:1px;height:52%;border-radius:99px;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 75%,rgba(255,255,255,0))}
 .qc-btn:hover{--btn-lift:-2px}
 .qc-btn:active{--btn-lift:1px;transition-duration:.08s}
@@ -696,3 +696,6 @@ body .cat-tile h3{font-size:18px}
   body .msg-wrap{padding:16px 12px}
   body .chat-box{height:calc(100svh - 230px)}
 }
+/* Store cards: the round logo overhangs the cover, so the cover can't clip */
+body .store-card .store-cover{overflow:visible}
+body .store-card .store-cover img{border-radius:inherit}
