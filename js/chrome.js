@@ -25,10 +25,6 @@
     '<a class="qc-btn ghost" href="seller-login.html" id="qc-login-link">Log in</a>' +
     '<a class="qc-btn primary" href="signup.html" id="qc-cta-link">Get started</a>' +
     '<button class="qc-btn ghost" id="qc-install-btn" style="display:none" type="button">📲 Install app</button>' +
-    '<button class="qc-theme-toggle" id="qc-theme-toggle" type="button" aria-label="Toggle dark mode">' +
-    '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>' +
-    '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
-    "</button>" +
     "</div></div></header>";
 
   var footer =
@@ -84,21 +80,6 @@
           burger.classList.remove("on");
           burger.setAttribute("aria-expanded", "false");
         }
-      });
-    }
-
-    // Light/dark theme toggle. The actual <html data-theme="..."> attribute is set as
-    // early as possible by a tiny inline script in <head> (js/theme-init.js content,
-    // inlined per-page) to avoid a flash of the wrong theme; this just wires the button.
-    var themeToggle = document.getElementById("qc-theme-toggle");
-    if (themeToggle) {
-      themeToggle.addEventListener("click", function () {
-        var root = document.documentElement;
-        var current = root.getAttribute("data-theme") ||
-          (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        var next = current === "dark" ? "light" : "dark";
-        root.setAttribute("data-theme", next);
-        try { localStorage.setItem("qc_theme", next); } catch (e) {}
       });
     }
 
@@ -245,5 +226,31 @@
     } else {
       document.querySelectorAll(".qc-reveal").forEach(function (el) { el.classList.add("in"); });
     }
+
+    // Page entrance: whole page fades/rises in once, staggered by top-level
+    // section, right after the header/footer are injected. See the
+    // .qc-page-ready keyframes in brand.css. Runs once per navigation.
+    requestAnimationFrame(function () {
+      document.documentElement.classList.remove("qc-page-enter");
+      document.body.classList.add("qc-page-ready");
+    });
+
+    // Button press ripple: any click on a .qc-btn (or inside one) spawns a
+    // short-lived .qc-ripple span at the click point. One listener for the
+    // whole page rather than one per button, so it keeps working for
+    // buttons added later by page scripts (e.g. dashboard/product cards).
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest(".qc-btn");
+      if (!btn) return;
+      var rect = btn.getBoundingClientRect();
+      var size = Math.max(rect.width, rect.height) * 1.4;
+      var span = document.createElement("span");
+      span.className = "qc-ripple";
+      span.style.width = span.style.height = size + "px";
+      span.style.left = (e.clientX - rect.left - size / 2) + "px";
+      span.style.top = (e.clientY - rect.top - size / 2) + "px";
+      btn.appendChild(span);
+      setTimeout(function () { span.remove(); }, 600);
+    });
   });
 })();
