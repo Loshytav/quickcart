@@ -14,17 +14,17 @@
     '<span class="q">Quick</span><span class="c">Cart</span></a>' +
     '<button class="qc-burger" id="qc-burger" type="button" aria-label="Menu" aria-expanded="false"><span></span></button>' +
     '<nav class="qc-nav" aria-label="Main">' +
+    nav("explore.html", "Explore") +
     nav("categories.html", "Categories") +
     nav("stores.html", "Stores") +
     nav("feed.html", "Feed") +
     nav("about.html", "About") +
-    nav("donate.html", "Donate") +
     nav("report.html", "Report a scam") +
     "</nav>" +
-    '<div class="qc-actions">' +
-    '<a class="qc-btn ghost" href="messages.html">💬 Messages</a>' +
-    '<a class="qc-btn ghost" href="seller-login.html" id="qc-login-link">Seller login</a>' +
-    '<a class="qc-btn primary" href="seller-register.html" id="qc-cta-link">Sell on QuickCart</a>' +
+    '<div class="qc-actions" id="qc-actions">' +
+    '<a class="qc-btn ghost" href="messages.html" id="qc-messages-link" style="display:none">💬 Messages</a>' +
+    '<a class="qc-btn ghost" href="seller-login.html" id="qc-login-link">Log in</a>' +
+    '<a class="qc-btn primary" href="signup.html" id="qc-cta-link">Get started</a>' +
     '<button class="qc-btn ghost" id="qc-install-btn" style="display:none" type="button">📲 Install app</button>' +
     '<button class="qc-theme-toggle" id="qc-theme-toggle" type="button" aria-label="Toggle dark mode">' +
     '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>' +
@@ -39,8 +39,8 @@
     '<div><h4>Marketplace</h4>' +
     '<a href="categories.html">Browse categories</a>' +
     '<a href="stores.html">Browse stores</a>' +
-    '<a href="seller-register.html">Become a seller</a>' +
-    '<a href="seller-login.html">Seller login</a></div>' +
+    '<a href="signup.html">Sign up</a>' +
+    '<a href="seller-login.html">Log in</a></div>' +
     '<div><h4>QuickCart</h4>' +
     '<a href="about.html">About us</a>' +
     '<a href="donate.html">Support QuickCart</a>' +
@@ -62,7 +62,7 @@
     if (y) y.textContent = new Date().getFullYear();
 
     // Mobile hamburger: toggles the slide-down nav/actions panel (see brand.css
-    // @media max-width:840px). No-op visually above that breakpoint.
+    // @media max-width:1180px). No-op visually above that breakpoint.
     var burger = document.getElementById("qc-burger");
     var topBar = document.querySelector(".qc-top");
     if (burger && topBar) {
@@ -81,7 +81,7 @@
         }
       });
       window.addEventListener("resize", function () {
-        if (window.innerWidth > 840 && topBar.classList.contains("menu-open")) {
+        if (window.innerWidth > 1180 && topBar.classList.contains("menu-open")) {
           topBar.classList.remove("menu-open");
           burger.classList.remove("on");
           burger.setAttribute("aria-expanded", "false");
@@ -119,17 +119,37 @@
     }
 
     // Reveal the Admin footer link only for recognized admin accounts, and swap the
-    // header's "Seller login" button for "My profile" once someone is signed in.
+    // header's logged-out Log in/Get started buttons for Messages/My profile/
+    // Sell-on-QuickCart-or-Seller-dashboard once someone is signed in.
     var adminLink = document.getElementById("qc-admin-link");
     var loginLink = document.getElementById("qc-login-link");
+    var ctaLink = document.getElementById("qc-cta-link");
+    var messagesLink = document.getElementById("qc-messages-link");
     if (window.qc && window.qc.client) {
       var ADMIN_USERNAMES = ["lotuence", "admin", "loshy"];
       (function wait(cb){ if (window.qc.client) cb(); else setTimeout(function(){wait(cb)}, 80); })(async function(){
         try {
           var { data: { user } } = await window.qc.client.auth.getUser();
           if (!user) return;
+
+          if (messagesLink) messagesLink.style.display = "";
           if (loginLink) { loginLink.textContent = "My profile"; loginLink.href = "profile.html"; }
+
           var { data: seller } = await window.qc.client.from("qc_accounts").select("username").eq("id", user.id).maybeSingle();
+
+          // A seller is someone who owns a store row, not the (effectively unused) is_seller
+          // flag — this matches the check seller-dashboard.html and buyer-dashboard.html use.
+          if (ctaLink) {
+            var { count: storeCount } = await window.qc.client.from("qc_stores").select("*", { count: "exact", head: true }).eq("seller_id", user.id);
+            if (storeCount > 0) {
+              ctaLink.textContent = "Seller dashboard";
+              ctaLink.href = "seller-dashboard.html";
+            } else {
+              ctaLink.textContent = "Sell on QuickCart";
+              ctaLink.href = "seller-register.html";
+            }
+          }
+
           if (adminLink && seller && ADMIN_USERNAMES.indexOf((seller.username || "").toLowerCase()) !== -1) {
             adminLink.style.display = "";
           }

@@ -68,7 +68,7 @@ function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTime
 waitForClient(async function(){
   var client = window.qc.client;
   var { data: { user } } = await client.auth.getUser();
-  if (!user) { location.href = "seller-login.html"; return; }
+  if (!user) { location.href = "seller-login.html?next=seller-onboarding.html"; return; }
 
   var { data: existing } = await client.from("qc_sellers").select("id").eq("id", user.id).maybeSingle();
   if (existing) { location.href = "seller-dashboard.html"; return; }

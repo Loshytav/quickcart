@@ -4,7 +4,7 @@
 <script>try{var t=localStorage.getItem("qc_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seller login — QuickCart</title>
+<title>Log in — QuickCart</title>
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -34,7 +34,7 @@
 <div id="qc-header"></div>
 
 <section class="page-hero"><div class="page-hero-in">
-  <h1>Seller login</h1>
+  <h1>Log in</h1>
 </div></section>
 
 <section class="qc-sec reg-wrap">
@@ -47,7 +47,7 @@
       <button class="qc-btn primary" type="submit" style="width:100%;justify-content:center">Log in</button>
       <p class="qc-note" id="formMsg" style="margin-top:12px"></p>
     </form>
-    <p class="qc-note" style="margin-top:16px;text-align:center">New seller? <a href="seller-register.html" style="color:var(--greenDeep);font-weight:700">Register your store</a></p>
+    <p class="qc-note" style="margin-top:16px;text-align:center">New to QuickCart? <a href="signup.html" style="color:var(--greenDeep);font-weight:700">Sign up</a></p>
   </div>
 </section>
 
@@ -61,8 +61,8 @@ function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTime
 waitForClient(function(){
   var client = window.qc.client;
 
-  var nextPage = new URLSearchParams(location.search).get("next") || "seller-dashboard.html";
-  if (!/^[a-zA-Z0-9_-]+\.html$/.test(nextPage)) nextPage = "seller-dashboard.html"; // guard against open-redirect
+  var nextPage = new URLSearchParams(location.search).get("next") || "buyer-dashboard.html";
+  if (!/^[a-zA-Z0-9_-]+\.html$/.test(nextPage)) nextPage = "buyer-dashboard.html"; // guard against open-redirect
 
   document.getElementById("googleBtn").addEventListener("click", async function(){
     await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname.replace("seller-login.html", nextPage) } });

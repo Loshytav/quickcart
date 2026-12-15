@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuickCart — Zimbabwe's marketplace for local businesses</title>
-<meta name="description" content="QuickCart connects local sellers across Zimbabwe directly with customers on WhatsApp. Browse stores, find products and services, and chat with sellers instantly — no payments required to get started.">
+<meta name="description" content="QuickCart connects customers directly with local sellers across Zimbabwe — spices, groceries, fashion, repairs and more. Free to join, free to use, built for the community.">
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="img/favicon-16.png" type="image/png" sizes="16x16">
@@ -21,120 +21,48 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/brand.css">
 <style>
-.hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy) 60%,var(--navy2) 100%);color:var(--paper);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(30,219,122,.25),transparent 70%)}
-.hero::before{content:"";position:absolute;left:-100px;bottom:-140px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,77,.2),transparent 70%)}
-.hero-in{max-width:1180px;margin:0 auto;padding:68px 16px 56px;display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center;position:relative}
-.hero h1{font-size:clamp(38px,6vw,68px);text-transform:uppercase}
-.hero h1 .accent{color:var(--green)}
-.hero p{max-width:50ch;font-size:19px;margin:20px 0 28px;color:#C7CEDD}
-.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
-.hero-stats{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}
-.hero-stats div{display:flex;flex-direction:column}
-.hero-stats b{font-family:var(--display);font-size:26px;color:var(--green)}
-.hero-stats span{font-size:13px;color:#8d97af}
-.hero-card{background:var(--navy3);border:1px solid #2A3350;border-radius:20px;padding:26px;position:relative}
-.hero-card .wa-demo{background:#111b2e;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.wa-bubble{background:#1f2c45;border-radius:12px;padding:10px 13px;font-size:14px;max-width:85%}
-.wa-bubble.me{background:var(--greenDeep);color:#fff;align-self:flex-end}
-.search-bar{background:var(--surface);border-radius:99px;display:flex;align-items:center;padding:6px 6px 6px 20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);margin-top:30px;max-width:560px}
-.search-bar input{flex:1;border:0;outline:0;font:inherit;padding:10px 0;color:var(--ink)}
-.search-bar button{background:var(--green);color:#06281a;border:0;border-radius:99px;padding:11px 22px;font-weight:800}
+.land-hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy) 62%,var(--navy2) 100%);color:var(--paper);position:relative;overflow:hidden;padding:88px 16px 96px;text-align:center}
+.land-hero::after{content:"";position:absolute;right:-140px;top:-140px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(30,219,122,.22),transparent 70%)}
+.land-hero::before{content:"";position:absolute;left:-120px;bottom:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,77,.18),transparent 70%)}
+.land-hero-in{max-width:760px;margin:0 auto;position:relative}
+.land-hero h1{font-size:clamp(34px,6vw,58px);text-transform:uppercase;line-height:1.08}
+.land-hero h1 .accent{color:var(--green)}
+.land-hero p{max-width:52ch;margin:22px auto 36px;font-size:18px;color:#C7CEDD}
+.land-cta{display:flex;justify-content:center}
+.land-cta a{font-size:16.5px;padding:16px 36px}
+.land-sub{margin-top:18px;color:#8d97af;font-size:14px}
+.land-sub a{color:var(--green);font-weight:700;text-decoration:none}
 
-.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.how-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:26px 22px;position:relative}
-.how-card .num{font-family:var(--display);font-weight:800;font-size:38px;color:var(--coral);display:block;margin-bottom:10px}
-.how-card h3{font-size:20px;text-transform:uppercase;margin-bottom:8px}
-.how-card p{margin:0;color:var(--muted);font-size:15px}
-@media(max-width:860px){.hero-in{grid-template-columns:1fr}.how-grid{grid-template-columns:1fr}}
-
-.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
-.cat-chip{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:18px 14px;text-align:center;text-decoration:none;color:var(--text);transition:transform .15s,box-shadow .15s}
-.cat-chip:hover{transform:translateY(-3px);box-shadow:4px 4px 0 var(--green)}
-.cat-chip .ic{font-size:30px;display:block;margin-bottom:8px}
-.cat-chip b{font-size:14.5px;display:block}
-
-.store-card{display:flex;flex-direction:column;gap:0}
-.store-cover{aspect-ratio:16/9;background:linear-gradient(135deg,var(--greenPale),#fff);display:flex;align-items:center;justify-content:center;border-bottom:2px solid var(--ink);overflow:hidden}
-.store-cover img{width:100%;height:100%;object-fit:cover}
-.store-body{padding:16px 18px 18px}
-.store-body h3{font-size:19px;text-transform:uppercase;margin-bottom:4px}
-.store-body p{margin:0 0 10px;color:var(--muted);font-size:14px}
-
-.join-split{display:grid;grid-template-columns:1fr 1fr;gap:26px}
-.join-card{border:1px solid var(--border-soft);border-radius:18px;padding:28px 26px;background:var(--surface)}
-.join-card.seller{background:var(--navy);color:var(--paper);border-color:var(--navy)}
-.join-card h3{font-size:24px;text-transform:uppercase;margin-bottom:10px}
-.join-card.seller h3{color:var(--green)}
-.join-card p{color:var(--muted);margin:0 0 20px}
-.join-card.seller p{color:#C7CEDD}
-@media(max-width:800px){.join-split{grid-template-columns:1fr}}
+.highlight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.highlight-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:28px 24px}
+.highlight-card .ic{font-size:30px;display:block;margin-bottom:14px}
+.highlight-card h3{font-size:19px;text-transform:uppercase;margin-bottom:8px}
+.highlight-card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+@media(max-width:860px){.highlight-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
 <div id="qc-header"></div>
 
-<section class="hero">
-  <div class="hero-in">
-    <div>
-      <span class="qc-eyebrow" style="background:rgba(30,219,122,.15);color:var(--green)">🇿🇼 Built for Zimbabwe's local businesses</span>
-      <h1>Find it nearby.<br><span class="accent">WhatsApp them direct.</span></h1>
-      <p>QuickCart connects customers with local sellers across Zimbabwe — spices, groceries, fashion, repairs and more. Browse a store's catalogue, then message the seller's WhatsApp Business straight away. No accounts needed to shop, no payments required to start.</p>
-      <div class="cta">
-        <a class="qc-btn primary" href="categories.html">Start shopping</a>
-        <a class="qc-btn ghost" href="seller-register.html">Sell on QuickCart — it's free</a>
-      </div>
-      <div class="hero-stats">
-        <div><b id="statStores">—</b><span>Stores live</span></div>
-        <div><b id="statProducts">—</b><span>Products &amp; services</span></div>
-        <div><b>12</b><span>Categories</span></div>
-      </div>
+<section class="land-hero">
+  <div class="land-hero-in">
+    <span class="qc-eyebrow" style="background:rgba(30,219,122,.15);color:var(--green)">🇿🇼 A free platform for Zimbabwe's local businesses</span>
+    <h1>Every local business,<br><span class="accent">one simple place.</span></h1>
+    <p>Find local sellers near you, chat with them directly, and support your community — or set up your own store in minutes. QuickCart is a gift to the community: free to join, free to use.</p>
+    <div class="land-cta">
+      <a class="qc-btn primary" href="signup.html" id="getStartedBtn">Get started</a>
     </div>
-    <div class="hero-card">
-      <p class="qc-note" style="color:#8d97af;margin-bottom:12px">How buying works</p>
-      <div class="wa-demo">
-        <div class="wa-bubble">Hi! Is the Aroma Choma King spice still in stock? 🌶️</div>
-        <div class="wa-bubble me">Yes! R10 a sachet. Where in Bulawayo CBD are you? 📍</div>
-        <div class="wa-bubble">Sent straight from the product page — no app, no signup.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="qc-ad-slot" data-ad-slot="" style="margin:24px auto"></div>
-
-<section class="qc-sec">
-  <div class="qc-section-title"><h2>How QuickCart works</h2></div>
-  <div class="how-grid">
-    <div class="how-card"><span class="num">01</span><h3>Browse a category or store</h3><p>Explore products and services from verified local sellers, organised by category.</p></div>
-    <div class="how-card"><span class="num">02</span><h3>Message the seller</h3><p>Tap "Ask on WhatsApp" on any listing to chat directly with that seller's WhatsApp Business number.</p></div>
-    <div class="how-card"><span class="num">03</span><h3>Agree and collect</h3><p>Confirm price, stock and delivery with the seller yourself — QuickCart just makes the introduction.</p></div>
+    <p class="land-sub">Already have an account? <a href="seller-login.html">Log in</a></p>
   </div>
 </section>
 
 <section class="qc-sec">
-  <div class="qc-section-title"><h2>Shop by category</h2><a class="qc-btn ghost" href="categories.html">View all</a></div>
-  <div class="cat-grid" id="catGrid"></div>
-</section>
-
-<section class="qc-sec">
-  <div class="qc-section-title"><h2>Featured stores</h2><a class="qc-btn ghost" href="stores.html">View all stores</a></div>
-  <div class="qc-grid" id="storeGrid"></div>
-</section>
-
-<section class="qc-sec">
-  <div class="join-split">
-    <div class="join-card">
-      <h3>Shopping?</h3>
-      <p>No account needed. Browse any store's catalogue and message sellers directly — it's that simple.</p>
-      <a class="qc-btn primary" href="categories.html">Browse categories</a>
-    </div>
-    <div class="join-card seller">
-      <h3>Selling?</h3>
-      <p>Register your store in minutes, add your products or services, and let customers find you by category and location.</p>
-      <a class="qc-btn primary" href="seller-register.html">Register your store</a>
-    </div>
+  <div class="qc-section-title"><h2>What's inside</h2></div>
+  <div class="highlight-grid">
+    <div class="highlight-card"><span class="ic">🗺️</span><h3>Find local sellers</h3><p>Browse stores and products by category and by city — spices, groceries, fashion, repairs and more.</p></div>
+    <div class="highlight-card"><span class="ic">💬</span><h3>Message them directly</h3><p>Chat with a seller in-app or on WhatsApp. Agree on price, stock and delivery yourselves — no middleman.</p></div>
+    <div class="highlight-card"><span class="ic">⭐</span><h3>Trust built on ratings</h3><p>Buyers and sellers rate each other after dealing together, so good people build a reputation over time.</p></div>
   </div>
 </section>
 
@@ -155,29 +83,16 @@
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
 <script>
+// If someone's already logged in and lands on the marketing homepage, send them
+// straight to their dashboard instead of showing them the pitch again.
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
-
 waitForClient(async function(){
   var client = window.qc.client;
-
-  var { data: cats } = await client.from("qc_categories").select("*").order("sort_order");
-  cats = cats || [];
-  document.getElementById("catGrid").innerHTML = cats.slice(0,12).map(function(c){
-    return '<a class="cat-chip" href="category.html?slug='+c.slug+'"><span class="ic">'+(c.icon||"📦")+'</span><b>'+c.name+'</b></a>';
-  }).join("");
-
-  var { data: stores } = await client.from("qc_stores").select("*").eq("status","active").order("created_at",{ascending:false}).limit(6);
-  stores = stores || [];
-  document.getElementById("storeGrid").innerHTML = stores.length ? stores.map(function(s){
-    return '<a class="qc-card store-card" href="store.html?slug='+s.slug+'" style="text-decoration:none;color:inherit">'
-      +'<div class="store-cover">'+(s.cover_url?'<img src="'+s.cover_url+'" alt="">':'<span style="font-size:40px">🏪</span>')+'</div>'
-      +'<div class="store-body"><h3>'+s.name+'</h3><p>'+(s.location||"Zimbabwe")+'</p><span class="qc-pill green">Visit store</span></div></a>';
-  }).join("") : '<p class="qc-note">Stores will appear here as sellers join QuickCart. <a href="seller-register.html">Be the first</a>.</p>';
-
-  var { count: storeCount } = await client.from("qc_stores").select("*",{count:"exact",head:true}).eq("status","active");
-  var { count: productCount } = await client.from("qc_products").select("*",{count:"exact",head:true});
-  document.getElementById("statStores").textContent = storeCount || 0;
-  document.getElementById("statProducts").textContent = productCount || 0;
+  var { data: { user } } = await client.auth.getUser();
+  if (user) {
+    var getStarted = document.getElementById("getStartedBtn");
+    if (getStarted) { getStarted.textContent = "Go to my QuickCart"; getStarted.href = "buyer-dashboard.html"; }
+  }
 });
 </script>
 </body>

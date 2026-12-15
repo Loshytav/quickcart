@@ -295,7 +295,7 @@ async function loadAnalytics(){
 waitForClient(async function(){
   client = window.qc.client;
   var { data: { user: u } } = await client.auth.getUser();
-  if (!u) { location.href = "seller-login.html"; return; }
+  if (!u) { location.href = "seller-login.html?next=seller-dashboard.html"; return; }
   user = u;
 
   var { data: seller } = await client.from("qc_sellers").select("*").eq("id", user.id).maybeSingle();
