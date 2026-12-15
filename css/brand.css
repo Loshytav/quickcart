@@ -73,24 +73,21 @@ body{
   background-repeat:no-repeat;
   background-attachment:fixed;
 }
-/* ---- Signature left-edge swoosh: layered papercut ribbons in the brand
-   green, bleeding off the left edge of every page behind the content. One
-   quiet, consistent decorative moment (not per-section) that gives the
-   glass cards a real anchor of colour and depth to sit in front of,
-   instead of the generic radial-gradient wash alone. Fixed + behind
-   everything + non-interactive, so it never affects scrolling or clicks. ---- */
+/* ---- Signature diagonal lattice texture: two crossing sets of soft brand-
+   colour ribbons (green + amber), tiled seamlessly full-bleed behind every
+   page. Inspired by a plain white diagonal-weave reference — rebuilt in
+   colour, since white-on-white would vanish against the page and give the
+   glass cards nothing to pick up. Fixed + behind everything + non-interactive. ---- */
 body::before{
   content:"";
   position:fixed;
-  top:0;left:0;bottom:0;
-  width:min(46vw,620px);
+  inset:0;
   z-index:-1;
   pointer-events:none;
-  background-repeat:no-repeat;
-  background-position:left center;
-  background-size:100% 100%;
-  opacity:.9;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 1200' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230FA85C'/%3E%3Cstop offset='1' stop-color='%23063B1F'/%3E%3C/linearGradient%3E%3ClinearGradient id='g2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231EDB7A'/%3E%3Cstop offset='1' stop-color='%230FA85C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,0 H430 C370,140 300,190 330,300 C360,410 460,430 410,560 C360,690 230,700 260,850 C290,1000 380,980 340,1120 C320,1180 280,1200 230,1200 H0 Z' fill='url(%23g1)'/%3E%3Cpath d='M0,40 H300 C260,160 230,210 255,300 C280,390 340,410 300,520 C260,630 170,640 195,760 C220,880 280,870 250,980 C230,1050 190,1080 150,1080 H0 Z' fill='url(%23g2)' opacity='.85'/%3E%3C/svg%3E");
+  opacity:.5;
+  background-repeat:repeat;
+  background-size:260px 260px;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%20viewBox='0%200%20260%20260'%3E%3CclipPath%20id='c'%3E%3Crect%20width='260'%20height='260'/%3E%3C/clipPath%3E%3Cg%20clip-path='url(%2523c)'%3E%3Cline%20x1='-1547'%20y1='-377'%20x2='-793'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-1417'%20y1='-377'%20x2='-663'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-1287'%20y1='-377'%20x2='-533'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-1157'%20y1='-377'%20x2='-403'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-1027'%20y1='-377'%20x2='-273'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-897'%20y1='-377'%20x2='-143'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-767'%20y1='-377'%20x2='-13'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-637'%20y1='-377'%20x2='117'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-507'%20y1='-377'%20x2='247'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-377'%20y1='-377'%20x2='377'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-247'%20y1='-377'%20x2='507'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-117'%20y1='-377'%20x2='637'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='13'%20y1='-377'%20x2='767'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='143'%20y1='-377'%20x2='897'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='273'%20y1='-377'%20x2='1027'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='403'%20y1='-377'%20x2='1157'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='533'%20y1='-377'%20x2='1287'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='663'%20y1='-377'%20x2='1417'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-793'%20y1='-377'%20x2='-1547'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-663'%20y1='-377'%20x2='-1417'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-533'%20y1='-377'%20x2='-1287'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-403'%20y1='-377'%20x2='-1157'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-273'%20y1='-377'%20x2='-1027'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-143'%20y1='-377'%20x2='-897'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-13'%20y1='-377'%20x2='-767'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='117'%20y1='-377'%20x2='-637'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='247'%20y1='-377'%20x2='-507'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='377'%20y1='-377'%20x2='-377'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='507'%20y1='-377'%20x2='-247'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='637'%20y1='-377'%20x2='-117'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='767'%20y1='-377'%20x2='13'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='897'%20y1='-377'%20x2='143'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='1027'%20y1='-377'%20x2='273'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='1157'%20y1='-377'%20x2='403'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='1287'%20y1='-377'%20x2='533'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='1417'%20y1='-377'%20x2='663'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3C/g%3E%3C/svg%3E");
 }
 @media (max-width:1180px){
   /* Keep the colour wash on mobile (a flat white page under translucent
@@ -103,11 +100,13 @@ body::before{
       radial-gradient(460px 420px at 90% 95%, rgba(255,179,71,.13), transparent 60%);
     background-attachment:scroll;
   }
-  /* The swoosh becomes a quiet top band instead of a tall left ribbon —
-     a 46vw-wide fixed panel would swallow half a phone screen otherwise. */
+  /* A fixed full-page tiled texture is extra paint work on scroll on
+     mobile GPUs — switch it to a static (non-fixed) layer, smaller tile,
+     and lower opacity so it stays a quiet texture rather than a cost. */
   body::before{
-    position:absolute;top:0;left:0;right:0;bottom:auto;width:100%;height:220px;
-    background-size:100% 100%;opacity:.55;
+    position:absolute;
+    background-size:260px 260px;
+    opacity:.3;
   }
 }
 h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.04;margin:0;text-wrap:balance;letter-spacing:-.015em}
