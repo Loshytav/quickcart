@@ -147,16 +147,25 @@ function bindFeedEvents(){
     btn.onclick = async function(){
       var postId = btn.dataset.post;
       var url = location.origin + location.pathname.replace(/[^/]*$/, "") + "feed.html?post=" + postId;
+
+      // Try the native share sheet, then clipboard, then a manual prompt — but none of
+      // these are allowed to block the actual share-count increment below, since any of
+      // them can throw (permissions, unsupported API, blocked dialog) in ways that would
+      // otherwise stop this handler before it records the share.
       var shared = false;
       if (navigator.share) {
         try { await navigator.share({ title: "QuickCart", url: url }); shared = true; } catch (e) { shared = false; }
       }
       if (!shared) {
-        try { await navigator.clipboard.writeText(url); btn.title = "Link copied!"; } catch (e) { prompt("Copy this link:", url); }
+        try { await navigator.clipboard.writeText(url); btn.title = "Link copied!"; }
+        catch (e) { try { prompt("Copy this link:", url); } catch (e2) {} }
       }
-      await client.rpc("qc_increment_post_share", { p_post_id: postId });
-      var span = btn.querySelector(".share-count");
-      span.textContent = (+span.textContent || 0) + 1;
+
+      try {
+        await client.rpc("qc_increment_post_share", { p_post_id: postId });
+        var span = btn.querySelector(".share-count");
+        span.textContent = (+span.textContent || 0) + 1;
+      } catch (e) {}
     };
   });
   document.querySelectorAll(".comment-toggle").forEach(function(btn){
