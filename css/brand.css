@@ -1,18 +1,21 @@
 /* =====================================================================
-   QuickCart Design System v3 — Glass
-   Brand colours and type are unchanged from v1 — lifted from img/logo-mark.png:
-   deep navy canvas, green-gradient cart mark, amber→coral speed chevron.
-   This version is light-mode only (dark mode removed by request) and adds:
-   frosted-glass surfaces (translucent + blurred, replacing flat white cards),
-   a spring-based motion system (press feedback, page entrance, hover lift),
-   and category "mood" hooks that nudge card warmth/radius per product
-   category without introducing new hues.
+   QuickCart Design System v4 — Blue Glass
+   Rebuilt on a blue palette (deep indigo-navy canvas, sky-blue→azure
+   gradient accent, soft periwinkle highlight) per the reference mockup:
+   glassy pill buttons/inputs, floating soft-blue bubble decoration,
+   dark navy display type. The --green/--amber/--coral token NAMES are
+   kept (every component references them) but now hold blue values, so
+   the whole site re-themes from this one block without touching the
+   ~30 component rules that consume them.
+   Still light-mode only (dark mode removed by request). Frosted-glass
+   surfaces, spring-based motion system, and category "mood" hooks are
+   unchanged from v3.
    ===================================================================== */
 :root{
-  --navy:#0B1120;--navy2:#141B2E;--navy3:#1B2338;--navy4:#232D47;
-  --green:#1EDB7A;--greenDeep:#0FA85C;--greenPale:#D9FBE8;
-  --amber:#FFB347;--coral:#FF6A4D;
-  --ink:#0B1120;--paper:#F7F8F4;--line:#D8DCD1;--muted:#5B6472;--muted-dark:#9AA3B5;
+  --navy:#0B1330;--navy2:#141A3D;--navy3:#1B2350;--navy4:#232D63;
+  --green:#3B82F6;--greenDeep:#1D4ED8;--greenPale:#DCE8FF;
+  --amber:#60A5FA;--coral:#2563EB;
+  --ink:#0B1330;--paper:#F3F6FD;--line:#D7E0F5;--muted:#5B6478;--muted-dark:#99A3C2;
   --display:"Space Grotesk","Arial Narrow",Arial,sans-serif;--body:"Inter",system-ui,sans-serif;
 
   /* ---- Surface tokens ---- */
@@ -60,34 +63,34 @@ body{
   transition:background .25s var(--ease),color .25s var(--ease);
   background-color:var(--bg);
   position:relative;
-  /* A flat near-white page gives the glass cards nothing to refract — this is
-     a bigger, more saturated mesh of brand-colour washes (green/coral/amber,
-     plus a cool mint and a warm peach for variety) so the blur has real
-     colour behind it and the page doesn't read as plain white. */
+  overflow-x:clip;
+  /* A soft blue-on-blue mesh of large washes, standing in for the floating
+     bubble decoration in the reference — real radial "orbs" are drawn as
+     ::before/::after below so a few of them read as distinct soft circles
+     rather than just a diffuse tint. */
   background-image:
-    radial-gradient(900px 620px at -5% -10%, rgba(30,219,122,.16), transparent 60%),
-    radial-gradient(760px 600px at 108% 12%, rgba(255,106,77,.13), transparent 58%),
-    radial-gradient(820px 680px at 92% 78%, rgba(255,179,71,.14), transparent 60%),
-    radial-gradient(680px 560px at 6% 92%, rgba(15,168,92,.12), transparent 58%),
-    radial-gradient(1000px 800px at 50% 40%, rgba(255,106,77,.05), transparent 70%);
+    radial-gradient(900px 620px at -5% -10%, rgba(59,130,246,.14), transparent 60%),
+    radial-gradient(760px 600px at 108% 12%, rgba(96,165,250,.12), transparent 58%),
+    radial-gradient(820px 680px at 92% 78%, rgba(37,99,235,.10), transparent 60%),
+    radial-gradient(680px 560px at 6% 92%, rgba(29,78,216,.10), transparent 58%),
+    radial-gradient(1000px 800px at 50% 40%, rgba(59,130,246,.05), transparent 70%);
   background-repeat:no-repeat;
   background-attachment:fixed;
 }
-/* ---- Signature diagonal lattice texture: two crossing sets of soft brand-
-   colour ribbons (green + amber), tiled seamlessly full-bleed behind every
-   page. Inspired by a plain white diagonal-weave reference — rebuilt in
-   colour, since white-on-white would vanish against the page and give the
-   glass cards nothing to pick up. Fixed + behind everything + non-interactive. ---- */
-body::before{
+/* ---- Signature floating bubble decoration: a few large soft-blue circles
+   anchored to the page corners, echoing the reference mockup's overlapping
+   pale-blue orbs. Fixed + behind everything + non-interactive. ---- */
+body::before,body::after{
   content:"";
   position:fixed;
-  inset:0;
   z-index:-1;
   pointer-events:none;
-  opacity:.5;
-  background-repeat:repeat;
-  background-size:260px 260px;
-  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%20viewBox='0%200%20260%20260'%3E%3CclipPath%20id='c'%3E%3Crect%20width='260'%20height='260'/%3E%3C/clipPath%3E%3Cg%20clip-path='url(%2523c)'%3E%3Cline%20x1='-1547'%20y1='-377'%20x2='-793'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-1417'%20y1='-377'%20x2='-663'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-1287'%20y1='-377'%20x2='-533'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-1157'%20y1='-377'%20x2='-403'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-1027'%20y1='-377'%20x2='-273'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-897'%20y1='-377'%20x2='-143'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-767'%20y1='-377'%20x2='-13'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-637'%20y1='-377'%20x2='117'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-507'%20y1='-377'%20x2='247'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-377'%20y1='-377'%20x2='377'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-247'%20y1='-377'%20x2='507'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-117'%20y1='-377'%20x2='637'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='13'%20y1='-377'%20x2='767'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='143'%20y1='-377'%20x2='897'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='273'%20y1='-377'%20x2='1027'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='403'%20y1='-377'%20x2='1157'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='533'%20y1='-377'%20x2='1287'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='663'%20y1='-377'%20x2='1417'%20y2='377'%20stroke='%231EDB7A'%20stroke-opacity='0.1'%20stroke-width='54'/%3E%3Cline%20x1='-793'%20y1='-377'%20x2='-1547'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-663'%20y1='-377'%20x2='-1417'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-533'%20y1='-377'%20x2='-1287'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-403'%20y1='-377'%20x2='-1157'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-273'%20y1='-377'%20x2='-1027'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-143'%20y1='-377'%20x2='-897'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='-13'%20y1='-377'%20x2='-767'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='117'%20y1='-377'%20x2='-637'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='247'%20y1='-377'%20x2='-507'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='377'%20y1='-377'%20x2='-377'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='507'%20y1='-377'%20x2='-247'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='637'%20y1='-377'%20x2='-117'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='767'%20y1='-377'%20x2='13'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='897'%20y1='-377'%20x2='143'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='1027'%20y1='-377'%20x2='273'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='1157'%20y1='-377'%20x2='403'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='1287'%20y1='-377'%20x2='533'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3Cline%20x1='1417'%20y1='-377'%20x2='663'%20y2='377'%20stroke='%23FFB347'%20stroke-opacity='0.08'%20stroke-width='34'/%3E%3C/g%3E%3C/svg%3E");
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, rgba(219,234,254,.9), rgba(147,197,253,.35) 60%, transparent 75%);
+}
+body::before{width:46vw;height:46vw;max-width:620px;max-height:620px;top:-18vw;left:-16vw}
+body::after{width:38vw;height:38vw;max-width:520px;max-height:520px;bottom:-16vw;right:-14vw;
+  background:radial-gradient(circle at 60% 65%, rgba(191,219,254,.8), rgba(96,165,250,.3) 60%, transparent 75%);
 }
 @media (max-width:1180px){
   /* Keep the colour wash on mobile (a flat white page under translucent
@@ -95,19 +98,15 @@ body::before{
      stays cheap to paint alongside the already-reduced glass blur. */
   body{
     background-image:
-      radial-gradient(520px 420px at -10% -5%, rgba(30,219,122,.15), transparent 60%),
-      radial-gradient(480px 400px at 110% 15%, rgba(255,106,77,.12), transparent 58%),
-      radial-gradient(460px 420px at 90% 95%, rgba(255,179,71,.13), transparent 60%);
+      radial-gradient(520px 420px at -10% -5%, rgba(59,130,246,.13), transparent 60%),
+      radial-gradient(480px 400px at 110% 15%, rgba(96,165,250,.10), transparent 58%),
+      radial-gradient(460px 420px at 90% 95%, rgba(37,99,235,.11), transparent 60%);
     background-attachment:scroll;
   }
-  /* A fixed full-page tiled texture is extra paint work on scroll on
-     mobile GPUs — switch it to a static (non-fixed) layer, smaller tile,
-     and lower opacity so it stays a quiet texture rather than a cost. */
-  body::before{
-    position:absolute;
-    background-size:260px 260px;
-    opacity:.3;
-  }
+  /* Fixed full-viewport orbs are extra paint work on scroll on mobile GPUs —
+     shrink and move off-canvas so they stay a quiet accent, not a cost. */
+  body::before{width:70vw;height:70vw;top:-30vw;left:-30vw}
+  body::after{width:60vw;height:60vw;bottom:-26vw;right:-24vw}
 }
 h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.04;margin:0;text-wrap:balance;letter-spacing:-.015em}
 a{color:inherit}
