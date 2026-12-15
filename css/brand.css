@@ -101,6 +101,40 @@ img{max-width:100%}
   .qc-btn{padding:9px 14px;font-size:14px}
 }
 
+/* =====================================================================
+   Mobile polish — the bold 2px-border / hard-shadow "neo-brutalist" card
+   style reads well spaced out on desktop, but feels heavy and cramped
+   stacked tightly on a phone. Soften borders/shadows and loosen spacing
+   specifically at phone widths, without changing the desktop look.
+   ===================================================================== */
+@media (max-width:840px){
+  .qc-card,
+  .stat-box,.stat-card,.admin-row,.store-row,.prod-admin-row,
+  .analytics-row,.modal-box{
+    border-width:1px!important;
+    border-color:var(--line)!important;
+    box-shadow:0 1px 3px rgba(11,17,32,.06),0 1px 2px rgba(11,17,32,.08)!important;
+  }
+  .qc-card:hover{transform:none;box-shadow:0 1px 3px rgba(11,17,32,.06),0 1px 2px rgba(11,17,32,.08)!important}
+  .qc-wa-btn{border-width:1px!important;box-shadow:0 2px 6px rgba(37,211,102,.35)!important}
+  .qc-wa-btn:hover{transform:none}
+
+  /* Give every grid of cards (stat boxes, store/admin rows, etc.) more
+     breathing room between items so a phone doesn't feel crowded. */
+  .stat-row,.stat-grid{gap:12px!important}
+  .qc-grid{gap:16px}
+
+  /* Section headings read as extra-bold uppercase blocks on desktop;
+     ease that slightly on phones so pages feel calmer. */
+  h1{font-size:clamp(22px,7vw,30px)}
+  .page-hero,.dash-hero{padding:26px 16px!important}
+  .page-hero h1,.dash-hero h1{font-size:clamp(22px,6.5vw,28px)!important}
+
+  /* Inputs/buttons get a touch more vertical room for comfortable tapping. */
+  .qc-input,.qc-select,.qc-textarea{padding:12px 14px;border-width:1.5px}
+  .dash-tab,.small-btn{padding:9px 16px}
+}
+
 /* ---------- Shared bits ---------- */
 .qc-sec{max-width:1180px;margin:0 auto;padding:56px 16px}
 .qc-sec.tight{padding-top:28px}
