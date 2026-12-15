@@ -32,6 +32,11 @@
 .conv-row .meta span,.post-row .meta span,.report-row .meta span{color:var(--muted);font-size:13.5px}
 .switch-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:16px;padding:20px 22px;margin-bottom:26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .switch-card p{margin:0;color:var(--muted);font-size:14px}
+.review-row{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.review-row .review-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.review-row .review-head b{font-size:14.5px}
+.review-row .review-meta{color:var(--muted);font-size:12.5px}
+.review-row p{margin:0;font-size:14px;color:var(--text)}
 </style>
 </head>
 <body>
@@ -60,6 +65,7 @@
   <div class="dash-tabs">
     <button class="dash-tab on" data-tab="conversations">My conversations</button>
     <button class="dash-tab" data-tab="posts">My feed activity</button>
+    <button class="dash-tab" data-tab="reviews">Seller reviews of me</button>
     <button class="dash-tab" data-tab="reports">My scam reports</button>
   </div>
 
@@ -73,6 +79,12 @@
     <div id="postList"></div>
   </div>
 
+  <div class="dash-panel" id="panel-reviews">
+    <div class="qc-section-title"><h2>What sellers say about you</h2></div>
+    <div id="myTrustBadge" style="margin-bottom:14px"></div>
+    <div id="reviewList"></div>
+  </div>
+
   <div class="dash-panel" id="panel-reports">
     <div class="qc-section-title"><h2>Scam reports I've filed</h2></div>
     <div id="reportList"></div>
@@ -83,6 +95,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/chrome.js"></script>
+<script src="js/ratings.js"></script>
+<script src="js/engagement.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function timeAgo(iso){
@@ -125,13 +139,32 @@ waitForClient(async function(){
       +'<a class="qc-btn ghost" href="messages.html">Open</a></div>';
   }).join("") : '<p class="qc-note">No conversations yet. Message a seller from any store page.</p>';
 
-  // My feed posts
+  // My feed posts — including share counts and a direct link to each post
   var { data: posts } = await client.from("qc_posts").select("*").eq("author_id", user.id).order("created_at",{ascending:false});
   posts = posts || [];
   document.getElementById("postList").innerHTML = posts.length ? posts.map(function(p){
-    return '<div class="post-row"><div class="meta"><b>'+p.content.slice(0,60)+(p.content.length>60?"…":"")+'</b><span>'+p.like_count+' likes · '+p.comment_count+' comments · '+timeAgo(p.created_at)+'</span></div>'
-      +'<a class="qc-btn ghost" href="feed.html">View</a></div>';
+    return '<div class="post-row"><div class="meta"><b>'+p.content.slice(0,60)+(p.content.length>60?"…":"")+'</b><span>'+p.like_count+' likes · '+p.comment_count+' comments · '+(p.share_count||0)+' shares · '+timeAgo(p.created_at)+'</span></div>'
+      +'<a class="qc-btn ghost" href="feed.html?post='+p.id+'">View</a></div>';
   }).join("") : '<p class="qc-note">You haven\'t posted on the feed yet.</p>';
+
+  // Seller reviews of me — ratings sellers left after dealing with this buyer
+  if (window.qcRatings) {
+    var trust = await window.qcRatings.summary(client, user.id);
+    document.getElementById("myTrustBadge").innerHTML = window.qcRatings.badgeHtml(trust.avg_stars, trust.rating_count);
+  }
+  var { data: reviews } = await client.from("qc_ratings").select("*").eq("ratee_id", user.id).eq("direction", "seller_to_buyer").order("created_at",{ascending:false});
+  reviews = reviews || [];
+  var raterIds = Array.from(new Set(reviews.map(function(r){return r.rater_id})));
+  var raterNames = {};
+  if (raterIds.length) {
+    var { data: raters } = await client.from("qc_accounts").select("id,name,surname").in("id", raterIds);
+    (raters||[]).forEach(function(a){ raterNames[a.id] = (a.name+" "+(a.surname||"")).trim(); });
+  }
+  document.getElementById("reviewList").innerHTML = reviews.length ? reviews.map(function(r){
+    var stars = "★".repeat(r.stars) + "☆".repeat(5-r.stars);
+    return '<div class="review-row"><div class="review-head"><b>'+(raterNames[r.rater_id]||"A seller")+'</b><span class="review-meta">'+stars+' · '+timeAgo(r.created_at)+'</span></div>'
+      +(r.comment ? '<p>'+r.comment.replace(/</g,"&lt;")+'</p>' : '<p class="qc-note" style="margin:0">No comment left.</p>')+'</div>';
+  }).join("") : '<p class="qc-note">No seller has rated you yet. Reviews appear here after a seller rates you from a conversation.</p>';
 
   // Reports filed (reports table has no reporter_id FK to accounts in current schema — scoped by contact match is not reliable, so show a note)
   document.getElementById("reportList").innerHTML = '<p class="qc-note">Scam reports are anonymous by default and aren\'t linked to your account. If you need to follow up on one you filed, use the Support button.</p>';
