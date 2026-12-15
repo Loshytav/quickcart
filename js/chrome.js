@@ -26,6 +26,10 @@
     '<a class="qc-btn ghost" href="seller-login.html" id="qc-login-link">Seller login</a>' +
     '<a class="qc-btn primary" href="seller-register.html" id="qc-cta-link">Sell on QuickCart</a>' +
     '<button class="qc-btn ghost" id="qc-install-btn" style="display:none" type="button">📲 Install app</button>' +
+    '<button class="qc-theme-toggle" id="qc-theme-toggle" type="button" aria-label="Toggle dark mode">' +
+    '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>' +
+    '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
+    "</button>" +
     "</div></div></header>";
 
   var footer =
@@ -82,6 +86,21 @@
           burger.classList.remove("on");
           burger.setAttribute("aria-expanded", "false");
         }
+      });
+    }
+
+    // Light/dark theme toggle. The actual <html data-theme="..."> attribute is set as
+    // early as possible by a tiny inline script in <head> (js/theme-init.js content,
+    // inlined per-page) to avoid a flash of the wrong theme; this just wires the button.
+    var themeToggle = document.getElementById("qc-theme-toggle");
+    if (themeToggle) {
+      themeToggle.addEventListener("click", function () {
+        var root = document.documentElement;
+        var current = root.getAttribute("data-theme") ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var next = current === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("qc_theme", next); } catch (e) {}
       });
     }
 
@@ -182,5 +201,24 @@
         });
       }
     })();
+
+    // Scroll-reveal: sections marked .qc-reveal fade/slide in once when they enter
+    // view. One quiet, consistent entrance pattern — not per-card animation.
+    if ("IntersectionObserver" in window) {
+      var revealEls = document.querySelectorAll(".qc-reveal");
+      if (revealEls.length) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+        revealEls.forEach(function (el) { io.observe(el); });
+      }
+    } else {
+      document.querySelectorAll(".qc-reveal").forEach(function (el) { el.classList.add("in"); });
+    }
   });
 })();

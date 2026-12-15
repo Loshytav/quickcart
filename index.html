@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{var t=localStorage.getItem("qc_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuickCart — Zimbabwe's marketplace for local businesses</title>
@@ -36,19 +37,19 @@
 .hero-card .wa-demo{background:#111b2e;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .wa-bubble{background:#1f2c45;border-radius:12px;padding:10px 13px;font-size:14px;max-width:85%}
 .wa-bubble.me{background:var(--greenDeep);color:#fff;align-self:flex-end}
-.search-bar{background:#fff;border-radius:99px;display:flex;align-items:center;padding:6px 6px 6px 20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);margin-top:30px;max-width:560px}
+.search-bar{background:var(--surface);border-radius:99px;display:flex;align-items:center;padding:6px 6px 6px 20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);margin-top:30px;max-width:560px}
 .search-bar input{flex:1;border:0;outline:0;font:inherit;padding:10px 0;color:var(--ink)}
 .search-bar button{background:var(--green);color:#06281a;border:0;border-radius:99px;padding:11px 22px;font-weight:800}
 
 .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.how-card{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:26px 22px;position:relative}
+.how-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:26px 22px;position:relative}
 .how-card .num{font-family:var(--display);font-weight:800;font-size:38px;color:var(--coral);display:block;margin-bottom:10px}
 .how-card h3{font-size:20px;text-transform:uppercase;margin-bottom:8px}
 .how-card p{margin:0;color:var(--muted);font-size:15px}
 @media(max-width:860px){.hero-in{grid-template-columns:1fr}.how-grid{grid-template-columns:1fr}}
 
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
-.cat-chip{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:18px 14px;text-align:center;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.cat-chip{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:18px 14px;text-align:center;text-decoration:none;color:var(--text);transition:transform .15s,box-shadow .15s}
 .cat-chip:hover{transform:translateY(-3px);box-shadow:4px 4px 0 var(--green)}
 .cat-chip .ic{font-size:30px;display:block;margin-bottom:8px}
 .cat-chip b{font-size:14.5px;display:block}
@@ -61,7 +62,7 @@
 .store-body p{margin:0 0 10px;color:var(--muted);font-size:14px}
 
 .join-split{display:grid;grid-template-columns:1fr 1fr;gap:26px}
-.join-card{border:2px solid var(--ink);border-radius:18px;padding:28px 26px;background:#fff}
+.join-card{border:1px solid var(--border-soft);border-radius:18px;padding:28px 26px;background:var(--surface)}
 .join-card.seller{background:var(--navy);color:var(--paper);border-color:var(--navy)}
 .join-card h3{font-size:24px;text-transform:uppercase;margin-bottom:10px}
 .join-card.seller h3{color:var(--green)}

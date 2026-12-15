@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{var t=localStorage.getItem("qc_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My profile — QuickCart</title>
@@ -18,14 +19,14 @@
 <link rel="stylesheet" href="css/brand.css">
 <style>
 .profile-wrap{max-width:640px;margin:0 auto;padding:36px 16px}
-.profile-card{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:26px 24px;margin-bottom:22px}
+.profile-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:26px 24px;margin-bottom:22px}
 .profile-top{display:flex;gap:16px;align-items:center;margin-bottom:6px}
 .avatar{width:66px;height:66px;border-radius:50%;background:var(--greenPale);color:var(--greenDeep);display:flex;
   align-items:center;justify-content:center;font-weight:800;font-size:24px;font-family:var(--display);flex:none}
 .profile-top h2{font-size:22px;text-transform:uppercase}
 .profile-top span{color:var(--muted);font-size:13.5px}
 .switch-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
-.switch-opt{border:2px solid var(--ink);border-radius:14px;padding:18px;text-align:center;text-decoration:none;color:var(--ink)}
+.switch-opt{border:1px solid var(--border-soft);border-radius:14px;padding:18px;text-align:center;text-decoration:none;color:var(--ink)}
 .switch-opt.active{background:var(--navy);color:#fff;border-color:var(--navy)}
 .switch-opt b{display:block;font-family:var(--display);font-size:16px;margin-bottom:4px}
 .switch-opt span{font-size:12.5px;opacity:.8}

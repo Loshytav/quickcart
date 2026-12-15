@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{var t=localStorage.getItem("qc_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About QuickCart</title>
@@ -23,12 +24,12 @@
 .ab-hero .accent{color:var(--green)}
 .ab-hero p{color:#C7CEDD;font-size:19px;max-width:56ch;margin:18px auto 0}
 .value-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.value-card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:24px 22px}
+.value-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:16px;padding:24px 22px}
 .value-card .ic{font-size:30px;display:block;margin-bottom:10px}
 .value-card h3{font-size:19px;text-transform:uppercase;margin-bottom:8px}
 .value-card p{margin:0;color:var(--muted);font-size:15px}
 .story{max-width:760px;margin:0 auto}
-.story p{font-size:17.5px;color:var(--ink);margin:0 0 18px}
+.story p{font-size:17.5px;color:var(--text);margin:0 0 18px}
 .story p.lead{font-size:20px;font-weight:600}
 @media(max-width:800px){.value-grid{grid-template-columns:1fr}}
 </style>

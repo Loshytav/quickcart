@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{var t=localStorage.getItem("qc_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My QuickCart — Buyer dashboard</title>
@@ -21,15 +22,15 @@
 .dash-hero-in{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .dash-hero h1{font-size:clamp(24px,4vw,34px);text-transform:uppercase}
 .dash-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
-.dash-tab{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:8px 18px;font-weight:700;font-size:14.5px;cursor:pointer}
+.dash-tab{border:1px solid var(--border-soft);background:var(--surface);border-radius:99px;padding:8px 18px;font-weight:700;font-size:14.5px;cursor:pointer}
 .dash-tab.on{background:var(--ink);color:var(--paper)}
 .dash-panel{display:none}
 .dash-panel.on{display:block}
-.conv-row,.post-row,.report-row{display:flex;gap:14px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.conv-row,.post-row,.report-row{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:14px 16px;margin-bottom:10px}
 .conv-row .meta,.post-row .meta,.report-row .meta{flex:1}
 .conv-row .meta b,.post-row .meta b{display:block}
 .conv-row .meta span,.post-row .meta span,.report-row .meta span{color:var(--muted);font-size:13.5px}
-.switch-card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px 22px;margin-bottom:26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.switch-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:16px;padding:20px 22px;margin-bottom:26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .switch-card p{margin:0;color:var(--muted);font-size:14px}
 </style>
 </head>
