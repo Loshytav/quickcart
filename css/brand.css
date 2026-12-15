@@ -139,7 +139,11 @@ img{max-width:100%}
   :root{--glass-blur:8px}
   .qc-top{backdrop-filter:saturate(1.3) blur(8px);-webkit-backdrop-filter:saturate(1.3) blur(8px)}
 
-  .qc-top-in{padding:10px 14px;gap:10px}
+  /* flex-wrap:wrap so .qc-nav/.qc-actions (flex-basis:100% once the menu is
+     open, see below) actually drop to their own full-width row under
+     brand+burger instead of fighting them for space on one nowrap line
+     — without this, the open menu rendered at 0 width / off-screen. */
+  .qc-top-in{padding:10px 14px;gap:10px;flex-wrap:wrap}
   .qc-burger{display:inline-block}
 
   .qc-nav,.qc-actions{
