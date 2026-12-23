@@ -2,9 +2,8 @@
   "name": "QuickCart — Zimbabwe's Marketplace",
   "short_name": "QuickCart",
   "description": "Find local businesses nearby and WhatsApp them direct. Zimbabwe's marketplace for spices, groceries, fashion, repairs and more.",
-  "start_url": "/quickcart/index.html",
-  "scope": "/quickcart/",
-  "id": "/quickcart/index.html",
+  "start_url": "index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#0a0f1a",
@@ -40,12 +39,12 @@
   "shortcuts": [
     {
       "name": "Browse categories",
-      "url": "/quickcart/categories.html",
+      "url": "categories.html",
       "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Report a scam",
-      "url": "/quickcart/report.html",
+      "url": "report.html",
       "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }]
     }
   ]

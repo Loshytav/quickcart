@@ -239,7 +239,7 @@
 
     // --- PWA: service worker + install prompt (Chrome/Edge/Android + iOS Safari) ---
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/quickcart/sw.js").catch(function () {});
+      navigator.serviceWorker.register("sw.js").catch(function () {});
     }
 
     var installBtn = document.getElementById("qc-install-btn");

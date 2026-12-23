@@ -4,13 +4,13 @@
 // fallback. Deliberately network-first for everything so sellers/buyers never see
 // stale product data or prices.
 
-const CACHE_NAME = "quickcart-shell-v5";
+const CACHE_NAME = "quickcart-shell-v6";
 const SHELL_ASSETS = [
-  "/quickcart/index.html",
-  "/quickcart/css/brand.css?v=5",
-  "/quickcart/img/mark-3d.svg",
-  "/quickcart/img/icon-192.png",
-  "/quickcart/img/logo-mark.png",
+  "index.html",
+  "css/brand.css?v=5.1",
+  "img/mark-3d.svg",
+  "img/icon-192.png",
+  "img/logo-mark.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -49,7 +49,7 @@ self.addEventListener("fetch", (event) => {
       .catch(() =>
         caches.match(req).then((cached) => {
           if (cached) return cached;
-          if (req.mode === "navigate") return caches.match("/quickcart/index.html");
+          if (req.mode === "navigate") return caches.match("index.html");
           return undefined;
         })
       )
