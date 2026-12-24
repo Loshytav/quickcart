@@ -1,7 +1,15 @@
 // QuickCart shared header + footer, injected into every page.
 // Usage: <div id="qc-header"></div> ... <div id="qc-footer"></div>, then include this script.
 (function () {
+  // One official address: send the old GitHub address and www to quickcartzw.store.
+  if (location.hostname === "loshytav.github.io" || location.hostname === "www.quickcartzw.store") {
+    location.replace("https://quickcartzw.store/" + location.pathname.replace(/^\/(quickcart\/)?/, "") + location.search + location.hash);
+    return;
+  }
+
+  // Cloudflare serves pages without ".html", so put it back before matching page names.
   var path = location.pathname.split("/").pop() || "index.html";
+  if (path.indexOf(".") === -1) path += ".html";
 
   function nav(href, label) {
     var active = path === href ? " active" : "";

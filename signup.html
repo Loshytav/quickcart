@@ -52,7 +52,7 @@
 <div id="qc-footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
-<script src="js/chrome.js?v=5.2"></script>
+<script src="js/chrome.js?v=5.3"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 
@@ -65,7 +65,7 @@ waitForClient(function(){
     // Google sign-in lands back here; chrome.js/buyer-dashboard.html already auto-create
     // a plain buyer qc_accounts row (is_seller:false) the first time a logged-in user
     // with no row is seen, so no separate "signup onboarding" page is needed for buyers.
-    await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname.replace("signup.html", nextPage) } });
+    await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: new URL(nextPage, location.href).href } });
   });
 
   document.getElementById("signupForm").addEventListener("submit", async function(e){
@@ -80,7 +80,7 @@ waitForClient(function(){
     msg.textContent = "Creating your account…";
 
     var authResult = email
-      ? await client.auth.signUp({ email: email, password: password })
+      ? await client.auth.signUp({ email: email, password: password, options: { emailRedirectTo: new URL(nextPage, location.href).href } })
       : await client.auth.signUp({ phone: phone, password: password });
 
     if (authResult.error) { msg.textContent = authResult.error.message; return; }
