@@ -98,6 +98,7 @@ waitForClient(async function(){
     var countryVal = document.getElementById("country").value;
     var { error } = await client.from("qc_accounts").insert({
       id: user.id,
+      is_seller: true,
       username: document.getElementById("username").value.trim(),
       name: document.getElementById("name").value.trim(),
       surname: document.getElementById("surname").value.trim(),
