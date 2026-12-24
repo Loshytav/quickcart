@@ -70,7 +70,7 @@
     "feed.html": "feed",
     "messages.html": "inbox",
     "profile.html": "me", "public-profile.html": "me", "buyer-dashboard.html": "me", "seller-dashboard.html": "me",
-    "seller-login.html": "me", "signup.html": "me", "seller-register.html": "me", "seller-onboarding.html": "me"
+    "seller-login.html": "me", "reset-password.html": "me", "signup.html": "me", "seller-register.html": "me", "seller-onboarding.html": "me"
   };
   function tab(key, href, label, id) {
     return '<a href="' + href + '"' + (id ? ' id="' + id + '"' : "") + (TAB_OF[path] === key ? ' class="on" aria-current="page"' : "") + ">" +

@@ -30,13 +30,14 @@
     <h1>Welcome back</h1>
     <p class="sub">Log in to message sellers and keep your deals in one place.</p>
     <form id="loginForm" novalidate>
-      <div class="qc-field"><label class="qc-sr" for="identifier">Username, phone or email</label>
-        <span class="qc-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2"/><path d="M4 20.5a8 8 0 0 1 16 0"/></svg><input class="qc-input" id="identifier" placeholder="Username, phone or email" autocomplete="username" required></span></div>
+      <div class="qc-field"><label class="qc-sr" for="identifier">Username or email</label>
+        <span class="qc-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2"/><path d="M4 20.5a8 8 0 0 1 16 0"/></svg><input class="qc-input" id="identifier" placeholder="Username or email" autocomplete="username" required></span></div>
       <div class="qc-field"><label class="qc-sr" for="password">Password</label>
         <span class="qc-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><path d="M12 14.5v2.2"/></svg><input class="qc-input" id="password" type="password" placeholder="Password" autocomplete="current-password" required>
         <button class="qc-eye" type="button" aria-label="Show password" data-for="password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></div>
       <button class="qc-btn primary lg block" type="submit">Log in<span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
       <p class="msg" id="formMsg" role="status"></p>
+      <p class="swap" style="margin-top:0;text-align:center"><a href="reset-password.html">Forgot your password?</a></p>
     </form>
     <div class="divider">OR CONTINUE WITH</div>
     <button class="oauth-btn" id="googleBtn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
@@ -48,7 +49,7 @@
 <div id="qc-footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
-<script src="js/chrome.js?v=5.3"></script>
+<script src="js/chrome.js?v=5.4"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 
@@ -68,7 +69,9 @@ waitForClient(function(){
     var idRaw = document.getElementById("identifier").value.trim();
     var password = document.getElementById("password").value;
     msg.className = "msg"; msg.textContent = "Logging in…";
-    if (!idRaw || !password) { msg.className = "msg err"; msg.textContent = "Enter your username, phone or email, and your password."; return; }
+    if (!idRaw || !password) { msg.className = "msg err"; msg.textContent = "Enter your username or email, and your password."; return; }
+
+    if (/^\+?[0-9]{7,15}$/.test(idRaw)) { msg.className = "msg err"; msg.textContent = "Please log in with your email or username. Phone login isn't available yet."; return; }
 
     var loginEmail = idRaw;
     // If it's a username (not an email, not a phone), look up the seller's email first.
