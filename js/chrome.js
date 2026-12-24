@@ -190,10 +190,11 @@
       document.body.appendChild(supportScript);
     }
 
-    // Load the ads config/loader site-wide. It no-ops until a publisher ID is set in js/ads.js.
-    if (!window.qcNoAds) {
+    // Ad slots only run on pages that carry the AdSense tag in their <head> (public content pages).
+    // Google doesn't allow ads on login, account, message, admin or error pages.
+    if (document.querySelector('meta[name="google-adsense-account"]')) {
       var adsScript = document.createElement("script");
-      adsScript.src = "js/ads.js";
+      adsScript.src = "js/ads.js?v=2";
       document.body.appendChild(adsScript);
     }
 
