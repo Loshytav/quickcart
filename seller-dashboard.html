@@ -305,7 +305,7 @@ waitForClient(async function(){
   if (!u) { location.href = "seller-login.html?next=seller-dashboard.html"; return; }
   user = u;
 
-  var { data: seller } = await client.from("qc_sellers").select("*").eq("id", user.id).maybeSingle();
+  var { data: seller } = await client.rpc("qc_my_account").maybeSingle();
   if (!seller) { location.href = "seller-onboarding.html"; return; }
   document.getElementById("welcomeMsg").textContent = "Welcome, " + seller.name;
 

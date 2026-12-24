@@ -59,7 +59,6 @@
         <div class="qc-field"><label for="city">City *</label><select class="qc-select" id="city" required></select></div>
       </div>
       <div class="qc-field" id="cityFreeWrap" style="display:none"><label for="cityFree">City / area (type it in) *</label><input class="qc-input" id="cityFree" placeholder="e.g. Bulawayo"></div>
-      <div class="qc-field"><label for="idnumber">National ID number</label><input class="qc-input" id="idnumber" placeholder="For verification — kept private"></div>
       <div class="qc-field"><label for="password">Password *</label><input class="qc-input" id="password" type="password" required minlength="6"></div>
       <button class="qc-btn primary lg block" type="submit">Create my store account<span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
       <p class="msg" id="formMsg" role="status"></p>
@@ -121,7 +120,7 @@ waitForClient(async function(){
     var cityVal = citySel === "__other__" ? document.getElementById("cityFree").value.trim() : citySel;
     var countryVal = document.getElementById("country").value;
 
-    var { error: profileErr } = await client.from("qc_sellers").insert({
+    var { error: profileErr } = await client.from("qc_accounts").insert({
       id: user.id,
       username: document.getElementById("username").value.trim(),
       name: document.getElementById("name").value.trim(),
@@ -129,7 +128,6 @@ waitForClient(async function(){
       email: email || null,
       phone: phone || null,
       whatsapp_number: whatsapp,
-      id_number: document.getElementById("idnumber").value.trim() || null,
       country: countryVal,
       city: cityVal,
       location: cityVal + (countryVal ? ", " + window.qcLocation.countryName(countryVal) : "")

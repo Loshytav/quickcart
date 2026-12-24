@@ -31,8 +31,8 @@
     <h1>Welcome back</h1>
     <p class="sub">Log in to message sellers and keep your deals in one place.</p>
     <form id="loginForm" novalidate>
-      <div class="qc-field"><label class="qc-sr" for="identifier">Username or email</label>
-        <span class="qc-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2"/><path d="M4 20.5a8 8 0 0 1 16 0"/></svg><input class="qc-input" id="identifier" placeholder="Username or email" autocomplete="username" required></span></div>
+      <div class="qc-field"><label class="qc-sr" for="identifier">Email</label>
+        <span class="qc-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2"/><path d="M4 20.5a8 8 0 0 1 16 0"/></svg><input class="qc-input" id="identifier" type="email" placeholder="Email" autocomplete="username" required></span></div>
       <div class="qc-field"><label class="qc-sr" for="password">Password</label>
         <span class="qc-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><path d="M12 14.5v2.2"/></svg><input class="qc-input" id="password" type="password" placeholder="Password" autocomplete="current-password" required>
         <button class="qc-eye" type="button" aria-label="Show password" data-for="password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></div>
@@ -70,25 +70,12 @@ waitForClient(function(){
     var idRaw = document.getElementById("identifier").value.trim();
     var password = document.getElementById("password").value;
     msg.className = "msg"; msg.textContent = "Logging in…";
-    if (!idRaw || !password) { msg.className = "msg err"; msg.textContent = "Enter your username or email, and your password."; return; }
+    if (!idRaw || !password) { msg.className = "msg err"; msg.textContent = "Enter your email and your password."; return; }
 
-    if (/^\+?[0-9]{7,15}$/.test(idRaw)) { msg.className = "msg err"; msg.textContent = "Please log in with your email or username. Phone login isn't available yet."; return; }
+    // Usernames can't be used to log in: looking one up would reveal that person's email.
+    if (!/^\S+@\S+\.\S+$/.test(idRaw)) { msg.className = "msg err"; msg.textContent = "Please log in with the email you signed up with."; return; }
 
-    var loginEmail = idRaw;
-    // If it's a username (not an email, not a phone), look up the seller's email first.
-    if (!idRaw.includes("@") && !/^\+?[0-9]{7,15}$/.test(idRaw)) {
-      var { data: seller } = await client.from("qc_accounts").select("email, phone").eq("username", idRaw).maybeSingle();
-      if (!seller) { msg.className = "msg err"; msg.textContent = "No account found with that username."; return; }
-      loginEmail = seller.email;
-      if (!loginEmail && seller.phone) {
-        var { error } = await client.auth.signInWithPassword({ phone: seller.phone, password: password });
-        if (error) { msg.className = "msg err"; msg.textContent = error.message; return; }
-        location.href = nextPage; return;
-      }
-    }
-
-    var authFn = /^\+?[0-9]{7,15}$/.test(idRaw) ? { phone: idRaw } : { email: loginEmail };
-    var { error } = await client.auth.signInWithPassword(Object.assign({ password: password }, authFn));
+    var { error } = await client.auth.signInWithPassword({ email: idRaw, password: password });
     if (error) { msg.className = "msg err"; msg.textContent = error.message; return; }
     location.href = nextPage;
   });

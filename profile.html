@@ -97,11 +97,12 @@ waitForClient(async function(){
   user = u;
   document.getElementById("viewPublicProfileLink").href = "public-profile.html?id=" + user.id;
 
-  var { data: acc } = await client.from("qc_accounts").select("*").eq("id", user.id).maybeSingle();
+  var { data: acc } = await client.rpc("qc_my_account").maybeSingle();
   if (!acc) {
     var meta = user.user_metadata || {};
     var insertPayload = { id: user.id, name: meta.full_name || "QuickCart user", surname: "", email: user.email, is_seller: false };
-    var { data: created } = await client.from("qc_accounts").insert(insertPayload).select().single();
+    await client.from("qc_accounts").insert(insertPayload);
+    var { data: created } = await client.rpc("qc_my_account").maybeSingle();
     acc = created;
   }
   account = acc;

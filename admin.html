@@ -193,13 +193,13 @@ waitForClient(async function(){
   if (!user) return;
   me = user;
 
-  var { data: seller } = await client.from("qc_accounts").select("*").eq("id", user.id).maybeSingle();
+  var { data: seller } = await client.rpc("qc_my_account").maybeSingle();
   if (!seller || ADMIN_USERNAMES.indexOf((seller.username||"").toLowerCase()) === -1) return;
 
   document.getElementById("gateWrap").style.display = "none";
   document.getElementById("adminWrap").style.display = "block";
 
-  var { count: sellerCount } = await client.from("qc_accounts").select("*",{count:"exact",head:true});
+  var { count: sellerCount } = await client.from("qc_accounts").select("id",{count:"exact",head:true});
   var { count: storeCount } = await client.from("qc_stores").select("*",{count:"exact",head:true});
   var { count: productCount } = await client.from("qc_products").select("*",{count:"exact",head:true});
   document.getElementById("statSellers").textContent = sellerCount || 0;

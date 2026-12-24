@@ -50,7 +50,6 @@
         <div class="qc-field"><label for="city">City *</label><select class="qc-select" id="city" required></select></div>
       </div>
       <div class="qc-field" id="cityFreeWrap" style="display:none"><label for="cityFree">City / area (type it in) *</label><input class="qc-input" id="cityFree"></div>
-      <div class="qc-field"><label for="idnumber">National ID number</label><input class="qc-input" id="idnumber"></div>
       <button class="qc-btn primary" type="submit" style="width:100%;justify-content:center">Finish setting up</button>
       <p class="qc-note" id="formMsg" style="margin-top:12px"></p>
     </form>
@@ -70,7 +69,7 @@ waitForClient(async function(){
   var { data: { user } } = await client.auth.getUser();
   if (!user) { location.href = "seller-login.html?next=seller-onboarding.html"; return; }
 
-  var { data: existing } = await client.from("qc_sellers").select("id").eq("id", user.id).maybeSingle();
+  var { data: existing } = await client.from("qc_accounts").select("id").eq("id", user.id).maybeSingle();
   if (existing) { location.href = "seller-dashboard.html"; return; }
 
   var meta = user.user_metadata || {};
@@ -97,7 +96,7 @@ waitForClient(async function(){
     var citySel = document.getElementById("city").value;
     var cityVal = citySel === "__other__" ? document.getElementById("cityFree").value.trim() : citySel;
     var countryVal = document.getElementById("country").value;
-    var { error } = await client.from("qc_sellers").insert({
+    var { error } = await client.from("qc_accounts").insert({
       id: user.id,
       username: document.getElementById("username").value.trim(),
       name: document.getElementById("name").value.trim(),
@@ -105,7 +104,6 @@ waitForClient(async function(){
       email: user.email || null,
       phone: user.phone || null,
       whatsapp_number: document.getElementById("whatsapp").value.trim().replace(/[^0-9]/g,""),
-      id_number: document.getElementById("idnumber").value.trim() || null,
       country: countryVal,
       city: cityVal,
       location: cityVal + (countryVal ? ", " + window.qcLocation.countryName(countryVal) : "")

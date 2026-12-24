@@ -117,7 +117,7 @@ waitForClient(async function(){
     else { location.href = "index.html"; return; }
   }
 
-  var { data: account } = await client.from("qc_accounts").select("*").eq("id", profileId).maybeSingle();
+  var { data: account } = await client.from("qc_accounts").select("id,name,surname,username,bio").eq("id", profileId).maybeSingle();
   if (!account) {
     document.getElementById("pName").textContent = "Profile not found";
     return;

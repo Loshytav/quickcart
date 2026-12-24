@@ -96,7 +96,7 @@ waitForClient(async function(){
     return;
   }
 
-  var { data: account } = await client.from("qc_accounts").select("id,name,email,phone").eq("id", user.id).maybeSingle();
+  var { data: account } = await client.rpc("qc_my_account").maybeSingle();
   if (!account) {
     await client.from("qc_accounts").insert({ id: user.id, name: (user.user_metadata||{}).full_name || "QuickCart user", surname: "", email: user.email, is_seller: false });
   }
