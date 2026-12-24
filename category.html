@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title id="pageTitle">Category — QuickCart</title>
+<title id="pageTitle">Category | QuickCart</title>
+<meta name="description" content="Products and services from local sellers across Zimbabwe.">
+<link rel="canonical" href="https://quickcartzw.store/category">
+<meta property="og:site_name" content="QuickCart">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_ZW">
+<meta property="og:title" content="Category | QuickCart">
+<meta property="og:description" content="Products and services from local sellers across Zimbabwe.">
+<meta property="og:url" content="https://quickcartzw.store/category">
+<meta property="og:image" content="https://quickcartzw.store/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -58,7 +70,7 @@ waitForClient(async function(){
   var { data: cat } = await client.from("qc_categories").select("*").eq("slug", slug).single();
   if(!cat){ document.getElementById("catName").textContent = "Category not found"; return; }
 
-  document.getElementById("pageTitle").textContent = cat.name + " — QuickCart";
+  if (!document.title.includes(cat.name)) document.title = cat.name + " | QuickCart";
   document.getElementById("catIcon").textContent = cat.icon || "📦";
   document.getElementById("catName").textContent = cat.name;
   // Apply this category's visual mood (brand colors stay the same; only

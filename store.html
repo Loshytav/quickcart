@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title id="pageTitle">Store — QuickCart</title>
+<title id="pageTitle">Store | QuickCart</title>
+<meta name="description" content="A local store on QuickCart, Zimbabwe&#x27;s marketplace for local businesses.">
+<link rel="canonical" href="https://quickcartzw.store/store">
+<meta property="og:site_name" content="QuickCart">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_ZW">
+<meta property="og:title" content="Store | QuickCart">
+<meta property="og:description" content="A local store on QuickCart, Zimbabwe&#x27;s marketplace for local businesses.">
+<meta property="og:url" content="https://quickcartzw.store/store">
+<meta property="og:image" content="https://quickcartzw.store/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -101,7 +113,7 @@ waitForClient(async function(){
   var { data: store } = await client.from("qc_stores").select("*").eq("slug", slug).single();
   if(!store){ document.getElementById("storeName").textContent = "Store not found"; return; }
 
-  document.getElementById("pageTitle").textContent = store.name + " — QuickCart";
+  if (!document.title.includes(store.name)) document.title = store.name + " | QuickCart";
   if (store.theme) document.body.setAttribute("data-store-theme", store.theme);
   document.getElementById("storeName").textContent = store.name;
   document.getElementById("storeLoc").innerHTML = window.qcIcon.pin + "<span></span>";
