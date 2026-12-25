@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/brand.css?v=5.2">
+<link rel="stylesheet" href="css/brand.css?v=5.3">
 <style>
 .dash-hero{background:var(--navy);color:var(--paper);padding:34px 16px}
 .dash-hero-in{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
@@ -108,7 +108,7 @@
         <div class="qc-field"><label>City *</label><select class="qc-select" id="sCity" required></select></div>
       </div>
       <div class="qc-field" id="sLocFreeWrap" style="display:none"><label>City / area (type it in)</label><input class="qc-input" id="sLocFree" placeholder="e.g. Downtown"></div>
-      <div class="qc-field"><label>WhatsApp Business number *</label><input class="qc-input" id="sWa" required placeholder="263775141194"></div>
+      <div class="qc-field"><label>WhatsApp number *</label><input class="qc-input" id="sWa" type="tel" inputmode="tel" required placeholder="0771234567"></div>
       <div class="qc-field">
         <label>Store theme</label>
         <input type="hidden" id="sTheme" value="classic">
@@ -166,7 +166,7 @@
 <div id="qc-footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
-<script src="js/chrome.js?v=5.5"></script>
+<script src="js/chrome.js?v=5.6"></script>
 <script src="js/location.js"></script>
 <script src="js/upload.js"></script>
 <script>
@@ -374,9 +374,10 @@ waitForClient(async function(){
       country: countryVal,
       city: cityVal,
       location: cityVal + (countryVal ? ", " + window.qcLocation.countryName(countryVal) : ""),
-      whatsapp_number: document.getElementById("sWa").value.trim().replace(/[^0-9]/g,""),
+      whatsapp_number: window.qcWaNumber(document.getElementById("sWa").value, countryVal),
       theme: document.getElementById("sTheme").value || "classic"
     };
+    if (!payload.whatsapp_number) { msg.textContent = "Please check the WhatsApp number. Example: 0771234567, or start with the country code."; return; }
     var error;
     if (editId) {
       ({ error } = await client.from("qc_stores").update(payload).eq("id", editId));

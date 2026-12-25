@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/brand.css?v=5.2">
+<link rel="stylesheet" href="css/brand.css?v=5.3">
 <style>
 .profile-wrap{max-width:640px;margin:0 auto;padding:36px 16px}
 .profile-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:26px 24px;margin-bottom:22px}
@@ -66,7 +66,7 @@
       </div>
       <div class="qc-field"><label>Email</label><input class="qc-input" id="fEmail" type="email" disabled></div>
       <div class="qc-field"><label>Phone</label><input class="qc-input" id="fPhone"></div>
-      <div class="qc-field"><label>WhatsApp Business number <span class="qc-note" style="display:inline">(sellers only)</span></label><input class="qc-input" id="fWhatsapp" placeholder="263..."></div>
+      <div class="qc-field"><label>WhatsApp number <span class="qc-note" style="display:inline">(sellers only)</span></label><input class="qc-input" id="fWhatsapp" placeholder="0771234567"></div>
       <div class="row2">
         <div class="qc-field"><label>Country</label><select class="qc-select" id="fCountry"></select></div>
         <div class="qc-field"><label>City</label><select class="qc-select" id="fCity"></select></div>
@@ -81,7 +81,7 @@
 <div id="qc-footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
-<script src="js/chrome.js?v=5.5"></script>
+<script src="js/chrome.js?v=5.6"></script>
 <script src="js/location.js"></script>
 <script src="js/ratings.js"></script>
 <script>
@@ -150,11 +150,14 @@ waitForClient(async function(){
     var citySel = document.getElementById("fCity").value;
     var cityVal = citySel === "__other__" ? document.getElementById("fLocFree").value.trim() : citySel;
     var countryVal = document.getElementById("fCountry").value;
+    var waRaw = document.getElementById("fWhatsapp").value.trim();
+    var wa = waRaw ? window.qcWaNumber(waRaw, countryVal) : null;
+    if (wa === "") { msg.textContent = "Please check the WhatsApp number. Example: 0771234567, or start with the country code."; return; }
     var { error } = await client.from("qc_accounts").update({
       name: document.getElementById("fName").value.trim(),
       surname: document.getElementById("fSurname").value.trim(),
       phone: document.getElementById("fPhone").value.trim() || null,
-      whatsapp_number: document.getElementById("fWhatsapp").value.trim().replace(/[^0-9]/g,"") || null,
+      whatsapp_number: wa,
       country: countryVal || null,
       city: cityVal || null,
       location: cityVal ? (cityVal + (countryVal ? ", " + window.qcLocation.countryName(countryVal) : "")) : null

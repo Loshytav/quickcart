@@ -11,6 +11,36 @@
   var path = location.pathname.split("/").pop() || "index.html";
   if (path.indexOf(".") === -1) path += ".html";
 
+  // Turns what people type (077..., +263 77..., 00263...) into the 263... form WhatsApp links need.
+  // Returns "" when the number can't be used.
+  window.qcWaNumber = function (raw, country) {
+    var n = String(raw || "").replace(/[^0-9]/g, "").replace(/^00/, "");
+    if (!country || country === "ZW") {
+      if (/^0?7[0-9]{8}$/.test(n)) n = "263" + n.replace(/^0/, "");
+      n = n.replace(/^2630/, "263");
+      if (/^263/.test(n) && !/^263[0-9]{9}$/.test(n)) return "";
+    }
+    return /^[1-9][0-9]{9,14}$/.test(n) ? n : "";
+  };
+
+  // Google refuses to sign people in inside the Facebook and Instagram apps' own browser,
+  // so offer email there instead of a button that fails.
+  var googleBtn = document.getElementById("googleBtn");
+  if (googleBtn && /FBAN|FBAV|FB_IAB|Instagram|; wv\)/.test(navigator.userAgent)) {
+    googleBtn.style.display = "none";
+    var orLine = document.querySelector(".qc-auth .divider");
+    if (orLine) {
+      orLine.style.display = "none";
+      if (path === "seller-login.html") {
+        var tip = document.createElement("p");
+        tip.className = "sub";
+        tip.style.margin = "18px 0 0";
+        tip.textContent = "Joined with Google? Open quickcartzw.store in Chrome to log in.";
+        orLine.parentNode.insertBefore(tip, orLine);
+      }
+    }
+  }
+
   function nav(href, label) {
     var active = path === href ? " active" : "";
     return '<a class="' + active.trim() + '" href="' + href + '">' + label + "</a>";

@@ -643,7 +643,7 @@ body .cat-tile[data-mood="tech"] span.count{color:#A9B3C7}
 .qc-auth .ring.r4{width:300px;height:300px;right:-140px;bottom:-130px}
 .qc-auth .qc-orb.green{width:54px;height:54px;right:16%;top:12%}
 .qc-auth .qc-orb.coral{width:26px;height:26px;left:9%;top:46%}
-@media (max-width:560px){.qc-auth .qc-orb.coral{display:none}}
+@media (max-width:760px){.qc-auth .qc-orb{display:none}}
 .qc-auth-in{width:100%;max-width:440px;text-align:center}
 .qc-auth-in.wide{max-width:560px}
 .qc-auth .qc-logo-tile.xl{margin:0 auto 26px;animation:qc-auth-float 6s ease-in-out infinite}
