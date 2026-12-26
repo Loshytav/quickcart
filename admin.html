@@ -234,7 +234,7 @@ waitForClient(async function(){
     loadVisits(+b.dataset.d);
   });
 
-  var { count: sellerCount } = await client.from("qc_accounts").select("id",{count:"exact",head:true});
+  var { count: sellerCount } = await client.from("qc_accounts").select("id",{count:"exact",head:true}).eq("is_seller",true);
   var { count: storeCount } = await client.from("qc_stores").select("*",{count:"exact",head:true});
   var { count: productCount } = await client.from("qc_products").select("*",{count:"exact",head:true});
   document.getElementById("statSellers").textContent = sellerCount || 0;
