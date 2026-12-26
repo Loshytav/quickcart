@@ -59,7 +59,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun QuickCartApp(s: AppState) = QuickCartTheme {
     val scope = rememberCoroutineScope()
@@ -70,9 +70,9 @@ fun QuickCartApp(s: AppState) = QuickCartTheme {
     BackHandler(s.stack.isNotEmpty() || s.tab != Tab.Home) { s.back() }
     val page = s.stack.lastOrNull()
     LaunchedEffect(page, s.tab) {
-        Repo.page(when (page) { is Page.StorePage -> "/store"; is Page.ProductPage -> "/product"; null -> "/" + s.tab.name.lowercase() })
+        Repo.page(when (page) { is Page.StorePage -> "/store"; is Page.ProductPage -> "/product"; is Page.LoginPage -> "/login"; Page.ProfilePage -> "/profile"; is Page.SitePage -> "/" + page.path; null -> "/" + s.tab.name.lowercase() })
     }
-    Column(Modifier.fillMaxSize().background(Paper)) {
+    Column(Modifier.fillMaxSize().background(Paper).imePadding()) {
         Box(Modifier.weight(1f)) {
             PullToRefreshBox(s.loading && s.catalogue != null, { scope.launch { s.load() } }, Modifier.fillMaxSize()) {
                 AnimatedContent(page to s.tab, transitionSpec = {
@@ -81,6 +81,10 @@ fun QuickCartApp(s: AppState) = QuickCartTheme {
                     val c = s.catalogue
                     holder.SaveableStateProvider(p?.toString() ?: tab.name) {
                         when {
+                            p is Page.LoginPage -> LoginScreen(s, p)
+                            p is Page.ProfilePage -> ProfileScreen(s)
+                            p is Page.SitePage -> SiteScreen(s, p)
+                            p == null && tab == Tab.Me -> MeScreen(s)
                             c == null -> if (s.loading && !s.failed) Waiting() else NoConnection { scope.launch { s.load() } }
                             p is Page.StorePage -> StoreScreen(s, c, p.slug)
                             p is Page.ProductPage -> ProductScreen(s, c, p.id)
@@ -88,7 +92,7 @@ fun QuickCartApp(s: AppState) = QuickCartTheme {
                             tab == Tab.Search -> SearchScreen(s, c)
                             tab == Tab.Stores -> StoresScreen(s, c)
                             tab == Tab.Saved -> SavedScreen(s, c)
-                            else -> SellScreen()
+                            else -> Unit
                         }
                     }
                 }
@@ -103,13 +107,13 @@ fun QuickCartApp(s: AppState) = QuickCartTheme {
             }
         }
         if (s.catalogue?.stale == true && s.failed) Text("No connection. Showing what you saw last time.", Modifier.fillMaxWidth().background(Color(0xFFFFE9C7)).padding(10.dp), style = Small, color = Color(0xFF6B4300), textAlign = TextAlign.Center)
-        TabBar(s)
+        if (!WindowInsets.isImeVisible) TabBar(s)
     }
 }
 
 @Composable
 private fun TabBar(s: AppState) {
-    val icons = mapOf(Tab.Home to Icons.Home, Tab.Search to Icons.Search, Tab.Stores to Icons.Shop, Tab.Saved to Icons.Heart, Tab.Sell to Icons.Plus)
+    val icons = mapOf(Tab.Home to Icons.Home, Tab.Search to Icons.Search, Tab.Stores to Icons.Shop, Tab.Saved to Icons.Heart, Tab.Me to Icons.Person)
     Row(Modifier.fillMaxWidth().shadow(18.dp).background(Color.White).navigationBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp)) {
         Tab.entries.forEach { t ->
             val on = s.tab == t && s.stack.isEmpty()
@@ -151,7 +155,7 @@ private fun HomeScreen(s: AppState, c: Catalogue) {
                 }
             }
         }
-        wide { SellBanner() }
+        wide { SellBanner(s) }
     }
 }
 
@@ -177,14 +181,13 @@ private fun Hero(s: AppState) {
 }
 
 @Composable
-private fun SellBanner() {
-    val context = LocalContext.current
+private fun SellBanner(s: AppState) {
     Box(Modifier.padding(16.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(NightSky)) {
         Orb(92.dp, Color(0xFFFFC7B8), Coral, Color(0xFFB4300F), Modifier.align(Alignment.BottomEnd).offset(24.dp, 26.dp))
         Column(Modifier.padding(24.dp)) {
             Text("Do you sell something?", style = Title, color = Color.White)
             Text("Open a free store. Customers message you on WhatsApp.", Modifier.padding(top = 6.dp, bottom = 18.dp, end = 40.dp), style = Body, color = Color(0xFFC3CCDD))
-            GlossButton("Open your free store") { context.site("seller-register?utm_source=android_app") }
+            GlossButton("Open your free store") { s.sell() }
         }
     }
 }
@@ -228,7 +231,7 @@ private fun Chip(text: String, on: Boolean, onClick: () -> Unit) {
         style = Small.copy(fontWeight = FontWeight.SemiBold), color = if (on) GreenInk else Color.White, maxLines = 1)
 }
 
-// ---------- Stores, saved, sell ----------
+// ---------- Stores and saved ----------
 
 @Composable
 private fun StoresScreen(s: AppState, c: Catalogue) {
@@ -245,40 +248,6 @@ private fun SavedScreen(s: AppState, c: Catalogue) {
         TopTitle("Saved", "Kept on this phone")
         if (list.isEmpty()) Empty(Icons.Heart, "Nothing saved yet", "Tap the heart on anything you like and it will wait for you here.")
         else LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = gridPadding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { products(s, list) }
-    }
-}
-
-@Composable
-private fun SellScreen() {
-    val context = LocalContext.current
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp)).background(NightSky)) {
-            Orb(110.dp, Color(0xFFFFC7B8), Coral, Color(0xFFB4300F), Modifier.align(Alignment.TopEnd).offset(34.dp, 64.dp))
-            Column(Modifier.statusBarsPadding().padding(24.dp)) {
-                Text("Open your\nfree store", Modifier.semantics { heading() }, style = Huge, color = Color.White)
-                Text("No fees and no commission. Customers message you straight on WhatsApp.", Modifier.padding(top = 10.dp, bottom = 22.dp, end = 70.dp), style = Body, color = Color(0xFFC3CCDD))
-                GlossButton("Open a free store", Modifier.fillMaxWidth()) { context.site("seller-register?utm_source=android_app") }
-                Spacer(Modifier.height(12.dp))
-                GlossButton("I already have a store", Modifier.fillMaxWidth(), dark = true) { context.site("seller-login") }
-            }
-        }
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Text("How it works", style = Title, color = Ink)
-            listOf("Sign up" to "Your name, WhatsApp number and town.", "Name your store" to "Add your address and map pin if you have a shop.", "Add products" to "A photo and a price is enough to start.").forEachIndexed { i, (a, b) ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(46.dp).shadow(8.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(InkSoft), Alignment.Center) { Text("${i + 1}", style = Title.copy(fontSize = 20.sp), color = Green) }
-                    Spacer(Modifier.width(14.dp))
-                    Column { Text(a, style = Name, color = Ink); Text(b, style = Small.copy(fontSize = 14.sp), color = Muted) }
-                }
-            }
-            HorizontalDivider(color = Color(0xFFDCE3D8))
-            listOf("Messages" to "messages", "Report a seller" to "report", "Privacy policy" to "privacy", "Terms of service" to "terms").forEach { (label, path) ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { context.site(path) }.padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, Modifier.weight(1f), style = Strong, color = Ink); Icon(Icons.Next, null, Modifier.size(18.dp), tint = Muted)
-                }
-            }
-            Text("QuickCart " + BuildConfig.VERSION_NAME, style = Small, color = Muted)
-        }
     }
 }
 

@@ -18,12 +18,14 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
+import kotlinx.coroutines.launch
 
 class App : Application(), ImageLoaderFactory {
-    override fun onCreate() { super.onCreate(); Repo.init(this) }
+    override fun onCreate() { super.onCreate(); Repo.init(this); Auth.init(this) }
     // Pictures are kept on the phone, so looking at a shop twice doesn't use data twice.
     override fun newImageLoader() = ImageLoader.Builder(this)
         .diskCache { DiskCache.Builder().directory(cacheDir.resolve("pictures")).maxSizeBytes(80L * 1024 * 1024).build() }
@@ -42,15 +44,30 @@ class MainActivity : ComponentActivity() {
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); follow(intent) }
     private fun follow(intent: Intent?) {
-        intent?.data?.getQueryParameter("slug")?.let { state.open(Page.StorePage(it)) }
+        val link = intent?.data ?: return
+        if (link.path == "/app-login") {
+            val code = link.getQueryParameter("code")
+            lifecycleScope.launch {
+                try {
+                    if (code == null) throw Problem("Google sign-in was cancelled. You can try again.")
+                    Auth.finishGoogle(code); state.loggedIn(state.afterGoogle)
+                } catch (e: Exception) {
+                    if (state.stack.lastOrNull() !is Page.LoginPage) state.open(Page.LoginPage(false))
+                    state.notice = Auth.words(e)
+                }
+            }
+        } else link.getQueryParameter("slug")?.let { state.open(Page.StorePage(it)) }
     }
 }
 
-enum class Tab(val label: String) { Home("Home"), Search("Search"), Stores("Stores"), Saved("Saved"), Sell("Sell") }
+enum class Tab(val label: String) { Home("Home"), Search("Search"), Stores("Stores"), Saved("Saved"), Me("Me") }
 
 sealed interface Page {
     data class StorePage(val slug: String) : Page
     data class ProductPage(val id: String) : Page
+    data class LoginPage(val signUp: Boolean, val next: String? = null) : Page
+    data object ProfilePage : Page
+    data class SitePage(val path: String, val title: String) : Page
 }
 
 class AppState(private val prefs: android.content.SharedPreferences) {
@@ -65,9 +82,19 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     var saved by mutableStateOf(prefs.getStringSet("saved", emptySet())!!.toSet())
         private set
 
-    fun open(page: Page) { if (stack.lastOrNull() != page) stack.add(page) }
+    fun open(page: Page) { if (page is Page.LoginPage) notice = null; if (stack.lastOrNull() != page) stack.add(page) }
     fun back() { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) else tab = Tab.Home }
     fun go(t: Tab) { stack.clear(); tab = t }
+    /** Message shown on the login page. */
+    var notice by mutableStateOf<String?>(null)
+    var afterGoogle: String? = null
+    /** Sellers go to their store; everyone else makes an account first. */
+    fun sell() { notice = null; open(if (Auth.account != null) Page.SitePage("seller-dashboard", "My store") else Page.LoginPage(true, "seller-dashboard")) }
+    fun loggedIn(next: String?) {
+        notice = null; afterGoogle = null
+        stack.removeAll { it is Page.LoginPage }
+        if (next != null) open(Page.SitePage(next, "My store")) else if (stack.isEmpty()) tab = Tab.Me
+    }
     fun browse(categoryId: Int?) { category = categoryId; query = ""; go(Tab.Search) }
     fun toggleSaved(id: String) {
         saved = if (id in saved) saved - id else saved + id
@@ -107,9 +134,10 @@ fun Context.directionsTo(s: Store) {
 fun Context.share(text: String) =
     launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share"), "Nothing to share with.")
 
-/** Seller pages open in a secure browser tab, where Google sign-in and photo uploads work and the login is remembered. */
-fun Context.site(path: String) {
-    val url = Uri.parse(SITE + path)
+/** Opens a page in a secure browser tab. */
+fun Context.site(path: String) = tab(SITE + path)
+fun Context.tab(address: String) {
+    val url = Uri.parse(address)
     val colours = CustomTabColorSchemeParams.Builder().setToolbarColor(0xFF0B1120.toInt()).setNavigationBarColor(0xFF0B1120.toInt()).build()
     try { CustomTabsIntent.Builder().setDefaultColorSchemeParams(colours).setShowTitle(true).build().launchUrl(this, url) }
     catch (e: ActivityNotFoundException) { launch(Intent(Intent.ACTION_VIEW, url), "No browser found on this phone.") }
