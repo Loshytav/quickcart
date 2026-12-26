@@ -4,7 +4,7 @@
 // fallback. Deliberately network-first for everything so sellers/buyers never see
 // stale product data or prices.
 
-const CACHE_NAME = "quickcart-shell-v9";
+const CACHE_NAME = "quickcart-shell-v10";
 const SHELL_ASSETS = [
   "index.html",
   "css/brand.css?v=5.4",
@@ -31,7 +31,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET") return;
+  if (req.method !== "GET" || req.url.includes("/download/") || req.url.endsWith("/app.json")) return;
 
   // Network-first: always try the live network so prices/stock/content stay fresh.
   // Fall back to the cached shell only when offline (navigation requests), or to any

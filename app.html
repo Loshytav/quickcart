@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QuickCart for Android</title>
+<meta name="description" content="The light QuickCart app for Android phones. Browse local shops, save what you like and message sellers on WhatsApp.">
+<link rel="canonical" href="https://quickcartzw.store/app">
+<meta property="og:site_name" content="QuickCart">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_ZW">
+<meta property="og:title" content="QuickCart for Android">
+<meta property="og:description" content="The light QuickCart app for Android phones. Browse local shops, save what you like and message sellers on WhatsApp.">
+<meta property="og:url" content="https://quickcartzw.store/app">
+<meta property="og:image" content="https://quickcartzw.store/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0f1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QuickCart">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css?v=5.4">
+<style>
+.app-hero{color:#fff;background:radial-gradient(700px 420px at 88% 0%,rgba(30,219,122,.3),transparent 70%),linear-gradient(180deg,#0B1120,#111A2F);border-radius:0 0 var(--radius-xl) var(--radius-xl);overflow:hidden}
+.app-in{max-width:1120px;margin:0 auto;padding:54px 24px 0;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.app-in h1{font-size:clamp(38px,5.6vw,66px);line-height:1;letter-spacing:-.04em;margin:0 0 16px}
+.app-in p{color:#C3CCDD;font-size:18px;max-width:46ch;margin:0 0 26px}
+.app-in .qc-note{color:#A9B4C8;font-size:14px;margin:14px 0 40px}
+.app-shots{display:flex;gap:18px;justify-content:center;align-self:end;height:520px}
+.app-shots img{width:250px;height:556px;object-fit:cover;object-position:top;border-radius:34px;border:7px solid #1B2540;box-shadow:0 40px 60px -24px rgba(0,0,0,.85)}
+.app-shots img+img{margin-top:54px}
+.steps{max-width:760px;margin:0 auto;padding:46px 24px 60px}
+.steps ol{padding:0;margin:22px 0 0;list-style:none;counter-reset:s;display:grid;gap:18px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:46px 1fr;gap:16px;align-items:start;color:var(--muted)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:46px;height:46px;border-radius:16px;background:#16223C;color:#1EDB7A;font:700 20px var(--display)}
+.steps b{display:block;color:var(--ink);font-size:17px}
+@media(max-width:860px){.app-in{grid-template-columns:1fr;padding-top:34px;gap:6px}.app-shots{height:380px}.app-shots img{width:min(44vw,210px);height:auto;aspect-ratio:540/1200}.app-in .qc-btn{width:100%}}
+</style>
+</head>
+<body>
+<div id="qc-header"></div>
+<section class="app-hero"><div class="app-in">
+  <div><h1>QuickCart on your phone</h1><p>Browse local shops, save what you like and message sellers on WhatsApp. It's small, light on data, and remembers what you've seen when you're offline.</p>
+  <a class="qc-btn primary" href="download/quickcart.apk" download="QuickCart.apk">Download for Android</a>
+  <p class="qc-note">Version 1.0, about 1.5 MB. Android 7 or newer. Free.</p></div>
+  <div class="app-shots"><img src="img/app-home.webp" alt="The QuickCart app home screen" width="540" height="1200"><img src="img/app-product.webp" alt="A product in the QuickCart app" width="540" height="1200"></div>
+</div></section>
+<section class="steps"><h2>How to install it</h2><ol>
+  <li><span><b>Tap Download for Android</b>If you opened this page inside Facebook or WhatsApp, open it in Chrome first.</span></li>
+  <li><span><b>Open the downloaded file</b>It's in your notifications or your Downloads folder.</span></li>
+  <li><span><b>Allow the install</b>Your phone may say it doesn't install apps from this source. Tap Settings, allow it for Chrome, then go back. Only do this for files from quickcartzw.store.</span></li>
+  <li><span><b>Tap Install</b>QuickCart appears with your other apps.</span></li>
+</ol></section>
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/visits.js?v=1"></script>
+<script src="js/chrome.js?v=5.6"></script>
+</body>
+</html>

@@ -2,3 +2,10 @@ https://quickcart-bsv.pages.dev/*
   X-Robots-Tag: noindex
 https://:version.quickcart-bsv.pages.dev/*
   X-Robots-Tag: noindex
+
+/download/*
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="QuickCart.apk"
+  Cache-Control: no-cache
+/app.json
+  Cache-Control: no-cache
