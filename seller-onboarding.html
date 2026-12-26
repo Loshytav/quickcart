@@ -59,6 +59,7 @@
 <div id="qc-footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
+<script src="js/visits.js?v=1"></script>
 <script src="js/chrome.js?v=5.6"></script>
 <script src="js/location.js"></script>
 <script>
@@ -112,6 +113,7 @@ waitForClient(async function(){
       location: cityVal + (countryVal ? ", " + window.qcLocation.countryName(countryVal) : "")
     });
     if (error) { msg.textContent = error.message; return; }
+    if (window.qcVisit) window.qcVisit("signup");
     location.href = "seller-dashboard.html";
   });
 });

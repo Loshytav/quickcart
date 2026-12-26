@@ -58,6 +58,12 @@
 .thread-foot button{background:var(--greenDeep);color:#fff;border:0;border-radius:99px;padding:10px 20px;font-weight:700}
 .resolve-btn{border:2px solid var(--coral);color:var(--coral);background:var(--surface);border-radius:8px;padding:6px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
 @media(max-width:800px){.stat-row{grid-template-columns:1fr 1fr}.sup-cols{grid-template-columns:1fr}}
+.vis-card{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.vis-card h3{margin:0 0 10px;font-size:17px}
+.vis-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border-soft);font-size:14.5px}
+.vis-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vis-table{width:100%;border-collapse:collapse;font-size:14.5px}.vis-table th,.vis-table td{text-align:left;padding:9px 10px 9px 0;border-top:1px solid var(--border-soft)}.vis-table tr:first-child th{border-top:0;color:var(--muted);font-size:13px}
+@media(max-width:800px){.vis-two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -82,11 +88,17 @@
   </div>
 
   <div class="dash-tabs">
-    <button class="dash-tab on" data-tab="reports">Scam reports</button>
+    <button class="dash-tab on" data-tab="visits">Visitors</button>
+    <button class="dash-tab" data-tab="reports">Scam reports</button>
     <button class="dash-tab" data-tab="support">Support messages</button>
   </div>
 
-  <div class="dash-panel on" id="panel-reports">
+  <div class="dash-panel on" id="panel-visits">
+    <div class="qc-section-title"><h2>Visitors</h2><div class="sup-tabs" id="visDays"><button data-d="1">Today</button><button class="on" data-d="7">7 days</button><button data-d="30">30 days</button></div></div>
+    <div id="visBox"><p class="qc-note">Loading…</p></div>
+  </div>
+
+  <div class="dash-panel" id="panel-reports">
     <div class="qc-section-title"><h2>Scam reports</h2></div>
     <div id="reportList"></div>
   </div>
@@ -118,6 +130,7 @@
 <div id="qc-footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
+<script src="js/visits.js?v=1"></script>
 <script src="js/chrome.js?v=5.6"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
@@ -187,6 +200,20 @@ async function openTicket(id, tickets){
   });
 }
 
+async function loadVisits(days){
+  var box = document.getElementById("visBox");
+  var { data: v, error } = await client.rpc("qc_visit_stats", { p_days: days });
+  if (error || !v) { box.innerHTML = '<p class="qc-note">Could not load visitors. Refresh to try again.</p>'; return; }
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var stat = function(n, l){ return '<div class="stat-box"><b>'+n+'</b><span>'+l+'</span></div>'; };
+  var list = function(rows, label){ return '<div class="vis-card"><h3>'+label+'</h3>'+(rows.length ? rows.map(function(r){ return '<div class="vis-line"><span>'+esc(r.name==="/"?"Home page":r.name)+'</span><b>'+r.visitors+'</b></div>'; }).join("") : '<p class="qc-note">Nothing yet.</p>')+'</div>'; };
+  box.innerHTML = '<div class="stat-row">'+stat(v.visitors,"Visitors")+stat(v.zw,"From Zimbabwe")+stat(v.ad,"From the seller ad")+stat(v.signups,"New sellers signed up")+'</div>'
+    +'<p class="qc-note" style="margin:0 0 18px">'+v.visits+' visits and '+v.views+' pages viewed. '+v.facebook+' visitors came from Facebook, and '+v.ad_signups+' sign-ups came from the ad. Counting started on 26 December 2026. Your own visits on this browser are left out.</p>'
+    +'<div class="vis-card"><h3>Day by day</h3><div style="overflow-x:auto"><table class="vis-table"><tr><th>Day</th><th>Visitors</th><th>Zimbabwe</th><th>From ad</th><th>Sign-ups</th></tr>'
+    +v.days.map(function(d){ return '<tr><td>'+new Date(d.d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+'</td><td>'+d.visitors+'</td><td>'+d.zw+'</td><td>'+d.ad+'</td><td>'+d.signups+'</td></tr>'; }).join("")+'</table></div></div>'
+    +'<div class="vis-two">'+list(v.sources,"Where they came from")+list(v.pages,"Pages they looked at")+'</div>';
+}
+
 waitForClient(async function(){
   client = window.qc.client;
   var { data: { user } } = await client.auth.getUser();
@@ -198,6 +225,14 @@ waitForClient(async function(){
 
   document.getElementById("gateWrap").style.display = "none";
   document.getElementById("adminWrap").style.display = "block";
+
+  try { localStorage.setItem("qc_owner", "1"); } catch (e) {} // don't count the owner's own visits on this browser
+  loadVisits(7);
+  document.getElementById("visDays").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    this.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x===b); });
+    loadVisits(+b.dataset.d);
+  });
 
   var { count: sellerCount } = await client.from("qc_accounts").select("id",{count:"exact",head:true});
   var { count: storeCount } = await client.from("qc_stores").select("*",{count:"exact",head:true});
