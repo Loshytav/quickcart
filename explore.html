@@ -110,7 +110,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/visits.js?v=1"></script>
-<script src="js/chrome.js?v=5.6"></script>
+<script src="js/chrome.js?v=5.7"></script>
 <script src="js/engagement.js"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
@@ -129,14 +129,14 @@ function productCard(p){
     +'<div class="prod-shot">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'')
     +(pop && pop.popularity_score > 0 ? '<span class="qc-trend-badge">Popular</span>' : (!p.in_stock ? '<span class="qc-shot-badge qc-pill amber">On request</span>' : ''))
     +'<span class="qc-price-tag">'+window.qcPrice(p.price, p.currency)+'</span></div>'
-    +'<div class="prod-body"><h3>'+esc(p.name)+'</h3><span class="prod-store">'+esc(store.name||"QuickCart store")+'</span></div></a>';
+    +'<div class="prod-body"><h3>'+esc(p.name)+'</h3><span class="prod-store">'+esc(store.name||"QuickCart store")+(store.delivery==="free"?' · Free delivery':'')+'</span></div></a>';
 }
 function storeCard(s){
   var loc = s.city || s.location || "Zimbabwe";
   return '<a class="qc-card store-card" href="store.html?slug='+encodeURIComponent(s.slug)+'" style="text-decoration:none;color:inherit">'
     +'<div class="store-cover">'+(s.cover_url?'<img src="'+esc(s.cover_url)+'" alt="" loading="lazy">':'<span class="qc-chev" style="width:90px;height:68px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))"></span>')
     +'<span class="logo">'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="">':esc((s.name||"?").charAt(0)))+'</span></div>'
-    +'<div class="store-body"><h3>'+esc(s.name)+'</h3><p>'+esc(loc)+'</p></div></a>';
+    +'<div class="store-body"><h3>'+esc(s.name)+'</h3><p>'+esc(loc)+'</p>'+window.qcDeliveryPill(s)+'</div></a>';
 }
 function emptyHtml(){
   var what = state.q ? "nothing matches “"+esc(state.q)+"” yet" : "nothing here yet";
@@ -152,7 +152,7 @@ async function run(){
   document.getElementById("resTitle").textContent = q ? "Results for “"+q+"”" : (catObj ? catObj.name : "Everything");
 
   if (state.view === "products") {
-    var req = client.from("qc_products").select("*, qc_stores(name,slug)").order("in_stock",{ascending:false}).order("created_at",{ascending:false}).limit(60);
+    var req = client.from("qc_products").select("*, qc_stores(name,slug,delivery)").order("in_stock",{ascending:false}).order("created_at",{ascending:false}).limit(60);
     if (q) req = req.or("name.ilike.\"%"+q+"%\",description.ilike.\"%"+q+"%\"");
     if (state.cat) req = req.eq("category_id", state.cat);
     var { data } = await req; data = data || [];

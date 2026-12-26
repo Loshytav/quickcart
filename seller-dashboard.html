@@ -132,6 +132,18 @@
       </div>
       <div class="qc-field" id="sLocFreeWrap" style="display:none"><label>City / area (type it in)</label><input class="qc-input" id="sLocFree" placeholder="e.g. Downtown"></div>
       <div class="qc-field"><label>WhatsApp number *</label><input class="qc-input" id="sWa" type="tel" inputmode="tel" required placeholder="0771234567"></div>
+      <div class="qc-field"><label for="sDelivery">Do you deliver?</label><select class="qc-select" id="sDelivery">
+        <option value="">Choose…</option>
+        <option value="free">Yes, delivery is free</option>
+        <option value="paid">Yes, for a set price</option>
+        <option value="ask">Yes, the price depends on the area</option>
+        <option value="none">No, customers collect</option>
+      </select></div>
+      <div class="row2" id="sFeeWrap" style="display:none">
+        <div class="qc-field"><label for="sFee">Delivery price *</label><input class="qc-input" id="sFee" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="e.g. 3"></div>
+        <div class="qc-field"><label for="sFeeCur">Currency</label><select class="qc-select" id="sFeeCur"><option value="USD">US dollar ($)</option><option value="ZAR">Rand (R)</option><option value="ZWG">ZiG</option><option value="BWP">Pula (P)</option></select></div>
+      </div>
+      <div class="qc-field" id="sDelNoteWrap" style="display:none"><label for="sDelNote">Where or when you deliver (optional)</label><input class="qc-input" id="sDelNote" maxlength="160" placeholder="e.g. CBD only, Monday to Saturday"></div>
       <label class="shop-switch"><input type="checkbox" id="sHasShop"><span><b>I have a physical shop</b><small>Show buyers your address and a map</small></span></label>
       <div id="sShopWrap" class="shop-box" style="display:none">
         <div class="qc-field"><label for="sAddress">Shop address *</label><input class="qc-input" id="sAddress" maxlength="200" autocomplete="street-address" placeholder="e.g. Shop 12, 85 Fife Street, CBD"></div>
@@ -179,7 +191,7 @@
       </div>
       <div class="row2">
         <div class="qc-field"><label>Price</label><input class="qc-input" id="pPrice" type="number" step="0.01"></div>
-        <div class="qc-field"><label>Currency</label><input class="qc-input" id="pCurrency" value="ZAR"></div>
+        <div class="qc-field"><label>Currency</label><select class="qc-select" id="pCurrency"><option value="USD">US dollar ($)</option><option value="ZAR">Rand (R)</option><option value="ZWG">ZiG</option><option value="BWP">Pula (P)</option></select></div>
       </div>
       <div class="qc-field"><label>Photo (optional)</label>
         <input type="file" id="pImageFile" accept="image/*">
@@ -200,7 +212,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/visits.js?v=1"></script>
-<script src="js/chrome.js?v=5.6"></script>
+<script src="js/chrome.js?v=5.7"></script>
 <script src="js/shop-map.js?v=1"></script>
 <script src="js/location.js"></script>
 <script src="js/upload.js?v=2"></script>
@@ -259,6 +271,7 @@ async function loadStores(){
       selectTheme(s.theme || "classic");
       document.getElementById("storeModal").classList.add("on");
       setBrand(s);
+      setDelivery(s);
       setShop(s);
     });
   });
@@ -295,6 +308,21 @@ function setBrand(s){
   });
   document.getElementById("bp"+kind+"Del").addEventListener("click", function(){ brand[kind] = { url: null, file: null }; paintBrand(kind); });
 });
+
+// Delivery: free, a set price, depends on the area, or collection only.
+function showDelivery(){
+  var v = document.getElementById("sDelivery").value;
+  document.getElementById("sFeeWrap").style.display = v === "paid" ? "" : "none";
+  document.getElementById("sDelNoteWrap").style.display = v && v !== "none" ? "" : "none";
+}
+function setDelivery(s){
+  document.getElementById("sDelivery").value = (s && s.delivery) || "";
+  document.getElementById("sFee").value = s && s.delivery_fee != null ? Number(s.delivery_fee) : "";
+  document.getElementById("sFeeCur").value = (s && s.delivery_currency) || "USD";
+  document.getElementById("sDelNote").value = (s && s.delivery_note) || "";
+  showDelivery();
+}
+document.getElementById("sDelivery").addEventListener("change", showDelivery);
 
 // Physical shop: address plus an exact pin on the map.
 var shopPin = { lat: null, lng: null }, shopPicker = null, shopSkipPin = false;
@@ -355,7 +383,7 @@ async function loadProducts(){
       document.getElementById("pCat").value = p.category_id || "";
       document.getElementById("pSize").value = p.size || "";
       document.getElementById("pPrice").value = p.price != null ? p.price : "";
-      document.getElementById("pCurrency").value = p.currency || "ZAR";
+      document.getElementById("pCurrency").value = ({ "$":"USD", "US$":"USD", "R":"ZAR", "ZIG":"ZWG" })[(p.currency||"").toUpperCase()] || (p.currency||"USD").toUpperCase();
       document.getElementById("pImage").value = (p.images && p.images[0]) || "";
       document.getElementById("pImagePreview").innerHTML = (p.images && p.images[0]) ? '<img src="'+p.images[0]+'" style="max-width:140px;border-radius:10px">' : "";
       document.getElementById("pImageFile").value = "";
@@ -470,7 +498,7 @@ waitForClient(async function(){
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   });
 
-  document.getElementById("newStoreBtn").addEventListener("click", async function(){ resetStoreModal(); setBrand(null); setShop(null);
+  document.getElementById("newStoreBtn").addEventListener("click", async function(){ resetStoreModal(); setBrand(null); setDelivery(null); setShop(null);
     // Start from what the seller already told us when they signed up.
     var home = (seller && seller.country) || "ZW";
     document.getElementById("sCountry").value = home;
@@ -500,6 +528,12 @@ waitForClient(async function(){
       theme: document.getElementById("sTheme").value || "classic"
     };
     if (!payload.whatsapp_number) { msg.textContent = "Please check the WhatsApp number. Example: 0771234567, or start with the country code."; return; }
+    payload.delivery = document.getElementById("sDelivery").value || null;
+    var fee = parseFloat(document.getElementById("sFee").value);
+    if (payload.delivery === "paid" && !(fee > 0)) { msg.textContent = "Please type your delivery price. If it's free, choose \"Yes, delivery is free\"."; document.getElementById("sFee").focus(); return; }
+    payload.delivery_fee = payload.delivery === "paid" ? Math.round(fee * 100) / 100 : null;
+    payload.delivery_currency = payload.delivery === "paid" ? document.getElementById("sFeeCur").value : null;
+    payload.delivery_note = payload.delivery && payload.delivery !== "none" ? (document.getElementById("sDelNote").value.trim() || null) : null;
     payload.has_shop = document.getElementById("sHasShop").checked;
     payload.shop_address = payload.has_shop ? document.getElementById("sAddress").value.trim() : null;
     payload.shop_directions = payload.has_shop ? (document.getElementById("sDirections").value.trim() || null) : null;
@@ -553,7 +587,7 @@ waitForClient(async function(){
       description: document.getElementById("pDesc").value.trim(),
       size: document.getElementById("pSize").value.trim(),
       price: document.getElementById("pPrice").value || null,
-      currency: document.getElementById("pCurrency").value.trim() || "ZAR",
+      currency: document.getElementById("pCurrency").value || "USD",
       images: img ? [img] : [],
       in_stock: document.getElementById("pStock").checked
     };

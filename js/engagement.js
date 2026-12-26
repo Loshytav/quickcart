@@ -48,7 +48,7 @@
     pop = (pop || []).filter(function (r) { return r.popularity_score > 0; });
     if (!pop.length) return [];
     var ids = pop.map(function (r) { return r.product_id; });
-    var { data: products } = await client.from("qc_products").select("*, qc_stores(name,slug)").in("id", ids).eq("in_stock", true);
+    var { data: products } = await client.from("qc_products").select("*, qc_stores(name,slug,delivery)").in("id", ids).eq("in_stock", true);
     var byId = {};
     (products || []).forEach(function (p) { byId[p.id] = p; });
     return pop.map(function (r) { return byId[r.product_id]; }).filter(Boolean);

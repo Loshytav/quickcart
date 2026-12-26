@@ -316,7 +316,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/visits.js?v=1"></script>
-<script src="js/chrome.js?v=5.6"></script>
+<script src="js/chrome.js?v=5.7"></script>
 <script src="js/engagement.js"></script>
 <script>
 // Scene assembles once the images it shows are ready (no half-loaded pop-in).
@@ -339,7 +339,7 @@ function productCard(p, badge){
     +'<div class="prod-shot">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'')
     +(badge?'<span class="qc-trend-badge">'+badge+'</span>':'')
     +'<span class="qc-price-tag">'+window.qcPrice(p.price, p.currency)+'</span></div>'
-    +'<div class="prod-body"><h3>'+esc(p.name)+'</h3><span class="prod-store">'+esc(store.name||"QuickCart store")+'</span></div></a>';
+    +'<div class="prod-body"><h3>'+esc(p.name)+'</h3><span class="prod-store">'+esc(store.name||"QuickCart store")+(store.delivery==="free"?' · Free delivery':'')+'</span></div></a>';
 }
 
 waitForClient(async function(){
@@ -365,7 +365,7 @@ waitForClient(async function(){
     var html = trending.map(function(p){ seen[p.id] = 1; return productCard(p, "Popular"); });
     // Top up with the newest in-stock listings so the grid never looks half empty.
     if (html.length < 10) {
-      var { data } = await client.from("qc_products").select("*, qc_stores(name,slug)").eq("in_stock", true).order("created_at",{ascending:false}).limit(12);
+      var { data } = await client.from("qc_products").select("*, qc_stores(name,slug,delivery)").eq("in_stock", true).order("created_at",{ascending:false}).limit(12);
       (data || []).forEach(function(p){ if (!seen[p.id] && html.length < 10) { seen[p.id] = 1; html.push(productCard(p)); } });
     }
     if (!trending.length) {
@@ -384,7 +384,7 @@ waitForClient(async function(){
       return '<a class="qc-card store-card" href="store.html?slug='+encodeURIComponent(s.slug)+'" style="text-decoration:none;color:inherit">'
         +'<div class="store-cover">'+(s.cover_url?'<img src="'+esc(s.cover_url)+'" alt="" loading="lazy">':'<span class="qc-chev" style="width:96px;height:72px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))"></span>')
         +'<span class="logo">'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="">':esc((s.name||"?").charAt(0)))+'</span></div>'
-        +'<div class="store-body"><h3>'+esc(s.name)+'</h3><p>'+esc(loc)+'</p><div class="row"><span class="qc-pill green">Open now on WhatsApp</span><span class="qc-link-more" style="padding:0">Visit '+ARROW+'</span></div></div></a>';
+        +'<div class="store-body"><h3>'+esc(s.name)+'</h3><p>'+esc(loc)+'</p><div class="row">'+(window.qcDeliveryPill(s)||'<span class="qc-pill green">Chat on WhatsApp</span>')+'<span class="qc-link-more" style="padding:0">Visit '+ARROW+'</span></div></div></a>';
     }).join("");
     html += '<a class="qc-card store-card open" href="seller-register.html" style="text-decoration:none;color:inherit"><div><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><h3>Your shop could be here</h3><p>Open a free store and get found by buyers across Zimbabwe.</p></div></a>';
     document.getElementById("storeRail").innerHTML = html;

@@ -65,6 +65,8 @@
   .store-actions{width:100%}
   .store-actions .qc-wa-btn{flex:1}
 }
+.deliver{display:inline-flex;align-items:center;gap:14px;max-width:100%;background:var(--surface);border:1px solid var(--border-soft);border-radius:20px;padding:14px 20px 14px 16px;margin:14px 0 22px}
+.deliver svg{width:30px;height:30px;flex:none;color:var(--greenDeep)}.deliver b{display:block;font:700 17px var(--display)}.deliver span{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .shop-card{display:grid;grid-template-columns:minmax(260px,1fr) 1.5fr;background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-lg);overflow:hidden;margin:14px 0 30px;box-shadow:0 24px 44px -34px rgba(11,17,32,.6)}
 .shop-card.nomap{grid-template-columns:1fr}
 .shop-info{padding:26px 26px 22px}.shop-info h2{font-size:26px;margin:0 0 10px}.shop-addr{font-weight:600;font-size:17px;margin:0 0 6px;overflow-wrap:anywhere}.shop-dir{color:var(--muted);margin:0 0 16px;overflow-wrap:anywhere}.shop-info .qc-note{margin:12px 0 0}
@@ -91,6 +93,7 @@
 
 <section class="qc-sec tight">
   <p class="store-about" id="storeDesc"></p>
+  <div class="deliver" id="deliverBox" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 6h11v10h-11zM13.500 9.500h4l3.500 3.500v3h-7.500z"/><circle cx="7" cy="17.500" r="2"/><circle cx="17" cy="17.500" r="2"/></svg><div><b id="deliverText"></b><span id="deliverNote"></span></div></div>
   <div class="shop-card" id="shopCard" style="display:none">
     <div class="shop-info"><h2>Visit the shop</h2><p class="shop-addr" id="shopAddr"></p><p class="shop-dir" id="shopDir"></p>
       <a class="qc-btn primary" id="shopGo" target="_blank" rel="noopener">Get directions</a>
@@ -109,7 +112,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/visits.js?v=1"></script>
-<script src="js/chrome.js?v=5.6"></script>
+<script src="js/chrome.js?v=5.7"></script>
 <script src="js/shop-map.js?v=1"></script>
 <script src="js/track.js"></script>
 <script src="js/ratings.js"></script>
@@ -143,6 +146,11 @@ waitForClient(async function(){
     storeWa.addEventListener("click", function(){ window.qcTrack && window.qcTrack("whatsapp_click", { storeId: store.id }); });
   }
   document.getElementById("storeDesc").textContent = store.description || "";
+  if (window.qcDelivery(store)) {
+    document.getElementById("deliverText").textContent = window.qcDelivery(store);
+    document.getElementById("deliverNote").textContent = store.delivery_note || "";
+    document.getElementById("deliverBox").style.display = "";
+  }
   if (store.has_shop && store.shop_address) {
     var card = document.getElementById("shopCard"), hasPin = store.shop_lat != null && store.shop_lng != null;
     document.getElementById("shopAddr").textContent = store.shop_address + (store.city && store.shop_address.toLowerCase().indexOf(store.city.toLowerCase()) === -1 ? ", " + store.city : "");

@@ -60,6 +60,22 @@
   };
   window.qcIcon = ICON;
 
+  // What a store says about delivery, in a few words. Empty when the seller hasn't said.
+  window.qcDelivery = function (s) {
+    if (!s || !s.delivery) return "";
+    if (s.delivery === "free") return "Free delivery";
+    if (s.delivery === "none") return "Collection only";
+    if (s.delivery === "paid" && s.delivery_fee != null) {
+      var n = Number(s.delivery_fee);
+      return "Delivery " + (CUR[s.delivery_currency] || (s.delivery_currency || "") + " ") + (n % 1 === 0 ? n.toLocaleString("en-US") : n.toFixed(2));
+    }
+    return "Delivers, ask for the price";
+  };
+  window.qcDeliveryPill = function (s) {
+    var t = window.qcDelivery(s);
+    return t && s.delivery !== "none" ? '<span class="qc-pill ' + (s.delivery === "free" ? "green" : "amber") + '">' + t.replace(/[&<>"]/g, "") + "</span>" : "";
+  };
+
   // Price as shown on cards: "R10", "$4.50", "ZiG 120". Small currency mark,
   // big number, no trailing ".00".
   var CUR = { ZAR: "R", USD: "$", BWP: "P", GBP: "£", EUR: "€", ZWG: "ZiG ", ZWL: "ZWL " };

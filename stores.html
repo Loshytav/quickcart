@@ -58,6 +58,7 @@
     <select id="catFilter"><option value="">All categories</option></select>
     <select id="countryFilter"><option value="">All countries</option></select>
     <select id="cityFilter"><option value="">All cities</option></select>
+    <select id="delFilter" aria-label="Delivery"><option value="">Delivery or collection</option><option value="any">Delivers</option><option value="free">Free delivery</option></select>
   </div>
   <div class="qc-grid" id="storeGridFull"></div>
 </section>
@@ -66,7 +67,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/visits.js?v=1"></script>
-<script src="js/chrome.js?v=5.6"></script>
+<script src="js/chrome.js?v=5.7"></script>
 <script src="js/location.js"></script>
 <script src="js/ratings.js"></script>
 <script>
@@ -83,6 +84,9 @@ function render(){
     if (catId && String(s.category_id)!==String(catId)) return false;
     if (country && s.country!==country) return false;
     if (city && s.city!==city) return false;
+    var del = document.getElementById("delFilter").value;
+    if (del === "free" && s.delivery !== "free") return false;
+    if (del === "any" && (!s.delivery || s.delivery === "none")) return false;
     return true;
   });
   document.getElementById("storeGridFull").innerHTML = list.length ? list.map(function(s){
@@ -93,7 +97,7 @@ function render(){
     return '<a class="qc-card" href="store.html?slug='+encodeURIComponent(s.slug)+'" style="text-decoration:none;color:inherit">'
       +'<div class="store-cover">'+(s.cover_url?'<img src="'+esc(s.cover_url)+'" alt="">':'<span style="font-size:40px">🏪</span>')+'</div>'
       +'<div class="store-body"><h3 style="display:flex;align-items:center;gap:10px">'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="" loading="lazy" style="width:42px;height:42px;border-radius:13px;object-fit:cover;flex:none">':'')+'<span>'+esc(s.name)+'</span></h3><p>'+esc(loc)+'</p>'
-      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="qc-pill green">'+(s.categoryName||"General")+'</span>'+(s.has_shop?'<span class="qc-pill">Physical shop</span>':'')+trustHtml+'</div></div></a>';
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="qc-pill green">'+(s.categoryName||"General")+'</span>'+window.qcDeliveryPill(s)+(s.has_shop?'<span class="qc-pill">Physical shop</span>':'')+trustHtml+'</div></div></a>';
   }).join("") : '<p class="qc-note">No stores match this filter yet.</p>';
 }
 
@@ -138,6 +142,7 @@ waitForClient(async function(){
   catFilter.addEventListener("change", render);
   countryFilter.addEventListener("change", function(){ refreshCityFilter(); render(); });
   document.getElementById("cityFilter").addEventListener("change", render);
+  document.getElementById("delFilter").addEventListener("change", render);
 });
 </script>
 </body>
