@@ -470,7 +470,12 @@ waitForClient(async function(){
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   });
 
-  document.getElementById("newStoreBtn").addEventListener("click", function(){ resetStoreModal(); setBrand(null); setShop(null); selectTheme("classic"); document.getElementById("storeModal").classList.add("on"); });
+  document.getElementById("newStoreBtn").addEventListener("click", async function(){ resetStoreModal(); setBrand(null); setShop(null);
+    // Start from what the seller already told us when they signed up.
+    var home = (seller && seller.country) || "ZW";
+    document.getElementById("sCountry").value = home;
+    document.getElementById("sWa").value = (seller && seller.whatsapp_number) || "";
+    updateCityField(home, (seller && seller.city) || null); selectTheme("classic"); document.getElementById("storeModal").classList.add("on"); });
   document.getElementById("storeCancelBtn").addEventListener("click", function(){ document.getElementById("storeModal").classList.remove("on"); });
   document.getElementById("themeSwatches").addEventListener("click", function(e){
     var sw = e.target.closest(".theme-swatch");
