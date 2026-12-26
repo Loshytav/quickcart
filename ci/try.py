@@ -18,7 +18,10 @@ def tap(text, last=False, wait=2.5):
 def swipe(up=1100): adb("shell", "input", "swipe", "540", "1750", "540", str(1750-up), "350"); time.sleep(1.5)
 def front(): return re.sub(r"\s+", " ", (re.findall(r"(?:mCurrentFocus|topResumedActivity).*", adb("shell", "dumpsys", "activity", "activities") + adb("shell", "dumpsys", "window")) or ["?"])[0])
 
-say(adb("install", "-r", "/tmp/test.apk")); adb("logcat", "-c")
+for i in range(40):
+    if "1 received" in adb("shell", "ping", "-c1", "-W2", "quickcartzw.store"): break
+    time.sleep(3)
+say("network after", i, "tries"); say(adb("install", "-r", "/tmp/test.apk")); adb("logcat", "-c")
 say(adb("shell", "am", "start", "-W", "-n", P + "/.MainActivity")); time.sleep(8); shot("home")
 swipe(); shot("home2"); swipe(); swipe(); shot("home3")
 tap("Search"); shot("search")
@@ -33,6 +36,10 @@ say(adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "'http
 adb("shell", "svc", "wifi", "disable"); adb("shell", "svc", "data", "disable"); time.sleep(2)
 adb("shell", "am", "force-stop", P); adb("shell", "am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(8); shot("offline")
 adb("shell", "svc", "wifi", "enable"); adb("shell", "svc", "data", "enable")
+adb("shell", "svc", "wifi", "disable"); adb("shell", "svc", "data", "disable"); time.sleep(2)
+adb("shell", "pm", "clear", P); adb("shell", "am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(5); shot("first-start-offline")
+adb("shell", "svc", "wifi", "enable"); adb("shell", "svc", "data", "enable"); time.sleep(35); shot("recovered-alone")
 adb("shell", "settings", "put", "system", "font_scale", "1.3"); time.sleep(6); adb("shell", "am", "force-stop", P); adb("shell", "am", "start", "-n", P + "/.MainActivity"); time.sleep(7); shot("large-text")
+say("LOG:", adb("logcat", "-d", "-s", "QuickCart:W")[-1800:])
 say("CRASHES:", adb("logcat", "-d", "-b", "crash")[-6000:] or "none")
 say(adb("shell", "dumpsys", "meminfo", P)[:1200])

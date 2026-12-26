@@ -73,12 +73,18 @@ class AppState(private val prefs: android.content.SharedPreferences) {
         saved = if (id in saved) saved - id else saved + id
         prefs.edit().putStringSet("saved", saved).apply()
     }
+    /** Mobile data comes and goes, so keep trying quietly until the shops have loaded. */
+    suspend fun keepFresh() {
+        load()
+        var wait = 3_000L
+        while (failed) { kotlinx.coroutines.delay(wait); wait = minOf(wait * 2, 30_000L); load() }
+    }
     suspend fun load() {
         loading = true
         if (catalogue == null) catalogue = Repo.saved()
         try { catalogue = Repo.fresh(); failed = false }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
-        catch (e: Exception) { failed = true; catalogue = catalogue?.copy(stale = true) }
+        catch (e: Exception) { android.util.Log.w("QuickCart", "Could not refresh", e); failed = true; catalogue = catalogue?.copy(stale = true) }
         loading = false
         update = Repo.newerVersion()
     }

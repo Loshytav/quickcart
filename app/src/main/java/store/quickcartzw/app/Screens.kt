@@ -55,6 +55,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,7 +64,9 @@ import kotlinx.coroutines.launch
 fun QuickCartApp(s: AppState) = QuickCartTheme {
     val scope = rememberCoroutineScope()
     val holder = rememberSaveableStateHolder()
-    LaunchedEffect(Unit) { s.load() }
+    // Runs each time the app comes to the front.
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner) { owner.repeatOnLifecycle(Lifecycle.State.STARTED) { s.keepFresh() } }
     BackHandler(s.stack.isNotEmpty() || s.tab != Tab.Home) { s.back() }
     val page = s.stack.lastOrNull()
     LaunchedEffect(page, s.tab) {
@@ -77,7 +81,7 @@ fun QuickCartApp(s: AppState) = QuickCartTheme {
                     val c = s.catalogue
                     holder.SaveableStateProvider(p?.toString() ?: tab.name) {
                         when {
-                            c == null -> if (s.loading) Waiting() else NoConnection { scope.launch { s.load() } }
+                            c == null -> if (s.loading && !s.failed) Waiting() else NoConnection { scope.launch { s.load() } }
                             p is Page.StorePage -> StoreScreen(s, c, p.slug)
                             p is Page.ProductPage -> ProductScreen(s, c, p.id)
                             tab == Tab.Home -> HomeScreen(s, c)
@@ -477,4 +481,4 @@ private fun Waiting() = Column(Modifier.fillMaxSize().background(NightSky), Arra
 }
 
 @Composable
-private fun NoConnection(retry: () -> Unit) = Empty(Icons.Search, "You're offline", "QuickCart needs a connection the first time. After that, it remembers what you've seen.") { GlossButton("Try again", onClick = retry) }
+private fun NoConnection(retry: () -> Unit) = Empty(Icons.Search, "Waiting for a connection", "The shops will appear as soon as you're online. After that, QuickCart remembers what you've seen.") { GlossButton("Try again", onClick = retry) }
