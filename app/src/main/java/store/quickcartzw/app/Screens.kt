@@ -324,6 +324,9 @@ private fun StoreScreen(s: AppState, c: Catalogue, slug: String) {
                 }
             }
         }
+        if (store.delivery != null) wide {
+            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 6.dp)) { DeliveryRow(store, Modifier.padding(18.dp)) }
+        }
         if (store.address != null) wide {
             Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 6.dp)) {
                 Column(Modifier.padding(20.dp)) {
@@ -338,6 +341,15 @@ private fun StoreScreen(s: AppState, c: Catalogue, slug: String) {
         wide { Heading("Catalogue", null, if (list.size == 1) "1 item" else "${list.size} items") {} }
         if (list.isEmpty()) wide { Text("This store hasn't added any products yet.", Modifier.padding(horizontal = 20.dp), style = Body, color = Muted) }
         products(s, list)
+    }
+}
+
+@Composable
+private fun DeliveryRow(store: Store, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(GreenPale), Alignment.Center) { Icon(Icons.Van, null, Modifier.size(25.dp), tint = GreenDeep) }
+        Spacer(Modifier.width(13.dp))
+        Column { Text(store.delivery.orEmpty(), style = Name, color = Ink); store.deliveryNote?.let { Text(it, style = Small, color = Muted) } }
     }
 }
 
@@ -383,6 +395,7 @@ private fun ProductScreen(s: AppState, c: Catalogue, id: String) {
                         Icon(Icons.Next, null, Modifier.size(20.dp), tint = Muted)
                     }
                 }
+                c.stores.find { it.id == p.storeId }?.takeIf { it.delivery != null }?.let { DeliveryRow(it, Modifier.padding(top = 18.dp)) }
                 Text("Pay only when you're happy with the item. Meet in a public place where you can.", Modifier.padding(top = 18.dp), style = Small, color = Muted)
             }
         }
@@ -430,6 +443,7 @@ private fun ProductCard(s: AppState, p: Product) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StoreCard(s: AppState, c: Catalogue, store: Store, modifier: Modifier) {
     val first = store.cover ?: c.products.firstOrNull { it.storeId == store.id && it.images.isNotEmpty() }?.images?.first()
@@ -438,8 +452,9 @@ private fun StoreCard(s: AppState, c: Catalogue, store: Store, modifier: Modifie
         Column(Modifier.padding(16.dp)) {
             Text(store.name, style = Title.copy(fontSize = 20.sp), color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(store.place, Modifier.padding(top = 2.dp, bottom = 11.dp), style = Small.copy(fontSize = 14.sp), color = Muted, maxLines = 1)
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 c.categories.find { it.id == store.categoryId }?.let { Pill(it.name) }
+                if (store.delivers) Pill(store.delivery.orEmpty().substringBefore(","), if (store.freeDelivery) GreenPale else Color(0xFFFFE9C7), if (store.freeDelivery) GreenInk else Color(0xFF6B4300))
                 if (store.address != null) Pill("Physical shop", Color(0xFFE5EAF4), Ink)
                 c.ratings[store.sellerId]?.takeIf { it.count > 0 }?.let { Pill("★ " + ratingText(it).substringBefore(" ·"), Color(0xFFFFE9C7), Color(0xFF6B4300)) }
             }

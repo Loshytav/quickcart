@@ -24,6 +24,7 @@ data class Store(
     val id: String, val slug: String, val name: String, val description: String, val place: String,
     val whatsapp: String, val logo: String?, val cover: String?, val categoryId: Int, val sellerId: String?,
     val address: String?, val directions: String?, val lat: Double?, val lng: Double?,
+    val delivery: String?, val delivers: Boolean, val freeDelivery: Boolean, val deliveryNote: String?,
 ) {
     val url get() = SITE + "store?slug=" + Uri.encode(slug)
 }
@@ -49,11 +50,21 @@ private fun <T> JSONArray.map(f: (JSONObject) -> T): List<T> = (0 until length()
 
 fun fullUrl(path: String): String = if (path.startsWith("http")) path else SITE + path.removePrefix("/")
 
-fun priceText(o: JSONObject): String {
-    val n = o.numberOrNull("price") ?: return "Ask price"
+fun priceText(o: JSONObject): String = o.numberOrNull("price")?.let { money(it, o.text("currency")) } ?: "Ask price"
+
+/** What the seller says about delivery, or null when they haven't said. */
+private fun deliveryText(o: JSONObject): String? = when (o.text("delivery")) {
+    "free" -> "Free delivery"
+    "none" -> "Collection only"
+    "paid" -> o.numberOrNull("delivery_fee")?.let { "Delivery " + money(it, o.text("delivery_currency")) } ?: "Delivers, ask for the price"
+    "ask" -> "Delivers, ask for the price"
+    else -> null
+}
+
+private fun money(n: Double, currency: String): String {
     val f = NumberFormat.getNumberInstance(Locale.US)
     if (n % 1.0 != 0.0) { f.minimumFractionDigits = 2; f.maximumFractionDigits = 2 }
-    val symbol = when (val c = o.text("currency")) {
+    val symbol = when (val c = currency) {
         "USD" -> "$"; "ZAR" -> "R"; "BWP" -> "P"; "GBP" -> "£"; "EUR" -> "€"; "ZWG" -> "ZiG "; "" -> ""; else -> "$c "
     }
     return symbol + f.format(n)
@@ -114,7 +125,8 @@ object Repo {
                 o.text("location").ifEmpty { o.text("city") }.ifEmpty { "Zimbabwe" }, o.text("whatsapp_number"),
                 o.textOrNull("logo_url")?.let(::fullUrl), o.textOrNull("cover_url")?.let(::fullUrl), o.optInt("category_id"), o.textOrNull("seller_id"),
                 if (shop) o.textOrNull("shop_address") else null, if (shop) o.textOrNull("shop_directions") else null,
-                if (shop) o.numberOrNull("shop_lat") else null, if (shop) o.numberOrNull("shop_lng") else null)
+                if (shop) o.numberOrNull("shop_lat") else null, if (shop) o.numberOrNull("shop_lng") else null,
+                deliveryText(o), o.text("delivery") in setOf("free", "paid", "ask"), o.text("delivery") == "free", o.textOrNull("delivery_note"))
         },
         products = JSONArray(raw.getValue("products")).map { o ->
             val s = o.optJSONObject("qc_stores") ?: JSONObject()
