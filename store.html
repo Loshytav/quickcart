@@ -65,6 +65,11 @@
   .store-actions{width:100%}
   .store-actions .qc-wa-btn{flex:1}
 }
+.shop-card{display:grid;grid-template-columns:minmax(260px,1fr) 1.5fr;background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-lg);overflow:hidden;margin:14px 0 30px;box-shadow:0 24px 44px -34px rgba(11,17,32,.6)}
+.shop-card.nomap{grid-template-columns:1fr}
+.shop-info{padding:26px 26px 22px}.shop-info h2{font-size:26px;margin:0 0 10px}.shop-addr{font-weight:600;font-size:17px;margin:0 0 6px;overflow-wrap:anywhere}.shop-dir{color:var(--muted);margin:0 0 16px;overflow-wrap:anywhere}.shop-info .qc-note{margin:12px 0 0}
+.shop-map{min-height:280px;background:var(--surface-sunken);isolation:isolate}
+@media(max-width:760px){.shop-card{grid-template-columns:1fr}.shop-map{min-height:240px}}
 </style>
 </head>
 <body>
@@ -86,6 +91,12 @@
 
 <section class="qc-sec tight">
   <p class="store-about" id="storeDesc"></p>
+  <div class="shop-card" id="shopCard" style="display:none">
+    <div class="shop-info"><h2>Visit the shop</h2><p class="shop-addr" id="shopAddr"></p><p class="shop-dir" id="shopDir"></p>
+      <a class="qc-btn primary" id="shopGo" target="_blank" rel="noopener">Get directions</a>
+      <p class="qc-note">Message the shop first to check that it's open.</p></div>
+    <div class="shop-map" id="shopMap"></div>
+  </div>
   <div class="cat-head"><h2>Catalogue</h2><span id="prodCount"></span></div>
   <div class="qc-grid" id="prodGrid">
     <span class="qc-skel" style="aspect-ratio:4/6.4"></span><span class="qc-skel" style="aspect-ratio:4/6.4"></span><span class="qc-skel" style="aspect-ratio:4/6.4"></span><span class="qc-skel" style="aspect-ratio:4/6.4"></span>
@@ -99,6 +110,7 @@
 <script src="js/supabase-client.js"></script>
 <script src="js/visits.js?v=1"></script>
 <script src="js/chrome.js?v=5.6"></script>
+<script src="js/shop-map.js?v=1"></script>
 <script src="js/track.js"></script>
 <script src="js/ratings.js"></script>
 <script src="js/engagement.js"></script>
@@ -120,7 +132,7 @@ waitForClient(async function(){
   if (store.theme) document.body.setAttribute("data-store-theme", store.theme);
   document.getElementById("storeName").textContent = store.name;
   document.getElementById("storeLoc").innerHTML = window.qcIcon.pin + "<span></span>";
-  document.querySelector("#storeLoc span").textContent = [store.city, store.location].filter(Boolean).join(" · ") || "Zimbabwe";
+  document.querySelector("#storeLoc span").textContent = (store.location || store.city) || "Zimbabwe";
   document.getElementById("reportLink").innerHTML = window.qcIcon.flag;
   document.getElementById("storeLogo").textContent = (store.name || "?").charAt(0);
   if (store.whatsapp_number) {
@@ -131,6 +143,16 @@ waitForClient(async function(){
     storeWa.addEventListener("click", function(){ window.qcTrack && window.qcTrack("whatsapp_click", { storeId: store.id }); });
   }
   document.getElementById("storeDesc").textContent = store.description || "";
+  if (store.has_shop && store.shop_address) {
+    var card = document.getElementById("shopCard"), hasPin = store.shop_lat != null && store.shop_lng != null;
+    document.getElementById("shopAddr").textContent = store.shop_address + (store.city && store.shop_address.toLowerCase().indexOf(store.city.toLowerCase()) === -1 ? ", " + store.city : "");
+    document.getElementById("shopDir").textContent = store.shop_directions || "";
+    document.getElementById("shopGo").href = hasPin ? window.qcShopMap.directions(store.shop_lat, store.shop_lng)
+      : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(store.shop_address + ", " + (store.location || store.city || "Zimbabwe"));
+    if (!hasPin) { card.classList.add("nomap"); document.getElementById("shopMap").remove(); document.getElementById("shopGo").textContent = "Find it on Google Maps"; }
+    card.style.display = "";
+    if (hasPin) window.qcShopMap.show(document.getElementById("shopMap"), store.shop_lat, store.shop_lng).catch(function(){ card.classList.add("nomap"); document.getElementById("shopMap").remove(); });
+  }
   document.getElementById("reportLink").addEventListener("click", function(){
     window.qcReport.openModal(client, { targetType: "store", storeId: store.id, title: "Report " + store.name });
   });

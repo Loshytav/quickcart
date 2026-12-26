@@ -87,12 +87,13 @@ function render(){
   });
   document.getElementById("storeGridFull").innerHTML = list.length ? list.map(function(s){
     var loc = [s.city, window.qcLocation ? window.qcLocation.countryName(s.country) : ""].filter(Boolean).join(", ") || s.location || "Zimbabwe";
+    var esc = function(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); };
     var trust = trustBySeller[s.seller_id];
     var trustHtml = window.qcRatings ? window.qcRatings.badgeHtml(trust ? trust.avg_stars : null, trust ? trust.rating_count : 0) : "";
-    return '<a class="qc-card" href="store.html?slug='+s.slug+'" style="text-decoration:none;color:inherit">'
-      +'<div class="store-cover">'+(s.cover_url?'<img src="'+s.cover_url+'" alt="">':'<span style="font-size:40px">🏪</span>')+'</div>'
-      +'<div class="store-body"><h3>'+s.name+'</h3><p>'+loc+'</p>'
-      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="qc-pill green">'+(s.categoryName||"General")+'</span>'+trustHtml+'</div></div></a>';
+    return '<a class="qc-card" href="store.html?slug='+encodeURIComponent(s.slug)+'" style="text-decoration:none;color:inherit">'
+      +'<div class="store-cover">'+(s.cover_url?'<img src="'+esc(s.cover_url)+'" alt="">':'<span style="font-size:40px">🏪</span>')+'</div>'
+      +'<div class="store-body"><h3>'+esc(s.name)+'</h3><p>'+esc(loc)+'</p>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="qc-pill green">'+(s.categoryName||"General")+'</span>'+(s.has_shop?'<span class="qc-pill">Physical shop</span>':'')+trustHtml+'</div></div></a>';
   }).join("") : '<p class="qc-note">No stores match this filter yet.</p>';
 }
 

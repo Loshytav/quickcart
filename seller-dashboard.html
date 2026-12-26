@@ -52,6 +52,10 @@
 .stat-card span{color:var(--muted);font-size:13px}
 .analytics-row{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:12px 16px;margin-bottom:8px;font-size:14.5px}
 .analytics-row b{font-family:var(--display)}
+.shop-switch{display:flex;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--border-soft);border-radius:16px;margin:4px 0 16px;cursor:pointer}
+.shop-switch input{width:24px;height:24px;flex:none;accent-color:#0FA85C}.shop-switch b{display:block;font-size:15px}.shop-switch small{color:var(--muted);font-size:13px}
+.shop-box{margin-bottom:18px}.shop-lab{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+.shop-map{height:260px;border-radius:16px;overflow:hidden;background:var(--surface-sunken);isolation:isolate}
 </style>
 </head>
 <body>
@@ -109,6 +113,16 @@
       </div>
       <div class="qc-field" id="sLocFreeWrap" style="display:none"><label>City / area (type it in)</label><input class="qc-input" id="sLocFree" placeholder="e.g. Downtown"></div>
       <div class="qc-field"><label>WhatsApp number *</label><input class="qc-input" id="sWa" type="tel" inputmode="tel" required placeholder="0771234567"></div>
+      <label class="shop-switch"><input type="checkbox" id="sHasShop"><span><b>I have a physical shop</b><small>Show buyers your address and a map</small></span></label>
+      <div id="sShopWrap" class="shop-box" style="display:none">
+        <div class="qc-field"><label for="sAddress">Shop address *</label><input class="qc-input" id="sAddress" maxlength="200" autocomplete="street-address" placeholder="e.g. Shop 12, 85 Fife Street, CBD"></div>
+        <div class="qc-field"><label for="sDirections">How to find it (optional)</label><input class="qc-input" id="sDirections" maxlength="200" placeholder="e.g. First floor, next to the pharmacy"></div>
+        <label class="shop-lab">Exact spot on the map</label>
+        <button class="qc-btn ghost" type="button" id="sGeoBtn" style="width:100%;margin-bottom:10px">Use my current location</button>
+        <div id="sMap" class="shop-map"></div>
+        <p class="qc-note" id="sPinMsg" style="margin:8px 0 0" aria-live="polite"></p>
+        <p class="qc-note" style="margin:8px 0 0">Everyone will be able to see this address and pin. If you sell from home, leave this off.</p>
+      </div>
       <div class="qc-field">
         <label>Store theme</label>
         <input type="hidden" id="sTheme" value="classic">
@@ -168,6 +182,7 @@
 <script src="js/supabase-client.js"></script>
 <script src="js/visits.js?v=1"></script>
 <script src="js/chrome.js?v=5.6"></script>
+<script src="js/shop-map.js?v=1"></script>
 <script src="js/location.js"></script>
 <script src="js/upload.js"></script>
 <script>
@@ -224,8 +239,36 @@ async function loadStores(){
       document.getElementById("sWa").value = s.whatsapp_number || "";
       selectTheme(s.theme || "classic");
       document.getElementById("storeModal").classList.add("on");
+      setShop(s);
     });
   });
+}
+
+// Physical shop: address plus an exact pin on the map.
+var shopPin = { lat: null, lng: null }, shopPicker = null, shopSkipPin = false;
+function pinText(){
+  document.getElementById("sPinMsg").textContent = shopPin.lat === null ? "No pin yet. Stand in your shop and use the button, or tap your shop on the map." : "Pin placed. Drag it if it isn't exactly on your shop.";
+}
+function currentTown(){ var c = document.getElementById("sCity").value; return c === "__other__" ? "" : c; }
+async function openShop(){
+  document.getElementById("sShopWrap").style.display = "";
+  pinText();
+  try {
+    if (!shopPicker) shopPicker = await window.qcShopMap.picker(document.getElementById("sMap"), function(lat, lng){ shopPin = { lat: lat, lng: lng }; shopSkipPin = false; pinText(); });
+    shopPicker.refresh();
+    shopPicker.town(currentTown());
+  } catch (e) { document.getElementById("sPinMsg").textContent = "The map didn't load. You can still use the button, or add the pin later."; }
+}
+async function setShop(s){
+  var on = !!(s && s.has_shop), lat = s ? s.shop_lat : null, lng = s ? s.shop_lng : null;
+  shopSkipPin = false;
+  document.getElementById("sHasShop").checked = on;
+  document.getElementById("sAddress").value = (s && s.shop_address) || "";
+  document.getElementById("sDirections").value = (s && s.shop_directions) || "";
+  if (shopPicker) shopPicker.clear();
+  shopPin = { lat: lat == null ? null : lat, lng: lng == null ? null : lng };
+  document.getElementById("sShopWrap").style.display = on ? "" : "none";
+  if (on) { await openShop(); if (lat != null && shopPicker) shopPicker.set(lat, lng, 17); }
 }
 
 async function loadProducts(){
@@ -354,7 +397,27 @@ waitForClient(async function(){
     preview.innerHTML = '<img src="'+url+'" style="max-width:140px;border-radius:10px">';
   });
 
-  document.getElementById("newStoreBtn").addEventListener("click", function(){ resetStoreModal(); selectTheme("classic"); document.getElementById("storeModal").classList.add("on"); });
+  document.getElementById("sHasShop").addEventListener("change", function(){
+    if (this.checked) openShop(); else document.getElementById("sShopWrap").style.display = "none";
+  });
+  document.getElementById("sCity").addEventListener("change", function(){ if (shopPicker) shopPicker.town(currentTown()); });
+  document.getElementById("sGeoBtn").addEventListener("click", function(){
+    var btn = this, note = document.getElementById("sPinMsg");
+    if (!navigator.geolocation) { note.textContent = "This phone or browser can't share its location. Tap your shop on the map instead."; return; }
+    btn.disabled = true; btn.textContent = "Finding you…";
+    var done = function(){ btn.disabled = false; btn.textContent = "Use my current location"; };
+    navigator.geolocation.getCurrentPosition(function(p){
+      done();
+      if (shopPicker) shopPicker.set(p.coords.latitude, p.coords.longitude, 17);
+      else { shopPin = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; pinText(); }
+      if (p.coords.accuracy > 100) note.textContent = "This is only accurate to about " + Math.round(p.coords.accuracy) + " metres. Drag the pin onto your shop.";
+    }, function(err){
+      done();
+      note.textContent = err.code === 1 ? "Location is blocked for this site. Allow it in your browser settings, or tap your shop on the map." : "Couldn't find your location. Tap your shop on the map instead.";
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+
+  document.getElementById("newStoreBtn").addEventListener("click", function(){ resetStoreModal(); setShop(null); selectTheme("classic"); document.getElementById("storeModal").classList.add("on"); });
   document.getElementById("storeCancelBtn").addEventListener("click", function(){ document.getElementById("storeModal").classList.remove("on"); });
   document.getElementById("themeSwatches").addEventListener("click", function(e){
     var sw = e.target.closest(".theme-swatch");
@@ -379,6 +442,14 @@ waitForClient(async function(){
       theme: document.getElementById("sTheme").value || "classic"
     };
     if (!payload.whatsapp_number) { msg.textContent = "Please check the WhatsApp number. Example: 0771234567, or start with the country code."; return; }
+    payload.has_shop = document.getElementById("sHasShop").checked;
+    payload.shop_address = payload.has_shop ? document.getElementById("sAddress").value.trim() : null;
+    payload.shop_directions = payload.has_shop ? (document.getElementById("sDirections").value.trim() || null) : null;
+    payload.shop_lat = payload.has_shop ? shopPin.lat : null;
+    payload.shop_lng = payload.has_shop ? shopPin.lng : null;
+    if (payload.has_shop && !payload.shop_address) { msg.textContent = "Please type your shop address, or switch off \"I have a physical shop\"."; document.getElementById("sAddress").focus(); return; }
+    if (payload.has_shop && payload.shop_lat === null && !shopSkipPin) { shopSkipPin = true; msg.textContent = "Your shop has no map pin yet, so buyers can't get directions. Add the pin above, or press the button again to save without it."; return; }
+    msg.textContent = "";
     var error;
     if (editId) {
       ({ error } = await client.from("qc_stores").update(payload).eq("id", editId));
