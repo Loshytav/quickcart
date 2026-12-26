@@ -24,6 +24,37 @@
     return { url: data.publicUrl, error: null };
   }
 
+  // Shrinks a picture on the phone before it is sent, so uploads are quick and pages stay light.
+  // opts.max: longest side in pixels. opts.square: fit the whole picture into a square (for logos).
+  async function shrink(f, opts) {
+    var type = (f.type || "").toLowerCase();
+    if (type === "image/svg+xml" || (type && type.indexOf("image/") !== 0)) throw new Error("Please choose a photo or picture (JPG or PNG).");
+    var url = URL.createObjectURL(f), img = new Image();
+    try {
+      await new Promise(function (ok, bad) { img.onload = ok; img.onerror = function () { bad(new Error("This picture can't be opened. Please choose a JPG or PNG.")); }; img.src = url; });
+      var w = img.naturalWidth, h = img.naturalHeight, c = document.createElement("canvas"), g;
+      if (!w || !h) throw new Error("This picture can't be opened. Please choose a JPG or PNG.");
+      if (opts.square) {
+        var side = Math.min(opts.max, Math.max(w, h)), k = side / Math.max(w, h);
+        c.width = c.height = side; g = c.getContext("2d");
+        // Fill the space around a wide or tall logo with its own background colour.
+        var one = document.createElement("canvas"); one.width = one.height = 1;
+        var og = one.getContext("2d"); og.drawImage(img, 0, 0, 1, 1, 0, 0, 1, 1);
+        var p = og.getImageData(0, 0, 1, 1).data;
+        g.fillStyle = p[3] > 200 ? "rgb(" + p[0] + "," + p[1] + "," + p[2] + ")" : "#fff";
+        g.fillRect(0, 0, side, side);
+        g.drawImage(img, (side - w * k) / 2, (side - h * k) / 2, w * k, h * k);
+      } else {
+        var s = Math.min(1, opts.max / Math.max(w, h));
+        c.width = Math.round(w * s); c.height = Math.round(h * s); g = c.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      }
+      var blob = await new Promise(function (ok) { c.toBlob(ok, "image/jpeg", opts.quality || 0.85); });
+      if (!blob) throw new Error("This picture couldn't be prepared. Please try another one.");
+      return new File([blob], (f.name || "picture").replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
+    } finally { URL.revokeObjectURL(url); }
+  }
+
   function pickerHtml(id, opts) {
     opts = opts || {};
     var accept = opts.accept || "image/*";
@@ -66,5 +97,5 @@
     });
   }
 
-  window.qcUpload = { file: file, pickerHtml: pickerHtml, wirePicker: wirePicker, MAX_BYTES: MAX_BYTES };
+  window.qcUpload = { file: file, shrink: shrink, pickerHtml: pickerHtml, wirePicker: wirePicker, MAX_BYTES: MAX_BYTES };
 })();

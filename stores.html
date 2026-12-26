@@ -92,7 +92,7 @@ function render(){
     var trustHtml = window.qcRatings ? window.qcRatings.badgeHtml(trust ? trust.avg_stars : null, trust ? trust.rating_count : 0) : "";
     return '<a class="qc-card" href="store.html?slug='+encodeURIComponent(s.slug)+'" style="text-decoration:none;color:inherit">'
       +'<div class="store-cover">'+(s.cover_url?'<img src="'+esc(s.cover_url)+'" alt="">':'<span style="font-size:40px">🏪</span>')+'</div>'
-      +'<div class="store-body"><h3>'+esc(s.name)+'</h3><p>'+esc(loc)+'</p>'
+      +'<div class="store-body"><h3 style="display:flex;align-items:center;gap:10px">'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="" loading="lazy" style="width:42px;height:42px;border-radius:13px;object-fit:cover;flex:none">':'')+'<span>'+esc(s.name)+'</span></h3><p>'+esc(loc)+'</p>'
       +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="qc-pill green">'+(s.categoryName||"General")+'</span>'+(s.has_shop?'<span class="qc-pill">Physical shop</span>':'')+trustHtml+'</div></div></a>';
   }).join("") : '<p class="qc-note">No stores match this filter yet.</p>';
 }

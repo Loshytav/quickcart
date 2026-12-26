@@ -156,8 +156,8 @@ waitForClient(async function(){
   document.getElementById("reportLink").addEventListener("click", function(){
     window.qcReport.openModal(client, { targetType: "store", storeId: store.id, title: "Report " + store.name });
   });
-  if(store.cover_url) document.getElementById("storeCover").insertAdjacentHTML("afterbegin", '<img src="'+store.cover_url+'" alt="">');
-  if(store.logo_url) document.getElementById("storeLogo").innerHTML = '<img src="'+store.logo_url+'" alt="">';
+  if(store.cover_url) document.getElementById("storeCover").insertAdjacentHTML("afterbegin", '<img src="'+esc(store.cover_url)+'" alt="">');
+  if(store.logo_url) document.getElementById("storeLogo").innerHTML = '<img src="'+esc(store.logo_url)+'" alt="">';
 
   if (store.seller_id) {
     var rs = await window.qcRatings.summary(client, store.seller_id);

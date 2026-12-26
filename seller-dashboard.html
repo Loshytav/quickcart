@@ -52,6 +52,15 @@
 .stat-card span{color:var(--muted);font-size:13px}
 .analytics-row{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:12px 16px;margin-bottom:8px;font-size:14.5px}
 .analytics-row b{font-family:var(--display)}
+.brand-pick{position:relative;margin-bottom:18px}
+.bp-cover{aspect-ratio:16/7;border-radius:18px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(260px 150px at 85% 0%,rgba(30,219,122,.4),transparent 70%),linear-gradient(160deg,#1B2540,#0B1120)}
+.bp-cover img,.bp-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.bp-empty{color:#C3CCDD;font-size:14px;text-align:center;padding:0 40px 26px;max-width:300px}
+.bp-logo{width:84px;height:84px;margin:-46px 0 0 16px;position:relative;border-radius:26px;overflow:hidden;display:grid;place-items:center;font:700 15px var(--display);color:var(--greenInk);background:linear-gradient(180deg,#6CF6B2,#1EDB7A 55%,#0FA85C);box-shadow:0 0 0 5px var(--surface),0 16px 26px -12px rgba(11,17,32,.6)}
+.bp-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.bp-row label{cursor:pointer;padding:12px 16px}
+.bp-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.bp-file:focus-visible+*,label:has(+.bp-file:focus-visible){outline:3px solid #0FA85C;outline-offset:2px}
+.bp-remove{margin-top:4px;gap:16px}.bp-remove button{border:0;background:none;color:var(--muted);font:600 13px Inter;padding:8px 0;text-decoration:underline;cursor:pointer}
+.brand-pick .qc-note{margin:6px 0 0}
 .shop-switch{display:flex;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--border-soft);border-radius:16px;margin:4px 0 16px;cursor:pointer}
 .shop-switch input{width:24px;height:24px;flex:none;accent-color:#0FA85C}.shop-switch b{display:block;font-size:15px}.shop-switch small{color:var(--muted);font-size:13px}
 .shop-box{margin-bottom:18px}.shop-lab{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
@@ -104,6 +113,16 @@
     <h3 style="margin-bottom:16px" id="storeModalTitle">New store</h3>
     <form id="storeForm">
       <input type="hidden" id="sEditId" value="">
+      <div class="brand-pick">
+        <div class="bp-cover" id="bpCover"><span class="bp-empty">Add a cover image so your store stands out</span></div>
+        <div class="bp-logo" id="bpLogo"><span>Logo</span></div>
+        <div class="bp-row">
+          <label class="small-btn" for="sLogoFile" id="bpLogoBtn">Add logo</label><input type="file" id="sLogoFile" accept="image/*" class="bp-file">
+          <label class="small-btn" for="sCoverFile" id="bpCoverBtn">Add cover image</label><input type="file" id="sCoverFile" accept="image/*" class="bp-file">
+        </div>
+        <div class="bp-row bp-remove"><button type="button" id="bpLogoDel" hidden>Remove logo</button><button type="button" id="bpCoverDel" hidden>Remove cover</button></div>
+        <p class="qc-note" id="bpMsg" aria-live="polite">Optional. Use a clear square logo and a wide photo of your shop or products.</p>
+      </div>
       <div class="qc-field"><label>Store name *</label><input class="qc-input" id="sName" required></div>
       <div class="qc-field"><label>Description</label><textarea class="qc-textarea" id="sDesc"></textarea></div>
       <div class="qc-field"><label>Category *</label><select class="qc-select" id="sCat" required></select></div>
@@ -184,7 +203,7 @@
 <script src="js/chrome.js?v=5.6"></script>
 <script src="js/shop-map.js?v=1"></script>
 <script src="js/location.js"></script>
-<script src="js/upload.js"></script>
+<script src="js/upload.js?v=2"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function slugify(s){ return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,""); }
@@ -216,7 +235,7 @@ async function loadStores(){
   myStores = data || [];
   document.getElementById("storeList").innerHTML = myStores.length ? myStores.map(function(s){
     return '<div class="store-row"><img src="'+(s.logo_url||"img/logo-mark.png")+'" alt="">'
-      +'<div class="meta"><b>'+s.name+'</b><span class="qc-note">'+(s.location||"")+' · <a href="store.html?slug='+s.slug+'" target="_blank">View live page</a></span></div>'
+      +'<div class="meta"><b>'+s.name+'</b><span class="qc-note">'+(s.location||"")+' · <a href="store.html?slug='+s.slug+'" target="_blank">View live page</a>'+(s.logo_url&&s.cover_url?'':'<br>Tap Edit to add your '+(s.logo_url?'cover image':s.cover_url?'logo':'logo and cover image')+'.')+'</span></div>'
       +'<button class="small-btn" data-edit-store="'+s.id+'">Edit</button></div>';
   }).join("") : '<p class="qc-note">You haven\'t created a store yet.</p>';
 
@@ -239,10 +258,43 @@ async function loadStores(){
       document.getElementById("sWa").value = s.whatsapp_number || "";
       selectTheme(s.theme || "classic");
       document.getElementById("storeModal").classList.add("on");
+      setBrand(s);
       setShop(s);
     });
   });
 }
+
+// Logo and cover. "file" is a new picture waiting to be saved; "url" is the one already on the store.
+var brand = { Logo: { url: null, file: null }, Cover: { url: null, file: null } };
+function paintBrand(kind){
+  var b = brand[kind], box = document.getElementById("bp"+kind), src = b.file ? URL.createObjectURL(b.file) : b.url;
+  box.innerHTML = "";
+  if (src) { var i = new Image(); i.alt = kind === "Logo" ? "Your logo" : "Your cover image"; i.src = src; box.appendChild(i); }
+  else { var t = document.createElement("span"); if (kind === "Cover") t.className = "bp-empty"; t.textContent = kind === "Logo" ? "Logo" : "Add a cover image so your store stands out"; box.appendChild(t); }
+  document.getElementById("bp"+kind+"Btn").textContent = (src ? "Change " : "Add ") + (kind === "Logo" ? "logo" : "cover image");
+  document.getElementById("bp"+kind+"Del").hidden = !src;
+}
+function setBrand(s){
+  brand = { Logo: { url: (s && s.logo_url) || null, file: null }, Cover: { url: (s && s.cover_url) || null, file: null } };
+  document.getElementById("bpMsg").textContent = "Optional. Use a clear square logo and a wide photo of your shop or products.";
+  paintBrand("Logo"); paintBrand("Cover");
+  document.querySelector('#storeForm button[type="submit"]').textContent = s ? "Save changes" : "Create store";
+  document.getElementById("storeMsg").textContent = "";
+}
+["Logo","Cover"].forEach(function(kind){
+  document.getElementById("s"+kind+"File").addEventListener("change", async function(){
+    var f = this.files && this.files[0], note = document.getElementById("bpMsg");
+    this.value = "";
+    if (!f) return;
+    note.textContent = "Preparing your picture…";
+    try {
+      brand[kind].file = await window.qcUpload.shrink(f, kind === "Logo" ? { max: 512, square: true, quality: .9 } : { max: 1600, quality: .84 });
+      paintBrand(kind);
+      note.textContent = "Looks good. It will be saved with your store.";
+    } catch (e) { note.textContent = e.message; }
+  });
+  document.getElementById("bp"+kind+"Del").addEventListener("click", function(){ brand[kind] = { url: null, file: null }; paintBrand(kind); });
+});
 
 // Physical shop: address plus an exact pin on the map.
 var shopPin = { lat: null, lng: null }, shopPicker = null, shopSkipPin = false;
@@ -391,6 +443,7 @@ waitForClient(async function(){
     var preview = document.getElementById("pImagePreview");
     if (!f) return;
     preview.innerHTML = '<span class="qc-note">Uploading…</span>';
+    try { f = await window.qcUpload.shrink(f, { max: 1400 }); } catch (e) { preview.innerHTML = '<span class="qc-note"></span>'; preview.firstChild.textContent = e.message; return; }
     var { url, error } = await window.qcUpload.file(client, user.id, f);
     if (error) { preview.innerHTML = '<span class="qc-note">'+(error.message||"Upload failed")+'</span>'; return; }
     document.getElementById("pImage").value = url;
@@ -417,7 +470,7 @@ waitForClient(async function(){
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   });
 
-  document.getElementById("newStoreBtn").addEventListener("click", function(){ resetStoreModal(); setShop(null); selectTheme("classic"); document.getElementById("storeModal").classList.add("on"); });
+  document.getElementById("newStoreBtn").addEventListener("click", function(){ resetStoreModal(); setBrand(null); setShop(null); selectTheme("classic"); document.getElementById("storeModal").classList.add("on"); });
   document.getElementById("storeCancelBtn").addEventListener("click", function(){ document.getElementById("storeModal").classList.remove("on"); });
   document.getElementById("themeSwatches").addEventListener("click", function(e){
     var sw = e.target.closest(".theme-swatch");
@@ -449,7 +502,19 @@ waitForClient(async function(){
     payload.shop_lng = payload.has_shop ? shopPin.lng : null;
     if (payload.has_shop && !payload.shop_address) { msg.textContent = "Please type your shop address, or switch off \"I have a physical shop\"."; document.getElementById("sAddress").focus(); return; }
     if (payload.has_shop && payload.shop_lat === null && !shopSkipPin) { shopSkipPin = true; msg.textContent = "Your shop has no map pin yet, so buyers can't get directions. Add the pin above, or press the button again to save without it."; return; }
-    msg.textContent = "";
+    var saveBtn = this.querySelector('button[type="submit"]'), saveText = saveBtn.textContent;
+    if (saveBtn.disabled) return;
+    var finish = function(text){ saveBtn.disabled = false; saveBtn.textContent = saveText; msg.textContent = text || ""; };
+    saveBtn.disabled = true; saveBtn.textContent = "Saving…"; msg.textContent = "";
+    for (var kind of ["Logo","Cover"]) {
+      if (!brand[kind].file) continue;
+      msg.textContent = "Uploading your " + (kind === "Logo" ? "logo" : "cover image") + "…";
+      var up = await window.qcUpload.file(client, user.id, brand[kind].file);
+      if (up.error) { finish("Your " + (kind === "Logo" ? "logo" : "cover image") + " didn't upload. Check your connection and try again."); return; }
+      brand[kind] = { url: up.url, file: null };
+    }
+    payload.logo_url = brand.Logo.url;
+    payload.cover_url = brand.Cover.url;
     var error;
     if (editId) {
       ({ error } = await client.from("qc_stores").update(payload).eq("id", editId));
@@ -458,7 +523,8 @@ waitForClient(async function(){
       payload.slug = slugify(name) + "-" + Math.random().toString(36).slice(2,6);
       ({ error } = await client.from("qc_stores").insert(payload));
     }
-    if (error) { msg.textContent = error.message; return; }
+    if (error) { finish(error.message); return; }
+    finish();
     document.getElementById("storeModal").classList.remove("on");
     resetStoreModal();
     await loadStores();
