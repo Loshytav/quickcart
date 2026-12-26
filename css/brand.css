@@ -701,3 +701,6 @@ body .cat-tile h3{font-size:18px}
 /* Store cards: the round logo overhangs the cover, so the cover can't clip */
 body .store-card .store-cover{overflow:visible}
 body .store-card .store-cover img{border-radius:inherit}
+
+/* A form is open: keep the bottom menu and chat bubble off its buttons */
+body:has(.modal-bg.on) :is(.qc-tabbar,#qc-support-bubble,#qc-support-panel){display:none !important}

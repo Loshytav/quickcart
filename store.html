@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/brand.css?v=5.3">
+<link rel="stylesheet" href="css/brand.css?v=5.4">
 <style>
 .store-hero{position:relative;isolation:isolate;color:var(--text-on-dark);overflow:hidden;
   background:radial-gradient(600px 340px at 85% 0%,rgba(30,219,122,.22),transparent 70%),linear-gradient(180deg,#0B1120,#111A2F);
@@ -231,7 +231,7 @@ waitForClient(async function(){
     var list = await window.qcEngage.comments(client, productId);
     var listHtml = list.length ? list.map(function(c){
       var who = (c.qc_accounts && (c.qc_accounts.name + " " + (c.qc_accounts.surname||"")).trim()) || "QuickCart user";
-      return '<div class="qc-comment-row"><a href="public-profile.html?id='+c.account_id+'" style="color:inherit"><b>'+who+'</b></a><span>'+c.body.replace(/</g,"&lt;")+'</span></div>';
+      return '<div class="qc-comment-row"><a href="public-profile.html?id='+c.account_id+'" style="color:inherit"><b>'+esc(who)+'</b></a><span>'+c.body.replace(/</g,"&lt;")+'</span></div>';
     }).join("") : '<p class="qc-note">No comments yet — ask the seller a question.</p>';
     var formHtml = viewer
       ? '<form class="qc-comment-form" data-product="'+productId+'"><input type="text" maxlength="500" placeholder="Ask a question or leave a comment…" required><button class="qc-btn primary" type="submit" style="padding:10px 18px">Post</button></form>'
