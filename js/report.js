@@ -13,6 +13,8 @@
     "Other"
   ];
 
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+
   function openModal(client, opts) {
     opts = opts || {};
     var existing = document.getElementById("qcReportModal");
@@ -23,7 +25,7 @@
     wrap.className = "qc-modal-overlay";
     wrap.innerHTML =
       '<div class="modal-box" style="max-width:420px">'
-      + '<h3 style="margin:0 0 4px">' + (opts.title || "Report") + "</h3>"
+      + '<h3 style="margin:0 0 4px">' + esc(opts.title || "Report") + "</h3>"
       + '<p class="qc-note" style="margin:0 0 14px">Tell us what\'s wrong. Reports go to the QuickCart admin team for review.</p>'
       + '<div class="qc-field"><label>Category *</label><select class="qc-select" id="qcReportReason">'
       + '<option value="">Choose a reason</option>'

@@ -92,7 +92,7 @@
 <script src="js/chrome.js?v=5.8"></script>
 <script src="js/ratings.js"></script>
 <script src="js/follows.js"></script>
-<script src="js/report.js"></script>
+<script src="js/report.js?v=2"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function initials(name){ return (name||"?").trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join("").toUpperCase(); }
@@ -205,7 +205,7 @@ waitForClient(async function(){
   }
   document.getElementById("reviewList").innerHTML = reviews.length ? reviews.map(function(r){
     var stars = "★".repeat(r.stars) + "☆".repeat(5-r.stars);
-    return '<div class="review-row"><div class="review-head"><b>'+(raterNames[r.rater_id]||"QuickCart user")+'</b><span class="review-meta">'+stars+' · '+timeAgo(r.created_at)+'</span></div>'
+    return '<div class="review-row"><div class="review-head"><b>'+String(raterNames[r.rater_id]||"QuickCart user").replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})+'</b><span class="review-meta">'+stars+' · '+timeAgo(r.created_at)+'</span></div>'
       +(r.comment ? '<p>'+r.comment.replace(/</g,"&lt;")+'</p>' : '')+'</div>';
   }).join("") : '<p class="qc-note">No ratings yet.</p>';
 });

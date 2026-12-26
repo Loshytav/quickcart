@@ -26,6 +26,9 @@
 .conv-item b{font-size:14.5px}
 .conv-item span{font-size:13px;color:var(--muted)}
 .chat-box{border:1px solid var(--border-soft);border-radius:16px;background:var(--surface);display:flex;flex-direction:column;height:66vh}
+.safety-bar{padding:14px 18px;border-bottom:1px solid var(--border-soft);background:var(--greenPale);color:var(--ink)}
+.safety-bar p{margin:0 0 10px;font-size:14px;line-height:1.5}
+.safety-bar div{display:flex;gap:10px;flex-wrap:wrap}
 .chat-head{padding:14px 18px;border-bottom:1px solid var(--border-soft);font-weight:700}
 .chat-body{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .bubble{max-width:75%;padding:10px 14px;border-radius:14px;font-size:14.5px}
@@ -52,7 +55,14 @@
   <div class="chat-box">
     <div class="chat-head" id="chatHead" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
       <a id="chatHeadName" href="#" style="color:inherit;text-decoration:none;font-weight:700">Select a conversation</a>
-      <button class="qc-rate-btn" id="rateOtherBtn" type="button" style="display:none">★ Rate</button>
+      <span style="display:flex;gap:8px;flex:none">
+        <button class="qc-rate-btn" id="rateOtherBtn" type="button" style="display:none">★ Rate</button>
+        <button class="qc-rate-btn" id="safetyBtn" type="button" style="display:none" aria-expanded="false" aria-controls="safetyBar">Report or block</button>
+      </span>
+    </div>
+    <div class="safety-bar" id="safetyBar" hidden>
+      <p id="safetyText" role="status"></p>
+      <div><button class="qc-btn ghost" id="reportOtherBtn" type="button">Report</button><button class="qc-btn coral" id="blockBtn" type="button">Block</button></div>
     </div>
     <div class="chat-body" id="chatBody"><div class="empty-state">Pick a conversation on the left, or start one from a store page.</div></div>
     <form class="chat-input" id="chatForm" style="display:none">
@@ -68,10 +78,12 @@
 <script src="js/visits.js?v=2"></script>
 <script src="js/chrome.js?v=5.8"></script>
 <script src="js/ratings.js"></script>
+<script src="js/report.js?v=2"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 
-var client, me, activeConvId, pollTimer;
+var client, me, activeConvId, pollTimer, blocked = {};
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
 
 function renderConvList(convs){
   var list = document.getElementById("convList");
@@ -79,7 +91,7 @@ function renderConvList(convs){
   list.innerHTML = convs.map(function(c){
     var otherIsMe = c.buyer_id === me.id;
     var otherName = otherIsMe ? (c.sellerName || "Seller") : (c.buyerName || "Buyer");
-    return '<div class="conv-item" data-id="'+c.id+'"><b>'+otherName+'</b><span>'+(c.last_message||"New conversation").slice(0,40)+'</span></div>';
+    return '<div class="conv-item" data-id="'+c.id+'"><b>'+esc(otherName)+'</b><span>'+esc((c.last_message||"New conversation").slice(0,40))+'</span></div>';
   }).join("");
   Array.prototype.forEach.call(list.querySelectorAll(".conv-item"), function(el){
     el.addEventListener("click", function(){ openConversation(el.dataset.id, convs); });
@@ -111,7 +123,7 @@ async function openConversation(id, convs){
   var headLink = document.getElementById("chatHeadName");
   headLink.textContent = otherName || "Conversation";
   headLink.href = otherId ? "public-profile.html?id=" + otherId : "#";
-  document.getElementById("chatForm").style.display = "flex";
+  showSafety(otherId, otherName || (iAmBuyer ? "this seller" : "this buyer"));
 
   var rateBtn = document.getElementById("rateOtherBtn");
   if (otherId && window.qcRatings) {
@@ -142,12 +154,37 @@ async function openConversation(id, convs){
   pollTimer = setInterval(loadMessages, 4000);
 }
 
+// Reporting or blocking the other person. A block stops messages both ways.
+function showSafety(otherId, otherName){
+  var btn = document.getElementById("safetyBtn"), bar = document.getElementById("safetyBar"), text = document.getElementById("safetyText"), block = document.getElementById("blockBtn"), form = document.getElementById("chatForm");
+  btn.style.display = otherId ? "" : "none";
+  function paint(open){
+    var on = !!blocked[otherId];
+    form.style.display = on ? "none" : "flex";
+    bar.hidden = !(open || on); btn.setAttribute("aria-expanded", String(!bar.hidden));
+    text.textContent = on ? "You blocked " + otherName + ". You can't message each other." : "Blocking stops " + otherName + " from messaging you, and you from messaging them. They aren't told.";
+    block.textContent = on ? "Unblock" : "Block";
+  }
+  paint(false);
+  btn.onclick = function(){ paint(bar.hidden); };
+  document.getElementById("reportOtherBtn").onclick = function(){ window.qcReport.openModal(client, { targetType: "profile", targetId: otherId, title: "Report " + otherName }); };
+  block.onclick = async function(){
+    block.disabled = true;
+    var on = !!blocked[otherId];
+    var res = on ? await client.from("qc_blocks").delete().eq("blocker_id", me.id).eq("blocked_id", otherId) : await client.from("qc_blocks").insert({ blocker_id: me.id, blocked_id: otherId });
+    block.disabled = false;
+    if (res.error) { text.textContent = "That didn't work. Check your internet and try again."; return; }
+    if (on) delete blocked[otherId]; else blocked[otherId] = true;
+    paint(false);
+  };
+}
+
 async function loadMessages(){
   if (!activeConvId) return;
   var { data } = await client.from("qc_messages").select("*").eq("conversation_id", activeConvId).order("created_at");
   var msgs = data || [];
   document.getElementById("chatBody").innerHTML = msgs.map(function(m){
-    return '<div class="bubble '+(m.sender_id===me.id?"mine":"theirs")+'">'+m.content.replace(/</g,"&lt;")+'</div>';
+    return '<div class="bubble '+(m.sender_id===me.id?"mine":"theirs")+'">'+esc(m.content)+'</div>';
   }).join("") || '<div class="empty-state">Say hello 👋</div>';
   document.getElementById("chatBody").scrollTop = 999999;
 }
@@ -164,6 +201,8 @@ waitForClient(async function(){
     await client.from("qc_accounts").insert({ id: user.id, name: (user.user_metadata||{}).full_name || "Buyer", surname: "", email: user.email, is_seller: false });
   }
 
+  var { data: blocks } = await client.from("qc_blocks").select("blocked_id");
+  (blocks || []).forEach(function(b){ blocked[b.blocked_id] = true; });
   var convs = await loadConversations();
 
   // Handle deep-link: ?seller=X&store=Y&product=Z → create or open conversation
@@ -187,7 +226,13 @@ waitForClient(async function(){
     var text = input.value.trim();
     if (!text || !activeConvId) return;
     input.value = "";
-    await client.from("qc_messages").insert({ conversation_id: activeConvId, sender_id: me.id, content: text });
+    var { error: notSent } = await client.from("qc_messages").insert({ conversation_id: activeConvId, sender_id: me.id, content: text });
+    if (notSent) {
+      input.value = text;
+      var bar = document.getElementById("safetyBar"); bar.hidden = false;
+      document.getElementById("safetyText").textContent = notSent.code === "42501" ? "You can't message this person." : "Your message wasn't sent. Check your internet and try again.";
+      return;
+    }
     await client.from("qc_conversations").update({ last_message: text, last_message_at: new Date().toISOString() }).eq("id", activeConvId);
     await loadMessages();
   });

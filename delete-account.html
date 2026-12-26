@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete my account | QuickCart</title>
+<meta name="description" content="How to delete your QuickCart account and data, and what happens when you do.">
+<link rel="canonical" href="https://quickcartzw.store/delete-account">
+<meta property="og:site_name" content="QuickCart">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_ZW">
+<meta property="og:title" content="Delete my account | QuickCart">
+<meta property="og:description" content="How to delete your QuickCart account and data, and what happens when you do.">
+<meta property="og:url" content="https://quickcartzw.store/delete-account">
+<meta property="og:image" content="https://quickcartzw.store/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0f1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QuickCart">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css?v=5.6">
+<style>
+.legal-wrap{max-width:760px;margin:0 auto;padding:40px 16px 60px}
+.legal-wrap h2{font-family:var(--display);margin:30px 0 10px;font-size:20px}
+.legal-wrap p,.legal-wrap li{color:var(--muted);line-height:1.7;font-size:15px}
+.legal-wrap ul{padding-left:22px;margin:8px 0}
+.legal-wrap .updated{color:var(--muted);font-size:13px;margin-bottom:20px}
+.del-box{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:24px;margin:26px 0}
+.del-box h2{margin-top:0}
+</style>
+</head>
+<body>
+<script>window.qcNoAds = true;</script>
+
+<div id="qc-header"></div>
+
+<section class="page-hero">
+  <div class="page-hero-in" style="max-width:1272px;margin:0 auto"><h1>Delete my account</h1></div>
+</section>
+
+<div class="legal-wrap">
+  <p>You can delete your QuickCart account at any time, from the website or the QuickCart app for Android. It happens straight away and can't be undone.</p>
+
+  <div class="del-box" id="loggedOut">
+    <h2>Log in to delete your account</h2>
+    <p style="margin-bottom:16px">We ask you to log in so that nobody else can delete your account.</p>
+    <a class="qc-btn primary" href="seller-login.html?next=delete-account.html">Log in</a>
+  </div>
+
+  <div class="del-box" id="loggedIn" style="display:none">
+    <h2>Delete this account</h2>
+    <p>You're logged in as <b id="who" style="color:var(--ink)"></b>.</p>
+    <form id="delForm">
+      <div class="qc-field" style="margin:16px 0"><label for="sure">Type DELETE to confirm</label><input class="qc-input" id="sure" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+      <button class="qc-btn coral" id="delBtn" type="submit">Delete my account for good</button>
+      <p class="qc-note" id="delMsg" role="status" style="margin-top:12px"></p>
+    </form>
+  </div>
+
+  <div class="del-box" id="gone" style="display:none">
+    <h2>Your account is deleted</h2>
+    <p id="goneText">Your QuickCart account and its data have been removed. You can still look around without an account.</p>
+  </div>
+
+  <h2>In the app</h2>
+  <p>Open <b>Me</b>, then <b>My profile</b>, and tap <b>Delete my account</b> at the bottom.</p>
+
+  <h2>If you can't log in</h2>
+  <p>Email <a href="mailto:hello@quickcartzw.store?subject=Delete%20my%20QuickCart%20account" style="color:var(--greenDeep)">hello@quickcartzw.store</a> from the address you signed up with and ask us to delete your account. We'll do it within 7 days.</p>
+
+  <h2>What is deleted</h2>
+  <ul>
+    <li>Your name, email, phone and WhatsApp numbers, and town.</li>
+    <li>Your stores and products, with their logos, covers and photos.</li>
+    <li>Your messages and support chats. The people you chatted with lose those chats too.</li>
+    <li>Your posts, comments, likes, follows and reviews, and the reviews other people left for you.</li>
+  </ul>
+
+  <h2>What is kept</h2>
+  <ul>
+    <li>Safety reports, with your name and contact details removed, so we can still act on scams.</li>
+    <li>Visit counts, which were never linked to your name.</li>
+    <li>If you also use EstateZim, which shares the same login, your EstateZim account stays. Your QuickCart data is still deleted.</li>
+  </ul>
+</div>
+
+<div id="qc-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/visits.js?v=2"></script>
+<script src="js/chrome.js?v=5.8"></script>
+<script>
+function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
+waitForClient(async function(){
+  var client = window.qc.client, $ = function(id){ return document.getElementById(id); };
+  var { data: { user } } = await client.auth.getUser();
+  if (!user) return;
+  $("who").textContent = user.email || user.phone || "your account";
+  $("loggedOut").style.display = "none"; $("loggedIn").style.display = "";
+  $("delForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    if ($("sure").value.trim().toUpperCase() !== "DELETE") { $("delMsg").textContent = "Please type DELETE in the box first."; return; }
+    $("delBtn").disabled = true; $("delMsg").textContent = "Deleting your account…";
+    var { data, error } = await client.functions.invoke("qc-delete-account", { body: { confirm: "DELETE" } });
+    if (error || !data || !data.deleted) { $("delBtn").disabled = false; $("delMsg").textContent = "We couldn't finish. Check your internet and try again."; return; }
+    if (data.loginKept) $("goneText").textContent = "Your QuickCart account and its data have been removed. Your EstateZim account uses the same login, so it stays.";
+    await client.auth.signOut({ scope: "local" });
+    $("loggedIn").style.display = "none"; $("gone").style.display = ""; $("gone").scrollIntoView({ block: "center" });
+  });
+});
+</script>
+</body>
+</html>
