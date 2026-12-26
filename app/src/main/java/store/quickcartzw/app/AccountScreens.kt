@@ -43,6 +43,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -105,9 +111,10 @@ fun MeScreen(s: AppState) {
             }
             Card(Modifier.fillMaxWidth()) {
                 Line(Icons.Heart, "Saved items", "Kept on this phone") { s.go(Tab.Saved) }
-                Line(Icons.Flag, "Report a seller", null) { if (me != null) s.open(Page.SitePage("report", "Report a seller")) else context.site("report") }
+                Line(Icons.Flag, "Report a seller", null) { s.report(null) }
                 Line(Icons.Lock, "Privacy policy", null) { context.site("privacy") }
                 Line(Icons.Page, "Terms of service", null) { context.site("terms") }
+                if (me == null) Line(Icons.Person, "Delete an account", null) { context.site("delete-account") }
             }
             if (me != null) Box(Modifier.fillMaxWidth().clip(CircleShape).border(1.5.dp, Color(0xFFE0B4A9), CircleShape).clickable(role = Role.Button) { leaving = true }.heightIn(min = 52.dp), Alignment.Center) { Text("Log out", style = Name, color = Color(0xFFB4300F)) }
             Text("QuickCart " + BuildConfig.VERSION_NAME, Modifier.padding(horizontal = 6.dp), style = Small, color = Muted)
@@ -194,6 +201,14 @@ fun LoginScreen(s: AppState, page: Page.LoginPage) {
             Row(Modifier.fillMaxWidth().shadow(8.dp, CircleShape).clip(CircleShape).background(Color.White).clickable(role = Role.Button) { s.notice = null; s.afterGoogle = page.next; context.tab(Auth.googleUrl()) }.heightIn(min = 54.dp), Arrangement.Center, Alignment.CenterVertically) {
                 Text("G", style = Title, color = Color(0xFF3367D6)); Text("Continue with Google", Modifier.padding(start = 12.dp), style = Name, color = Ink)
             }
+            val link = TextLinkStyles(SpanStyle(color = GreenDeep, fontWeight = FontWeight.Bold))
+            Text(buildAnnotatedString {
+                append(if (signUp) "By creating an account or continuing with Google, you agree to our " else "By logging in or continuing with Google, you agree to our ")
+                withLink(LinkAnnotation.Clickable("terms", link) { context.site("terms") }) { append("Terms") }
+                append(" and ")
+                withLink(LinkAnnotation.Clickable("privacy", link) { context.site("privacy") }) { append("Privacy Policy") }
+                append(".")
+            }, style = Small.copy(fontSize = 14.sp, lineHeight = 20.sp), color = Muted)
             Row(verticalAlignment = Alignment.CenterVertically) { HorizontalDivider(Modifier.weight(1f), color = Color(0xFFCFD8CB)); Text("or use your email", Modifier.padding(horizontal = 12.dp), style = Small, color = Muted); HorizontalDivider(Modifier.weight(1f), color = Color(0xFFCFD8CB)) }
             if (signUp) {
                 Field("First name", name, { name = it }, fill = ContentType.PersonFirstName)
@@ -228,6 +243,33 @@ fun ProfileScreen(s: AppState) {
     var busy by remember { mutableStateOf(false) }
     var said by remember { mutableStateOf<String?>(null) }
     var good by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    var sure by remember { mutableStateOf("") }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val ready = !busy && sure.trim().equals("DELETE", true)
+    if (deleting) AlertDialog({ if (!busy) deleting = false }, containerColor = Color.White,
+        title = { Text("Delete your account?", style = Title, color = Ink) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("This removes your profile, messages and reviews" + (if (me.seller) ", and your store with all its products" else "") + ". It can't be undone.", style = Body, color = Muted)
+                Field("Type DELETE to confirm", sure, { sure = it }, last = true)
+                problem?.let { Notice(it) }
+            }
+        },
+        confirmButton = { TextButton({
+            busy = true; problem = null
+            scope.launch {
+                try {
+                    val kept = Auth.deleteAccount()
+                    android.widget.Toast.makeText(context, if (kept) "Your QuickCart account is deleted. Your EstateZim login stays." else "Your account is deleted.", android.widget.Toast.LENGTH_LONG).show()
+                    deleting = false; s.go(Tab.Me)
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { problem = Auth.words(e) }
+                busy = false
+            }
+        }, enabled = ready) { Text(if (busy) "Deleting…" else "Delete for good", style = Name, color = if (ready) Color(0xFFB4300F) else Muted) } },
+        dismissButton = { TextButton({ deleting = false }, enabled = !busy) { Text("Keep my account", style = Name, color = GreenDeep) } })
     Column(Modifier.fillMaxSize()) {
         PageBar("My profile") { s.back() }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -247,6 +289,8 @@ fun ProfileScreen(s: AppState) {
                 } }
             }
             Text("Your email and numbers here are private. Buyers only see the WhatsApp number you put on your store.", style = Small, color = Muted)
+            HorizontalDivider(color = Color(0xFFCFD8CB))
+            Text("Delete my account", Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).clickable(role = Role.Button) { sure = ""; problem = null; deleting = true }.padding(horizontal = 18.dp, vertical = 14.dp), style = Strong, color = Color(0xFFB4300F))
         }
     }
 }

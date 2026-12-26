@@ -11,8 +11,10 @@ android {
         applicationId = "store.quickcartzw.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
+        // Google Play updates its own copies, so only the website's copy looks for a newer version.
+        buildConfigField("boolean", "SELF_UPDATE", (!project.hasProperty("play")).toString())
         resourceConfigurations += "en"
     }
     buildTypes {

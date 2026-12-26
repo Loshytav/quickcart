@@ -89,6 +89,15 @@ object Auth {
         if (old != null) runCatching { call("POST", "auth/v1/logout?scope=local", null, old.optString("access_token")) }
     }
 
+    /** Deletes the account and everything in it on the server, then logs out here. True if the shared EstateZim login stays. */
+    suspend fun deleteAccount(): Boolean {
+        val (code, text) = call("POST", "functions/v1/qc-delete-account", JSONObject().put("confirm", "DELETE"), token(), 60_000)
+        if (code != 200) throw Problem(explain(code, text))
+        val kept = JSONObject(text).optBoolean("loginKept")
+        forget()
+        return kept
+    }
+
     private fun keep(s: JSONObject) {
         ended = false
         if (!s.has("expires_at")) s.put("expires_at", System.currentTimeMillis() / 1000 + s.optLong("expires_in", 3600))
@@ -176,10 +185,10 @@ object Auth {
         return JSONObject(text)
     }
 
-    private suspend fun call(method: String, path: String, body: JSONObject?, bearer: String?): Pair<Int, String> = withContext(Dispatchers.IO) {
+    private suspend fun call(method: String, path: String, body: JSONObject?, bearer: String?, patience: Int = 25_000): Pair<Int, String> = withContext(Dispatchers.IO) {
         val c = URL(HOST + path).openConnection() as HttpURLConnection
         try {
-            c.requestMethod = method; c.connectTimeout = 15_000; c.readTimeout = 25_000
+            c.requestMethod = method; c.connectTimeout = 15_000; c.readTimeout = patience
             c.setRequestProperty("apikey", KEY); c.setRequestProperty("Content-Type", "application/json")
             if (bearer != null) c.setRequestProperty("Authorization", "Bearer $bearer")
             if (path.startsWith("rest/v1/qc_")) c.setRequestProperty("Prefer", "return=minimal")

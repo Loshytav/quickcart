@@ -90,6 +90,11 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     var afterGoogle: String? = null
     /** Sellers go to their store; everyone else makes an account first. */
     fun sell() { notice = null; open(if (Auth.account != null) Page.SitePage("seller-dashboard", "My store") else Page.LoginPage(true, "seller-dashboard")) }
+    /** Reports need an account, which keeps fake ones out. */
+    fun report(store: Store?) {
+        val path = "report" + (store?.let { "?store=" + it.id + "&name=" + Uri.encode(it.name) } ?: "")
+        if (Auth.account != null) open(Page.SitePage(path, "Report a seller")) else { open(Page.LoginPage(false, path)); notice = "Log in to send a report. It keeps fake reports out." }
+    }
     fun loginEnded(page: Page.SitePage) {
         kotlinx.coroutines.MainScope().launch {
             Auth.end()
@@ -99,7 +104,7 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     fun loggedIn(next: String?) {
         notice = null; afterGoogle = null
         stack.removeAll { it is Page.LoginPage }
-        if (next != null) open(Page.SitePage(next, mapOf("messages" to "Messages", "report" to "Report a seller")[next] ?: "My store")) else if (stack.isEmpty()) tab = Tab.Me
+        if (next != null) open(Page.SitePage(next, mapOf("messages" to "Messages", "report" to "Report a seller")[next.substringBefore("?")] ?: "My store")) else if (stack.isEmpty()) tab = Tab.Me
     }
     fun browse(categoryId: Int?) { category = categoryId; query = ""; go(Tab.Search) }
     fun toggleSaved(id: String) {
@@ -119,7 +124,7 @@ class AppState(private val prefs: android.content.SharedPreferences) {
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) { android.util.Log.w("QuickCart", "Could not refresh", e); failed = true; catalogue = catalogue?.copy(stale = true) }
         loading = false
-        update = Repo.newerVersion()
+        if (BuildConfig.SELF_UPDATE) update = Repo.newerVersion()
     }
 }
 

@@ -310,6 +310,9 @@ private fun StoreScreen(s: AppState, c: Catalogue, slug: String) {
         wide { Heading("Catalogue", null, if (list.size == 1) "1 item" else "${list.size} items") {} }
         if (list.isEmpty()) wide { Text("This store hasn't added any products yet.", Modifier.padding(horizontal = 20.dp), style = Body, color = Muted) }
         products(s, list)
+        wide {
+            Box(Modifier.fillMaxWidth(), Alignment.Center) { Text("Report this store", Modifier.clip(CircleShape).clickable { s.report(store) }.padding(horizontal = 18.dp, vertical = 14.dp), style = Strong, color = Color(0xFFB4300F)) }
+        }
     }
 }
 
@@ -366,6 +369,7 @@ private fun ProductScreen(s: AppState, c: Catalogue, id: String) {
                 }
                 c.stores.find { it.id == p.storeId }?.takeIf { it.delivery != null }?.let { DeliveryRow(it, Modifier.padding(top = 18.dp)) }
                 Text("Pay only when you're happy with the item. Meet in a public place where you can.", Modifier.padding(top = 18.dp), style = Small, color = Muted)
+                c.stores.find { it.id == p.storeId }?.let { shop -> Text("Report this item or store", Modifier.padding(top = 6.dp).clip(CircleShape).clickable { s.report(shop) }.padding(vertical = 13.dp), style = Strong.copy(fontSize = 14.sp), color = Color(0xFFB4300F)) }
             }
         }
         if (p.whatsapp.isNotEmpty()) Box(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 16.dp, vertical = 12.dp)) {
