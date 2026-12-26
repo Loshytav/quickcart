@@ -18,7 +18,8 @@ def tap(text, last=False, wait=2.5):
 def swipe(up=1100): adb("shell", "input", "swipe", "540", "1750", "540", str(1750-up), "350"); time.sleep(1.5)
 def front(): return re.sub(r"\s+", " ", (re.findall(r"(?:mCurrentFocus|topResumedActivity).*", adb("shell", "dumpsys", "activity", "activities") + adb("shell", "dumpsys", "window")) or ["?"])[0])
 
-for i in range(40):
+adb('shell','settings','put','global','hide_error_dialogs','1')
+for i in range(8):
     if "1 received" in adb("shell", "ping", "-c1", "-W2", "quickcartzw.store"): break
     time.sleep(3)
 say("network after", i, "tries"); say(adb("install", "-r", "/tmp/test.apk")); adb("logcat", "-c")
@@ -35,6 +36,15 @@ tap("Stores"); shot("stores"); tap("Saved"); shot("saved"); tap("Sell"); shot("s
 say(adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "'https://quickcartzw.store/store?slug=leonas-kitchen'", P)); time.sleep(4); shot("store-link")
 adb("shell", "svc", "wifi", "disable"); adb("shell", "svc", "data", "disable"); time.sleep(2)
 adb("shell", "am", "force-stop", P); adb("shell", "am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(8); shot("offline")
+# Sample delivery details, on this emulator only, to see how they look
+import json
+say(adb("root")); time.sleep(4); F = f"/data/data/{P}/files/catalogue/stores"
+rows = json.loads(adb("shell", "cat", F))
+for r, v in zip(rows, [("free", None, None, "Anywhere in Harare"), ("paid", 3, "USD", "CBD only, Monday to Saturday")]):
+    r["delivery"], r["delivery_fee"], r["delivery_currency"], r["delivery_note"] = v
+open("/tmp/stores", "w").write(json.dumps(rows)); adb("push", "/tmp/stores", "/data/local/tmp/stores"); adb("shell", f"cat /data/local/tmp/stores > {F}")
+adb("shell", "am", "force-stop", P); adb("shell", "am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(7)
+tap("Stores"); shot("delivery-stores"); tap("Leona's Kitchen"); shot("delivery-store"); tap("Chicken Spice") or (swipe(500), tap("Chicken Spice")); swipe(900); shot("delivery-product")
 adb("shell", "svc", "wifi", "enable"); adb("shell", "svc", "data", "enable")
 adb("shell", "svc", "wifi", "disable"); adb("shell", "svc", "data", "disable"); time.sleep(2)
 adb("shell", "pm", "clear", P); adb("shell", "am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(5); shot("first-start-offline")
