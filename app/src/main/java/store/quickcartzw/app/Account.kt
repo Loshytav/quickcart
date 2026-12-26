@@ -44,6 +44,9 @@ object Auth {
     private var session: JSONObject? = null
     /** The website page inside the app looks after the login while it is open. */
     @Volatile var webOpen = false
+    /** True once a page reported that the login is over, so nothing old is read back. */
+    @Volatile var ended = false
+    suspend fun end() { ended = true; forget() }
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences("account", Context.MODE_PRIVATE)
@@ -87,6 +90,7 @@ object Auth {
     }
 
     private fun keep(s: JSONObject) {
+        ended = false
         if (!s.has("expires_at")) s.put("expires_at", System.currentTimeMillis() / 1000 + s.optLong("expires_in", 3600))
         session = s; prefs.edit().putString("session", s.toString()).apply()
     }

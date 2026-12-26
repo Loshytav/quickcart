@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.heading
@@ -93,7 +94,7 @@ fun MeScreen(s: AppState) {
             if (me?.seller != true) Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("Do you sell something?", style = Title, color = Ink)
-                    listOf("Create your account", "Name your store", "Add a photo and a price").forEachIndexed { i, a ->
+                    (if (me == null) listOf("Create your account") else emptyList<String>()).plus(listOf("Name your store", "Add a photo and a price")).forEachIndexed { i, a ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(InkSoft), Alignment.Center) { Text("${i + 1}", style = Name, color = Green) }
                             Text(a, Modifier.padding(start = 12.dp), style = Strong, color = Ink)
@@ -144,7 +145,7 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit, type
     var on by remember { mutableStateOf(false) }
     var visible by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        Text(label, Modifier.padding(start = 4.dp, bottom = 6.dp), style = Small.copy(fontSize = 14.sp), color = Ink)
+        Text(label, Modifier.padding(start = 4.dp, bottom = 6.dp).clearAndSetSemantics { }, style = Small.copy(fontSize = 14.sp), color = Ink)
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (enabled) Color.White else Color(0xFFE6EBE2)).border(if (on) 2.dp else 1.dp, if (on) GreenDeep else Color(0xFFD3DBCF), RoundedCornerShape(18.dp)).heightIn(min = 54.dp).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).padding(vertical = 14.dp)) {
                 if (value.isEmpty() && hint.isNotEmpty()) Text(hint, style = Body, color = Color(0xFF7A8499))
@@ -278,6 +279,8 @@ fun SiteScreen(s: AppState, page: Page.SitePage) {
                 override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                     val u = r.url
                     if (u.host != "quickcartzw.store" || u.scheme != "https") { context.leave(u); return true }
+                    // The login ran out or was ended on the page: carry on with the app's own login instead.
+                    if (u.path.orEmpty().removeSuffix(".html") in setOf("/seller-login", "/signup", "/seller-register")) { s.loginEnded(page); return true }
                     val slug = u.getQueryParameter("slug")
                     if (slug != null && u.path.orEmpty().removeSuffix(".html") == "/store") { s.open(Page.StorePage(slug)); return true }
                     if (u.path.orEmpty().removeSuffix(".html") in setOf("", "/", "/index")) { s.go(Tab.Home); return true }
@@ -314,11 +317,10 @@ fun SiteScreen(s: AppState, page: Page.SitePage) {
         onDispose {
             val v = web
             v.evaluateJavascript("localStorage.getItem('${Auth.STORAGE_KEY}')") { text ->
-                MainScope().launch { takeLogin(v.url, text); Auth.webOpen = false; v.destroy(); runCatching { if (Auth.account != null) Auth.loadAccount() }; s.load() }
+                MainScope().launch { if (!Auth.ended) takeLogin(v.url, text); Auth.webOpen = false; v.destroy(); runCatching { if (Auth.account != null) Auth.loadAccount() }; s.load() }
             }
         }
     }
-    LaunchedEffect(Auth.account == null) { if (Auth.account == null) close() }
     Column(Modifier.fillMaxSize()) {
         PageBar(page.title) { close() }
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Green, trackColor = InkSoft)

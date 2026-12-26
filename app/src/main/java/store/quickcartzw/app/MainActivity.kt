@@ -90,10 +90,16 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     var afterGoogle: String? = null
     /** Sellers go to their store; everyone else makes an account first. */
     fun sell() { notice = null; open(if (Auth.account != null) Page.SitePage("seller-dashboard", "My store") else Page.LoginPage(true, "seller-dashboard")) }
+    fun loginEnded(page: Page.SitePage) {
+        kotlinx.coroutines.MainScope().launch {
+            Auth.end()
+            stack.remove(page); open(Page.LoginPage(false, page.path)); notice = "Please log in again to open this page."
+        }
+    }
     fun loggedIn(next: String?) {
         notice = null; afterGoogle = null
         stack.removeAll { it is Page.LoginPage }
-        if (next != null) open(Page.SitePage(next, "My store")) else if (stack.isEmpty()) tab = Tab.Me
+        if (next != null) open(Page.SitePage(next, mapOf("messages" to "Messages", "report" to "Report a seller")[next] ?: "My store")) else if (stack.isEmpty()) tab = Tab.Me
     }
     fun browse(categoryId: Int?) { category = categoryId; query = ""; go(Tab.Search) }
     fun toggleSaved(id: String) {
