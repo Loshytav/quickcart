@@ -7,6 +7,9 @@
     return;
   }
 
+  // Inside the Android app the app has its own menu, so the website's is hidden there.
+  if (/QuickCartApp/.test(navigator.userAgent)) document.documentElement.classList.add("in-app");
+
   // Cloudflare serves pages without ".html", so put it back before matching page names.
   var path = location.pathname.split("/").pop() || "index.html";
   if (path.indexOf(".") === -1) path += ".html";

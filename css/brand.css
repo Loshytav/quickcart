@@ -704,3 +704,6 @@ body .store-card .store-cover img{border-radius:inherit}
 
 /* A form is open: keep the bottom menu and chat bubble off its buttons */
 body:has(.modal-bg.on) :is(.qc-tabbar,#qc-support-bubble,#qc-support-panel){display:none !important}
+
+/* Inside the Android app */
+.in-app :is(#qc-header,#qc-footer,.qc-tabbar,#qc-support-bubble,#qc-support-panel){display:none !important}

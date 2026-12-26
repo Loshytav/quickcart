@@ -12,6 +12,7 @@
     var q = new URLSearchParams(location.search), ref = "", ua = navigator.userAgent;
     try { ref = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) {}
     var src = (q.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30);
+    if (/QuickCartApp/.test(ua)) src = "android app";
     if (!src && (q.get("fbclid") || /FBAN|FBAV|FB_IAB/.test(ua) || /facebook\.com$|fb\.me$/.test(ref))) src = "facebook";
     if (!src && (/Instagram/.test(ua) || /instagram\.com$/.test(ref))) src = "instagram";
     if (!src && /(^|\.)google\./.test(ref)) src = "google";
