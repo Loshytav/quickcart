@@ -1,0 +1,84 @@
+network after 7 tries
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 586 ms
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=store.quickcartzw.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: store.quickcartzw.app/.MainActivity
+TotalTime: 2462
+WaitTime: 2520
+Complete
+
+tapped Search
+tapped Search products and shops
+tapped Save
+tapped Chicken Spice
+tapped Ask on WhatsApp
+after WhatsApp: topResumedActivity=ActivityRecord{d29a6b2 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t9}
+tapped Stores
+tapped Saved
+tapped Me
+tapped Create an account
+tapped Report a seller
+tapped Log in
+tapped Email
+tapped Password
+LOGIN: []
+Starting: Intent { act=android.intent.action.VIEW dat=https://quickcartzw.store/... pkg=store.quickcartzw.app }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+
+restarting adbd as root
+
+tapped Me
+tapped My profile
+tapped Save changes
+tapped Delete my account
+tapped Type DELETE to confirm
+tapped Delete for good
+tapped Keep my account
+tapped Back
+tapped Log out
+tapped Stay logged in
+tapped Messages
+tapped Stores
+tapped Leona's Kitchen
+NOT FOUND: Chicken Spice
+tapped Chicken Spice
+LOG: --------- beginning of main
+12-26 12:01:17.558  7001  7001 W QuickCart: Could not refresh
+12-26 12:01:20.568  7001  7001 W QuickCart: Could not refresh
+12-26 12:01:26.572  7001  7001 W QuickCart: Could not refresh
+12-26 12:01:33.163  7098  7098 W QuickCart: Could not refresh
+12-26 12:01:36.858  7098  7098 W QuickCart: Could not refresh
+12-26 12:01:42.864  7098  7098 W QuickCart: Could not refresh
+12-26 12:01:54.868  7098  7098 W QuickCart: Could not refresh
+12-26 12:02:18.873  7098  7098 W QuickCart: Could not refresh
+12-26 12:03:11.206  7719  7719 W QuickCart: Could not refresh
+12-26 12:03:14.946  7719  7719 W QuickCart: Could not refresh
+12-26 12:03:20.954  7719  7719 W QuickCart: Could not refresh
+12-26 12:03:32.956  7719  7719 W QuickCart: Could not refresh
+12-26 12:03:43.218  7982  7982 W QuickCart: Could not refresh
+12-26 12:03:46.224  7982  7982 W QuickCart: Could not refresh
+
+CRASHES: none
+Applications Memory Usage (in Kilobytes):
+Uptime: 418614 Realtime: 418614
+
+** MEMINFO in pid 8186 [store.quickcartzw.app] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    27748    27724        4       21    29028    38404    33362     1268
+  Dalvik Heap     5408     5316       28      115     6512     9542     4771     4771
+ Dalvik Other     2344     2176        0        3     2796                           
+        Stack      672      672        0        0      680                           
+       Ashmem        9        0        0        0      548                           
+    Other dev       16        4       12        0      256                           
+     .so mmap     2343      260        8        2    37760                           
+    .jar mmap     1000        0      100        0    28732                           
+    .apk mmap       86        0        0        0     1184                           
+    .ttf mmap      601        0      164   
