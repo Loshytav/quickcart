@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -88,6 +89,14 @@ fun QuickCartApp(s: AppState) = QuickCartTheme {
                     }
                 }
             }
+            // Keeps the clock and battery readable over photos.
+            Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xB30B1120), Color(0x000B1120)))).statusBarsPadding().height(6.dp))
+        }
+        s.update?.let { v ->
+            val context = LocalContext.current
+            Row(Modifier.fillMaxWidth().background(GreenPale).clickable { context.site("app") }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("QuickCart $v is ready", Modifier.weight(1f), style = Strong, color = GreenInk); Text("Update", style = Strong, color = GreenDeep)
+            }
         }
         if (s.catalogue?.stale == true && s.failed) Text("No connection. Showing what you saw last time.", Modifier.fillMaxWidth().background(Color(0xFFFFE9C7)).padding(10.dp), style = Small, color = Color(0xFF6B4300), textAlign = TextAlign.Center)
         TabBar(s)
@@ -114,13 +123,13 @@ private fun TabBar(s: AppState) {
 
 @Composable
 private fun HomeScreen(s: AppState, c: Catalogue) {
-    LazyVerticalGrid(GridCells.Adaptive(158.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp), horizontalArrangement = Arrangement.spacedBy(0.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = gridPadding(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         wide { Hero(s) }
         wide {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(c.categories, key = { it.id }) { cat ->
-                    Card(Modifier.width(112.dp), { s.browse(cat.id) }) {
-                        Column(Modifier.fillMaxWidth().height(112.dp).padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                    Card(Modifier.width(118.dp), { s.browse(cat.id) }) {
+                        Column(Modifier.fillMaxWidth().height(116.dp).padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
                             Text(cat.icon, fontSize = 30.sp)
                             Text(cat.name, style = Small.copy(fontWeight = FontWeight.SemiBold, lineHeight = 16.sp), color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
@@ -205,7 +214,7 @@ private fun SearchScreen(s: AppState, c: Catalogue) {
             }
         }
         if (found.isEmpty()) Empty(Icons.Search, "Nothing here yet", if (s.query.isBlank()) "No shop has listed anything in this category. New shops join every week." else "Try a shorter word, or choose \"Everything\".")
-        else LazyVerticalGrid(GridCells.Adaptive(158.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { products(s, found) }
+        else LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = gridPadding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { products(s, found) }
     }
 }
 
@@ -231,7 +240,7 @@ private fun SavedScreen(s: AppState, c: Catalogue) {
     Column(Modifier.fillMaxSize()) {
         TopTitle("Saved", "Kept on this phone")
         if (list.isEmpty()) Empty(Icons.Heart, "Nothing saved yet", "Tap the heart on anything you like and it will wait for you here.")
-        else LazyVerticalGrid(GridCells.Adaptive(158.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { products(s, list) }
+        else LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = gridPadding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { products(s, list) }
     }
 }
 
@@ -278,7 +287,7 @@ private fun StoreScreen(s: AppState, c: Catalogue, slug: String) {
     if (store == null) { Column { TopTitle("Store not found", "It may have closed or changed its name.") }; return }
     LaunchedEffect(store.id) { Repo.event("store_view", store.id) }
     val list = c.products.filter { it.storeId == store.id }
-    LazyVerticalGrid(GridCells.Adaptive(158.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = gridPadding(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         wide {
             Column(Modifier.clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp)).background(NightSky)) {
                 Box(Modifier.fillMaxWidth().height(170.dp)) {
@@ -384,7 +393,15 @@ private fun ProductScreen(s: AppState, c: Catalogue, id: String) {
 
 // ---------- Shared pieces ----------
 
-private fun LazyGridScope.wide(content: @Composable () -> Unit) = item(span = { GridItemSpan(maxLineSpan) }) { content() }
+// The grid keeps a margin for product cards; full-width pieces stretch over it to the screen edges.
+private val Edge = 16.dp
+private fun Modifier.bleed() = layout { m, limits ->
+    val extra = Edge.roundToPx() * 2
+    val p = m.measure(limits.copy(minWidth = limits.maxWidth + extra, maxWidth = limits.maxWidth + extra))
+    layout(limits.maxWidth, p.height) { p.place(-extra / 2, 0) }
+}
+private fun gridPadding(top: androidx.compose.ui.unit.Dp = 0.dp) = PaddingValues(start = Edge, end = Edge, top = top, bottom = 28.dp)
+private fun LazyGridScope.wide(content: @Composable () -> Unit) = item(span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.bleed()) { content() } }
 
 private fun LazyGridScope.products(s: AppState, list: List<Product>) = items(list, key = { it.id }) { ProductCard(s, it) }
 
@@ -396,7 +413,7 @@ private fun SaveButton(s: AppState, p: Product, modifier: Modifier = Modifier) {
 
 @Composable
 private fun ProductCard(s: AppState, p: Product) {
-    Card(Modifier.padding(horizontal = 7.dp).fillMaxWidth(), { s.open(Page.ProductPage(p.id)) }) {
+    Card(Modifier.fillMaxWidth(), { s.open(Page.ProductPage(p.id)) }) {
         Box {
             Picture(p.images.firstOrNull(), p.name, Modifier.fillMaxWidth().aspectRatio(.92f))
             SaveButton(s, p, Modifier.align(Alignment.TopEnd).padding(8.dp))

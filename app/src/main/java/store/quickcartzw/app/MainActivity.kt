@@ -59,6 +59,7 @@ class AppState(private val prefs: android.content.SharedPreferences) {
     var catalogue by mutableStateOf<Catalogue?>(null)
     var loading by mutableStateOf(true)
     var failed by mutableStateOf(false)
+    var update by mutableStateOf<String?>(null)
     var query by mutableStateOf("")
     var category by mutableStateOf<Int?>(null)
     var saved by mutableStateOf(prefs.getStringSet("saved", emptySet())!!.toSet())
@@ -79,6 +80,7 @@ class AppState(private val prefs: android.content.SharedPreferences) {
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) { failed = true; catalogue = catalogue?.copy(stale = true) }
         loading = false
+        update = Repo.newerVersion()
     }
 }
 

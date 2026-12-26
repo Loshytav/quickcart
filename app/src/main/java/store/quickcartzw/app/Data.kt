@@ -128,6 +128,14 @@ object Repo {
         stale = stale,
     )
 
+    /** The name of a newer version on the website, if there is one. */
+    suspend fun newerVersion(): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val c = open(SITE + "app.json")
+            try { JSONObject(c.inputStream.bufferedReader().use { it.readText() }).takeIf { it.getInt("code") > BuildConfig.VERSION_CODE }?.getString("name") } finally { c.disconnect() }
+        }.getOrNull()
+    }
+
     /** Same anonymous counts as the website, so sellers see app visits in their dashboard. */
     fun event(kind: String, storeId: String, productId: String? = null) = post(API + "qc_events",
         JSONObject().put("kind", kind).put("store_id", storeId).put("product_id", productId ?: JSONObject.NULL), true)
