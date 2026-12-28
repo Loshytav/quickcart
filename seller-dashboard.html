@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/brand.css?v=5.6">
+<link rel="stylesheet" href="css/brand.css?v=5.7">
 <style>
 .dash-hero{background:var(--navy);color:var(--paper);padding:34px 16px}
 .dash-hero-in{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
@@ -31,6 +31,12 @@
 .store-row .meta{flex:1}
 .store-row .meta b{display:block;font-family:var(--display)}
 .prod-admin-row{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.pic-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.pic-row div{position:relative;width:84px;height:84px}
+.pic-row .pic{width:100%;height:100%;padding:0;border:2px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;background:none}
+.pic-row div:first-child .pic{border-color:var(--greenDeep)}
+.pic-row img{width:100%;height:100%;object-fit:cover;display:block}
+.pic-row .x{position:absolute;top:-8px;right:-8px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#B4300F;color:#fff;font-size:14px;line-height:1;cursor:pointer}
 .prod-admin-row img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--surface-sunken)}
 .prod-admin-row .meta{flex:1}
 .prod-admin-row .meta b{display:block}
@@ -187,16 +193,17 @@
       <div class="qc-field"><label>Description</label><textarea class="qc-textarea" id="pDesc"></textarea></div>
       <div class="row2">
         <div class="qc-field"><label>Category</label><select class="qc-select" id="pCat"></select></div>
-        <div class="qc-field"><label>Size / unit</label><input class="qc-input" id="pSize" placeholder="e.g. 50g"></div>
+        <div class="qc-field"><label>Size / unit</label><input class="qc-input" id="pSize" placeholder="e.g. 50g, size 38, or 2015 model"></div>
       </div>
       <div class="row2">
         <div class="qc-field"><label>Price</label><input class="qc-input" id="pPrice" type="number" step="0.01"></div>
         <div class="qc-field"><label>Currency</label><select class="qc-select" id="pCurrency"><option value="USD">US dollar ($)</option><option value="ZAR">Rand (R)</option><option value="ZWG">ZiG</option><option value="BWP">Pula (P)</option></select></div>
       </div>
-      <div class="qc-field"><label>Photo (optional)</label>
-        <input type="file" id="pImageFile" accept="image/*">
-        <div id="pImagePreview" style="margin-top:8px"></div>
-        <input type="hidden" id="pImage">
+      <div class="qc-field"><label for="pImageFile">Photos (up to 8)</label>
+        <input type="file" id="pImageFile" accept="image/*" multiple>
+        <p class="qc-note" style="margin:6px 0 0">The first photo is the one buyers see first. Tap another photo to put it first.</p>
+        <div id="pImagePreview" class="pic-row"></div>
+        <p class="qc-note" id="pImageMsg" role="status" style="margin:6px 0 0"></p>
       </div>
       <div class="qc-field"><label><input type="checkbox" id="pStock" checked style="width:auto;margin-right:8px">In stock</label></div>
       <div class="row2">
@@ -384,13 +391,28 @@ async function loadProducts(){
       document.getElementById("pSize").value = p.size || "";
       document.getElementById("pPrice").value = p.price != null ? p.price : "";
       document.getElementById("pCurrency").value = ({ "$":"USD", "US$":"USD", "R":"ZAR", "ZIG":"ZWG" })[(p.currency||"").toUpperCase()] || (p.currency||"USD").toUpperCase();
-      document.getElementById("pImage").value = (p.images && p.images[0]) || "";
-      document.getElementById("pImagePreview").innerHTML = (p.images && p.images[0]) ? '<img src="'+p.images[0]+'" style="max-width:140px;border-radius:10px">' : "";
+      pics = (p.images || []).filter(Boolean); drawPics("");
       document.getElementById("pImageFile").value = "";
       document.getElementById("pStock").checked = !!p.in_stock;
       document.getElementById("productModal").classList.add("on");
     });
   });
+}
+
+// Photos of the product being added or edited. The first one is the main photo.
+var pics = [], picsBusy = false;
+function drawPics(note){
+  var row = document.getElementById("pImagePreview");
+  row.textContent = "";
+  pics.forEach(function(url, i){
+    var cell = document.createElement("div"), pic = document.createElement("button"), img = document.createElement("img"), x = document.createElement("button");
+    pic.type = x.type = "button"; pic.className = "pic"; x.className = "x"; x.textContent = "✕"; img.src = url; img.alt = "";
+    pic.setAttribute("aria-label", i ? "Put photo " + (i + 1) + " first" : "Main photo"); x.setAttribute("aria-label", "Remove photo " + (i + 1));
+    pic.onclick = function(){ pics.splice(i, 1); pics.unshift(url); drawPics(""); };
+    x.onclick = function(){ pics.splice(i, 1); drawPics(""); };
+    pic.appendChild(img); cell.appendChild(pic); cell.appendChild(x); row.appendChild(cell);
+  });
+  document.getElementById("pImageMsg").textContent = note || "";
 }
 
 async function loadAnalytics(){
@@ -463,19 +485,25 @@ waitForClient(async function(){
     document.getElementById("productModalTitle").textContent = "New product / service";
     document.getElementById("pEditId").value = "";
     document.getElementById("productForm").reset();
-    document.getElementById("pImagePreview").innerHTML = "";
+    pics = []; drawPics("");
   }
 
   document.getElementById("pImageFile").addEventListener("change", async function(){
-    var f = this.files && this.files[0];
-    var preview = document.getElementById("pImagePreview");
-    if (!f) return;
-    preview.innerHTML = '<span class="qc-note">Uploading…</span>';
-    try { f = await window.qcUpload.shrink(f, { max: 1400 }); } catch (e) { preview.innerHTML = '<span class="qc-note"></span>'; preview.firstChild.textContent = e.message; return; }
-    var { url, error } = await window.qcUpload.file(client, user.id, f);
-    if (error) { preview.innerHTML = '<span class="qc-note">'+(error.message||"Upload failed")+'</span>'; return; }
-    document.getElementById("pImage").value = url;
-    preview.innerHTML = '<img src="'+url+'" style="max-width:140px;border-radius:10px">';
+    var files = Array.prototype.slice.call(this.files || []), room = 8 - pics.length, problem = "";
+    this.value = "";
+    if (!files.length) return;
+    if (files.length > room) { problem = "You can add up to 8 photos, so some were left out."; files = files.slice(0, Math.max(0, room)); }
+    picsBusy = true;
+    for (var i = 0; i < files.length; i++) {
+      drawPics("Uploading photo " + (i + 1) + " of " + files.length + "…");
+      try {
+        var small = await window.qcUpload.shrink(files[i], { max: 1400 });
+        var done = await window.qcUpload.file(client, user.id, small);
+        if (done.error) throw done.error;
+        pics.push(done.url);
+      } catch (e) { problem = e.message || "A photo didn't upload. Please try again."; }
+    }
+    picsBusy = false; drawPics(problem);
   });
 
   document.getElementById("sHasShop").addEventListener("change", function(){
@@ -579,7 +607,8 @@ waitForClient(async function(){
     e.preventDefault();
     var msg = document.getElementById("productMsg");
     var editId = document.getElementById("pEditId").value;
-    var img = document.getElementById("pImage").value.trim();
+    if (picsBusy) { msg.textContent = "Please wait until your photos have finished uploading."; return; }
+    msg.textContent = "";
     var payload = {
       store_id: document.getElementById("pStore").value,
       category_id: document.getElementById("pCat").value || null,
@@ -588,7 +617,7 @@ waitForClient(async function(){
       size: document.getElementById("pSize").value.trim(),
       price: document.getElementById("pPrice").value || null,
       currency: document.getElementById("pCurrency").value || "USD",
-      images: img ? [img] : [],
+      images: pics,
       in_stock: document.getElementById("pStock").checked
     };
     var error;

@@ -707,3 +707,19 @@ body:has(.modal-bg.on) :is(.qc-tabbar,#qc-support-bubble,#qc-support-panel){disp
 
 /* Inside the Android app */
 .in-app :is(#qc-header,.qc-top,#qc-footer,.qc-foot,footer,.qc-tabbar,#qc-support-bubble,#qc-support-panel){display:none !important}
+
+/* Product photos: tap to open, with a count when there is more than one */
+.qc-shot-open{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.qc-shot-count{position:absolute;right:8px;bottom:8px;z-index:2;padding:6px 10px;border-radius:99px;background:rgba(11,17,32,.82);color:#fff;font:700 12.5px/1 var(--body);pointer-events:none}
+.qc-viewer{position:fixed;inset:0;z-index:3000;background:#0B1120;color:#fff;display:flex;flex-direction:column}
+.qc-viewer[hidden]{display:none}
+.qc-viewer-bar{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px;font:500 15px/1.3 var(--body)}
+.qc-viewer-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--display);font-size:17px}
+.qc-viewer-bar button,.qc-viewer-arrow{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+.qc-viewer-strip{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.qc-viewer-strip::-webkit-scrollbar{display:none}
+.qc-viewer-slide{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:0 0 20px;min-height:0}
+.qc-viewer-slide img{max-width:100%;max-height:100%;object-fit:contain;min-height:0}
+.qc-viewer-arrow{position:absolute;top:50%;margin-top:-23px;font-size:28px;line-height:1;display:none}
+.qc-viewer-arrow.prev{left:14px}.qc-viewer-arrow.next{right:14px}
+@media (hover:hover){.qc-viewer:not(.one) .qc-viewer-arrow{display:block}}
