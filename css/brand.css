@@ -723,3 +723,14 @@ body:has(.modal-bg.on) :is(.qc-tabbar,#qc-support-bubble,#qc-support-panel){disp
 .qc-viewer-arrow{position:absolute;top:50%;margin-top:-23px;font-size:28px;line-height:1;display:none}
 .qc-viewer-arrow.prev{left:14px}.qc-viewer-arrow.next{right:14px}
 @media (hover:hover){.qc-viewer:not(.one) .qc-viewer-arrow{display:block}}
+
+/* A store's own colours (js/store-theme.js sets the --st values). WhatsApp buttons stay green so buyers recognise them. */
+[data-store-theme="custom"] .store-hero{background:linear-gradient(135deg,var(--st-deep),var(--st-deepest))}
+[data-store-theme="custom"] .store-hero-cover .art{background:linear-gradient(120deg,var(--st),var(--st-deep))}
+[data-store-theme="custom"] .store-hero-cover .art *{display:none}
+[data-store-theme="custom"] .store-logo{background:var(--st);color:var(--st-ink)}
+[data-store-theme="custom"] .qc-price-tag{background:var(--st-accent);color:var(--st-accent-ink)}
+[data-store-theme="custom"] .qc-price-tag small{color:inherit}
+[data-store-theme="custom"] .shop-card .qc-btn.primary{background:var(--st);color:var(--st-ink);box-shadow:none}
+[data-store-theme="custom"] :is(.sec-title,.cat-head h2){color:var(--st-text)}
+[data-store-theme="custom"] .deliver svg{color:var(--st-text)}

@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/brand.css?v=5.7">
+<link rel="stylesheet" href="css/brand.css?v=5.8">
 <style>
 .store-hero{position:relative;isolation:isolate;color:var(--text-on-dark);overflow:hidden;
   background:radial-gradient(600px 340px at 85% 0%,rgba(30,219,122,.22),transparent 70%),linear-gradient(180deg,#0B1120,#111A2F);
@@ -65,6 +65,14 @@
   .store-actions{width:100%}
   .store-actions .qc-wa-btn{flex:1}
 }
+.sec-chips{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -24px 20px;padding:4px 24px}
+.sec-chips::-webkit-scrollbar{display:none}
+.sec-chips[hidden],#prodGrid [hidden]{display:none!important}
+.sec-chips button{flex:none;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface-raised);font:600 15px/1 var(--body);color:var(--text);cursor:pointer}
+.sec-chips button span{opacity:.65;font-weight:500;margin-left:6px}
+.sec-chips button[aria-pressed=true]{background:var(--st,var(--ink));border-color:var(--st,var(--ink));color:var(--st-ink,#fff)}
+.sec-title{grid-column:1/-1;font-size:24px;margin:18px 0 -4px}
+.sec-title:first-child{margin-top:0}
 .deliver{display:inline-flex;align-items:center;gap:14px;max-width:100%;background:var(--surface);border:1px solid var(--border-soft);border-radius:20px;padding:14px 20px 14px 16px;margin:14px 0 22px}
 .deliver svg{width:30px;height:30px;flex:none;color:var(--greenDeep)}.deliver b{display:block;font:700 17px var(--display)}.deliver span{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .shop-card{display:grid;grid-template-columns:minmax(260px,1fr) 1.5fr;background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-lg);overflow:hidden;margin:14px 0 30px;box-shadow:0 24px 44px -34px rgba(11,17,32,.6)}
@@ -101,6 +109,7 @@
     <div class="shop-map" id="shopMap"></div>
   </div>
   <div class="cat-head"><h2>Catalogue</h2><span id="prodCount"></span></div>
+  <div class="sec-chips" id="secChips" hidden></div>
   <div class="qc-grid" id="prodGrid">
     <span class="qc-skel" style="aspect-ratio:4/6.4"></span><span class="qc-skel" style="aspect-ratio:4/6.4"></span><span class="qc-skel" style="aspect-ratio:4/6.4"></span><span class="qc-skel" style="aspect-ratio:4/6.4"></span>
   </div>
@@ -119,6 +128,7 @@
 <script src="js/engagement.js"></script>
 <script src="js/report.js?v=2"></script>
 <script src="js/gallery.js?v=1"></script>
+<script src="js/store-theme.js?v=1"></script>
 <script>
 function waitForClient(cb){ if(window.qc && window.qc.client) cb(); else setTimeout(function(){waitForClient(cb)},80); }
 function waLink(num, text){ return "https://wa.me/"+num+"?text="+encodeURIComponent(text); }
@@ -133,7 +143,7 @@ waitForClient(async function(){
   if(!store){ document.getElementById("storeName").textContent = "Store not found"; return; }
 
   if (!document.title.includes(store.name)) document.title = store.name + " | QuickCart";
-  if (store.theme) document.body.setAttribute("data-store-theme", store.theme);
+  window.qcStoreTheme.apply(document.body, store.theme);
   document.getElementById("storeName").textContent = store.name;
   document.getElementById("storeLoc").innerHTML = window.qcIcon.pin + "<span></span>";
   document.querySelector("#storeLoc span").textContent = (store.location || store.city) || "Zimbabwe";
@@ -211,12 +221,29 @@ waitForClient(async function(){
 
   document.getElementById("prodCount").textContent = products.length + (products.length === 1 ? " item" : " items");
   function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
-  document.getElementById("prodGrid").innerHTML = products.length ? products.map(function(p){
+  // The seller's own sections, in the order they chose. Products without one use their QuickCart category.
+  var { data: allCats } = await client.from("qc_categories").select("id,name");
+  var catName = {}; (allCats || []).forEach(function(c){ catName[c.id] = c.name; });
+  function sectionOf(p){ return p.section || catName[p.category_id] || "Other"; }
+  var order = (store.sections || []).slice(), bySection = {};
+  products.forEach(function(p){ var n = sectionOf(p); if (order.indexOf(n) === -1) order.push(n); (bySection[n] = bySection[n] || []).push(p); });
+  order = order.filter(function(n){ return bySection[n]; });
+  if (order.indexOf("Other") > -1) { order.splice(order.indexOf("Other"), 1); order.push("Other"); }
+  var chips = document.getElementById("secChips"), chosen = params.get("section");
+  if (order.indexOf(chosen) === -1) chosen = "";
+  function showSection(name){
+    chosen = name;
+    chips.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.section === name)); });
+    document.querySelectorAll("#prodGrid [data-section]").forEach(function(el){ el.hidden = !!name && (el.dataset.section !== name || el.tagName === "H3"); });
+    var n = name ? bySection[name].length : products.length;
+    document.getElementById("prodCount").textContent = n + (n === 1 ? " item" : " items");
+  }
+  function card(p){
     var pics = (p.images || []).filter(Boolean), img = pics[0] || "";
     var msg = "Hi! I'm interested in \""+p.name+"\" from "+store.name+" on QuickCart. Is it still available?";
     var wa = waLink(store.whatsapp_number, msg);
     var pp = pop[p.id] || { like_count: 0, comment_count: 0 };
-    return '<article class="qc-card prod-card">'
+    return '<article class="qc-card prod-card" data-section="'+esc(sectionOf(p))+'">'
       +'<div class="prod-shot">'+(img?'<button type="button" class="qc-shot-open" data-photos="'+esc(JSON.stringify(pics))+'" data-title="'+esc(p.name)+'" aria-label="See photos of '+esc(p.name)+'"><img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy"></button>':'')
       +(pics.length > 1 ? '<span class="qc-shot-count">📷 '+pics.length+'</span>' : '')
       +(p.in_stock ? '' : '<span class="qc-shot-badge qc-pill amber">On request</span>')
@@ -233,7 +260,22 @@ waitForClient(async function(){
       +'</div>'
       +'<div class="qc-comments-panel" id="comments-'+p.id+'" data-product="'+p.id+'"></div>'
       +'</div></article>';
+  }
+  document.getElementById("prodGrid").innerHTML = products.length ? order.map(function(n){
+    return (order.length > 1 ? '<h3 class="sec-title" data-section="'+esc(n)+'">'+esc(n)+'</h3>' : '') + bySection[n].map(card).join("");
   }).join("") : '<p class="qc-note">This store hasn\'t added any products yet.</p>';
+  if (order.length > 1) {
+    chips.innerHTML = '<button type="button" data-section="">All<span>'+products.length+'</span></button>'
+      + order.map(function(n){ return '<button type="button" data-section="'+esc(n)+'">'+esc(n)+'<span>'+bySection[n].length+'</span></button>'; }).join("");
+    chips.hidden = false;
+    chips.addEventListener("click", function(e){
+      var b = e.target.closest("button"); if (!b) return;
+      showSection(b.dataset.section);
+      var u = new URL(location.href); if (b.dataset.section) u.searchParams.set("section", b.dataset.section); else u.searchParams.delete("section");
+      history.replaceState(null, "", u);
+    });
+    showSection(chosen);
+  }
 
   async function renderComments(productId){
     var panel = document.getElementById("comments-"+productId);
