@@ -1,7 +1,7 @@
 import { SITE, read, xml } from "./_seo.js";
 
 export async function onRequestGet() {
-  const urls = ["/", "/explore", "/categories", "/stores", "/feed", "/about", "/seller-register", "/signup", "/report", "/donate", "/privacy", "/terms", "/delete-account"].map((p) => [SITE + p]);
+  const urls = ["/", "/explore", "/categories", "/stores", "/feed", "/about", "/guides", "/guide-product-photos", "/guide-product-descriptions", "/guide-setting-prices", "/guide-whatsapp-orders", "/guide-delivery", "/guide-buy-safely", "/guide-buying-a-used-car", "/seller-register", "/signup", "/report", "/donate", "/privacy", "/terms", "/delete-account"].map((p) => [SITE + p]);
   try {
     const [stores, cats, prods] = await Promise.all([
       read("qc_stores?select=slug,created_at&status=eq.active&order=created_at.desc&limit=5000"),

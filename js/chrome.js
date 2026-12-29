@@ -99,6 +99,7 @@
     nav("categories.html", "Categories") +
     nav("stores.html", "Stores") +
     nav("feed.html", "Feed") +
+    nav("guides.html", "Guides") +
     nav("about.html", "About") +
     "</nav>" +
     '<form class="qc-search" action="explore.html" method="get" role="search">' + ICON.search +
@@ -145,6 +146,7 @@
     '<a href="seller-login.html">Log in</a></div>' +
     '<div><h4>QuickCart</h4>' +
     '<a href="about.html">About us</a>' +
+    '<a href="guides.html">Guides</a>' +
     '<a href="donate.html">Support QuickCart</a>' +
     '<a href="privacy.html">Privacy Policy</a>' +
     '<a href="terms.html">Terms of Service</a>' +
